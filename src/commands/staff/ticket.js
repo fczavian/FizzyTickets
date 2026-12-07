@@ -1,8 +1,11 @@
 import { SlashCommandBuilder, MessageFlags } from 'discord.js';
 import { Ticket } from '../../models/Ticket.js';
+import { GuildConfig } from '../../models/GuildConfig.js';
+import { config } from '../../config/config.js';
 import { ticketService } from '../../services/ticketService.js';
+import { snippetService } from '../../services/snippetService.js';
 import { embeds } from '../../utils/embedBuilder.js';
-import { canManageTicket } from '../../utils/permissionChecker.js';
+import { canManageTicket, isTicketStaff } from '../../utils/permissionChecker.js';
 
 export default {
   data: new SlashCommandBuilder()
@@ -78,7 +81,113 @@ export default {
             .setDescription('Reason for closing')
             .setRequired(false)
         )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('snippet')
+        .setDescription('Send a saved canned response in this ticket')
+        .addStringOption((opt) =>
+          opt
+            .setName('name')
+            .setDescription('Snippet name')
+            .setAutocomplete(true)
+            .setRequired(true)
+        )
+        .addUserOption((opt) =>
+          opt
+            .setName('target')
+            .setDescription('User to address (defaults to ticket creator)')
+            .setRequired(false)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('transfer')
+        .setDescription('Transfer ticket ownership/claim to another staff member')
+        .addUserOption((opt) =>
+          opt
+            .setName('staff')
+            .setDescription('Staff member to assign this ticket to')
+            .setRequired(true)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('move')
+        .setDescription('Move this ticket to another ticket category')
+        .addStringOption((opt) =>
+          opt
+            .setName('category')
+            .setDescription('Destination ticket category')
+            .setAutocomplete(true)
+            .setRequired(true)
+        )
     ),
+
+  async autocomplete(interaction) {
+    if (!interaction.guild || !interaction.channel) {
+      return interaction.respond([]);
+    }
+
+    const subcommand = interaction.options.getSubcommand(false);
+    const focused = String(interaction.options.getFocused() || '').trim().toLowerCase();
+
+    const ticket = await Ticket.findOne({ channelId: interaction.channel.id }).lean();
+    const isStaff = ticket
+      ? await canManageTicket(interaction.member, ticket)
+      : await isTicketStaff(interaction.member);
+
+    if (!isStaff) {
+      return interaction.respond([]);
+    }
+
+    if (subcommand === 'snippet') {
+      if (!config.features.snippets.enabled) {
+        return interaction.respond([]);
+      }
+
+      const snippets = await snippetService.listSnippets(interaction.guild.id);
+      const choices = snippets
+        .filter((s) => !focused || s.name.includes(focused) || (s.title || '').toLowerCase().includes(focused))
+        .slice(0, 25)
+        .map((s) => {
+          const label = s.title ? `${s.name} — ${s.title}` : s.name;
+          return {
+            name: label.slice(0, 100),
+            value: s.name
+          };
+        });
+
+      return interaction.respond(choices);
+    }
+
+    if (subcommand === 'move') {
+      if (!config.features.categoryMove.enabled) {
+        return interaction.respond([]);
+      }
+
+      const guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id }).select('categories').lean();
+      const categories = Array.isArray(guildConfig?.categories) ? guildConfig.categories : [];
+
+      const choices = categories
+        .filter((c) => !ticket || c.id !== ticket.categoryId)
+        .filter(
+          (c) =>
+            !focused ||
+            c.id.toLowerCase().includes(focused) ||
+            c.label.toLowerCase().includes(focused)
+        )
+        .slice(0, 25)
+        .map((c) => ({
+          name: `${c.emoji || '🎫'} ${c.label}`.slice(0, 100),
+          value: c.id
+        }));
+
+      return interaction.respond(choices);
+    }
+
+    return interaction.respond([]);
+  },
 
   async execute(interaction) {
     const ticket = await Ticket.findOne({ channelId: interaction.channel.id });
@@ -257,6 +366,114 @@ export default {
       } catch (error) {
         return interaction.editReply({
           embeds: [embeds.error('Unclaim Failed', error.message)]
+        });
+      }
+    }
+
+    if (subcommand === 'snippet') {
+      if (!config.features.snippets.enabled) {
+        return interaction.reply({
+          embeds: [embeds.error('Feature Disabled', 'Snippets are currently disabled in config.yml.')],
+          flags: [MessageFlags.Ephemeral]
+        });
+      }
+
+      if (ticket.status === 'CLOSED' || ticket.status === 'CLOSING') {
+        return interaction.reply({
+          embeds: [embeds.error('Ticket Closed', 'Cannot send snippets into a closed ticket.')],
+          flags: [MessageFlags.Ephemeral]
+        });
+      }
+
+      const snippetName = interaction.options.getString('name');
+      const targetOption = interaction.options.getUser('target');
+
+      await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+      const snippet = await snippetService.getSnippet(interaction.guild.id, snippetName);
+      if (!snippet) {
+        return interaction.editReply({
+          embeds: [embeds.error('Snippet Not Found', `No snippet named \`${snippetName}\` exists in this server.`)]
+        });
+      }
+
+      const targetUser =
+        targetOption ||
+        (await interaction.client.users.fetch(ticket.userId).catch(() => null));
+
+      const guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id }).lean();
+      const category = guildConfig?.categories?.find((c) => c.id === ticket.categoryId) || null;
+
+      const payload = snippetService.buildMessagePayload(snippet, {
+        targetUser,
+        targetUserId: targetOption?.id || ticket.userId,
+        staffUser: interaction.user,
+        ticket,
+        channel: interaction.channel,
+        category,
+        guild: interaction.guild
+      });
+
+      await interaction.channel.send(payload);
+
+      ticket.lastActivityAt = new Date();
+      ticket.inactivityWarningSent = false;
+      await ticket.save();
+
+      return interaction.editReply({
+        embeds: [embeds.success('Snippet Sent', `Sent \`${snippet.name}\` to <#${interaction.channel.id}>.`)]
+      });
+    }
+
+    if (subcommand === 'transfer') {
+      const targetUser = interaction.options.getUser('staff');
+      await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+      try {
+        await ticketService.transferTicket({
+          ticket,
+          targetUser,
+          callerMember: interaction.member,
+          channel: interaction.channel
+        });
+
+        return interaction.editReply({
+          embeds: [embeds.success('Ticket Transferred', `Ticket assigned to <@${targetUser.id}>.`)]
+        });
+      } catch (error) {
+        return interaction.editReply({
+          embeds: [embeds.error('Transfer Failed', error.message)]
+        });
+      }
+    }
+
+    if (subcommand === 'move') {
+      const targetCategoryId = interaction.options.getString('category');
+      await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+      try {
+        const { newCategory, autoUnclaimedFrom } = await ticketService.moveTicketCategory({
+          ticket,
+          targetCategoryId,
+          callerMember: interaction.member,
+          channel: interaction.channel
+        });
+
+        const extra = autoUnclaimedFrom
+          ? `\nPrevious claimer <@${autoUnclaimedFrom}> was automatically unclaimed.`
+          : '';
+
+        return interaction.editReply({
+          embeds: [
+            embeds.success(
+              'Ticket Moved',
+              `Moved ticket to **${newCategory.emoji || '🎫'} ${newCategory.label}**.${extra}`
+            )
+          ]
+        });
+      } catch (error) {
+        return interaction.editReply({
+          embeds: [embeds.error('Move Failed', error.message)]
         });
       }
     }

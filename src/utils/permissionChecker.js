@@ -43,3 +43,50 @@ export async function canManageTicket(member, ticket) {
   if (await isGuildAdmin(member)) return true;
   return await isTicketStaff(member, ticket.categoryId);
 }
+
+export function resolveStaffRoles(guildConfig, category = null, perCategoryEnabled = config.features.perCategoryRoles.enabled) {
+  const adminRoleIds = [...new Set(Array.isArray(guildConfig?.adminRoleIds) ? guildConfig.adminRoleIds : [])];
+  const globalSupportIds = Array.isArray(guildConfig?.supportRoleIds) ? guildConfig.supportRoleIds : [];
+
+  const useCategoryRoles =
+    perCategoryEnabled &&
+    Array.isArray(category?.supportRoleIds) &&
+    category.supportRoleIds.length > 0;
+
+  const supportRoleIds = [...new Set(useCategoryRoles ? category.supportRoleIds : globalSupportIds)];
+  const allStaffRoleIds = [...new Set([...adminRoleIds, ...supportRoleIds])];
+
+  return {
+    adminRoleIds,
+    supportRoleIds,
+    allStaffRoleIds
+  };
+}
+
+export function computeCategoryRoleDiff(
+  guildConfig,
+  oldCategory = null,
+  newCategory = null,
+  perCategoryEnabled = config.features.perCategoryRoles.enabled
+) {
+  const oldResolved = resolveStaffRoles(guildConfig, oldCategory, perCategoryEnabled);
+  const newResolved = resolveStaffRoles(guildConfig, newCategory, perCategoryEnabled);
+
+  const adminSet = new Set(newResolved.adminRoleIds);
+  const newSupportSet = new Set(newResolved.supportRoleIds);
+
+  const rolesToRemove = oldResolved.supportRoleIds.filter(
+    (roleId) => !newSupportSet.has(roleId) && !adminSet.has(roleId)
+  );
+  const rolesToEnsure = newResolved.allStaffRoleIds;
+  const newNonAdminSupportRoles = newResolved.supportRoleIds.filter(
+    (roleId) => !adminSet.has(roleId)
+  );
+
+  return {
+    rolesToRemove,
+    rolesToEnsure,
+    newNonAdminSupportRoles,
+    adminRoleIds: newResolved.adminRoleIds
+  };
+}
