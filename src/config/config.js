@@ -38,8 +38,7 @@ export const config = {
     },
     priority: {
       enabled: rawConfig.features?.priority?.enabled ?? true,
-      defaultPriority: rawConfig.features?.priority?.defaultPriority || 'MEDIUM',
-      allowStaffChange: rawConfig.features?.priority?.allowStaffChange ?? true
+      defaultPriority: rawConfig.features?.priority?.defaultPriority || 'MEDIUM'
     },
     modals: {
       enabled: rawConfig.features?.modals?.enabled ?? true,
@@ -49,8 +48,7 @@ export const config = {
     transcripts: {
       enabled: rawConfig.features?.transcripts?.enabled ?? true,
       saveToLogChannel: rawConfig.features?.transcripts?.saveToLogChannel ?? true,
-      dmToUser: rawConfig.features?.transcripts?.dmToUser ?? true,
-      format: rawConfig.features?.transcripts?.format || 'html'
+      dmToUser: rawConfig.features?.transcripts?.dmToUser ?? true
     },
     inactivity: {
       enabled: rawConfig.features?.inactivity?.enabled ?? true,
@@ -59,8 +57,7 @@ export const config = {
       autoCloseHours: rawConfig.features?.inactivity?.autoCloseHours || 48
     },
     memberManagement: {
-      enabled: rawConfig.features?.memberManagement?.enabled ?? true,
-      allowStaffOnly: rawConfig.features?.memberManagement?.allowStaffOnly ?? true
+      enabled: rawConfig.features?.memberManagement?.enabled ?? true
     },
     reopen: {
       enabled: rawConfig.features?.reopen?.enabled ?? true,

@@ -164,15 +164,14 @@ features:
 
   transcripts:
     enabled: true
-    saveHtmlLocally: false
-    sendToLogChannel: true
+    saveToLogChannel: true
     dmToUser: true
 
   inactivity:
     enabled: true
-    warningAfterHours: 24
-    closeAfterHours: 48
-    cronSchedule: "*/10 * * * *"
+    checkIntervalMinutes: 10
+    warningHours: 24
+    autoCloseHours: 48
 
   memberManagement:
     enabled: true
@@ -191,6 +190,20 @@ features:
   cooldowns:
     enabled: true
     defaultCooldownSeconds: 15
+
+  snippets:
+    enabled: true
+    maxPerGuild: 50
+
+  transfer:
+    enabled: true
+    allowUnclaimedTransfer: true
+    allowAnyStaffTransfer: false
+
+  categoryMove:
+    enabled: true
+    renameChannelOnMove: false
+    pingNewCategoryRoles: true
 ```
 
 ---

@@ -36,7 +36,6 @@ features:
   priority:
     enabled: true
     defaultPriority: "MEDIUM" # Options: LOW, MEDIUM, HIGH, URGENT
-    allowStaffChange: true
 
   # Modal Form Prompts (Popups on Ticket Selection)
   modals:
@@ -49,7 +48,6 @@ features:
     enabled: true
     saveToLogChannel: true
     dmToUser: true
-    format: "html" # Options: html, txt
 
   # Background Inactivity Monitor
   inactivity:
@@ -61,7 +59,6 @@ features:
   # Member Management (Add / Remove users from active tickets)
   memberManagement:
     enabled: true
-    allowStaffOnly: true
 
   # Ticket Reopen System
   reopen:
