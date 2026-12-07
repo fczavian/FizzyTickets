@@ -106,6 +106,7 @@ FizzyTickets replaces dozens of confusing commands with a single 3-step setup wi
 | Command | Description | Permission |
 | :--- | :--- | :--- |
 | `/setup` | Launch the visual 3-step setup wizard (settings, categories, questions, panel deployment). | Administrator |
+| `/snippet <add\|edit\|remove\|list\|preview>` | Create and manage reusable canned response macros with placeholder variables. | Administrator |
 | `/ticket-blacklist add <user> [reason]` | Block a user from creating support tickets. | Administrator |
 | `/ticket-blacklist remove <user>` | Remove a user from the ticket blacklist. | Administrator |
 | `/ticket-blacklist list` | Display all blacklisted users and reasons. | Administrator |
@@ -115,6 +116,9 @@ FizzyTickets replaces dozens of confusing commands with a single 3-step setup wi
 | :--- | :--- | :--- |
 | `/ticket claim` | Claim the current ticket for yourself. | Support Staff |
 | `/ticket unclaim` | Release your claim so other staff can assist. | Support Staff |
+| `/ticket transfer <staff>` | Transfer ticket ownership/claim to another staff member. | Staff / Admin |
+| `/ticket move <category>` | Move the ticket to another category and update role permissions. | Support Staff |
+| `/ticket snippet <name> [target]` | Send a saved canned response macro with variable substitution. | Support Staff |
 | `/ticket priority <level>` | Change priority urgency (`Low`, `Medium`, `High`, `Urgent`). | Support Staff |
 | `/ticket add <user>` | Add an extra user to the ticket channel. | Staff / Creator |
 | `/ticket remove <user>` | Remove a user from the ticket channel. | Staff / Creator |

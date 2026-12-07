@@ -30,6 +30,9 @@ export default {
         value:
           '`/ticket claim` - Claim ticket to handle it personally\n' +
           '`/ticket unclaim` - Release claimed ticket\n' +
+          '`/ticket transfer <staff>` - Transfer ticket claim to another staff member\n' +
+          '`/ticket move <category>` - Move ticket to another support category\n' +
+          '`/ticket snippet <name> [target]` - Send a saved canned response\n' +
           '`/ticket priority <level>` - Set ticket urgency (Low, Medium, High, Urgent)\n' +
           '`/ticket add <user>` - Add a user to the ticket\n' +
           '`/ticket remove <user>` - Remove a user from the ticket\n' +
@@ -45,6 +48,7 @@ export default {
         name: '👑 Administrator Commands',
         value:
           '`/setup` - Interactive 3-step setup wizard (settings, categories, panel)\n' +
+          '`/snippet <add|edit|remove|list|preview>` - Manage canned response snippets\n' +
           '`/ticket-blacklist <add|remove|list>` - Manage user ticket blacklist',
         inline: false
       });
