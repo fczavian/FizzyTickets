@@ -76,6 +76,20 @@ export const config = {
     cooldowns: {
       enabled: rawConfig.features?.cooldowns?.enabled ?? true,
       defaultCooldownSeconds: rawConfig.features?.cooldowns?.defaultCooldownSeconds || 30
+    },
+    snippets: {
+      enabled: rawConfig.features?.snippets?.enabled ?? true,
+      maxPerGuild: rawConfig.features?.snippets?.maxPerGuild ?? 50
+    },
+    transfer: {
+      enabled: rawConfig.features?.transfer?.enabled ?? true,
+      allowUnclaimedTransfer: rawConfig.features?.transfer?.allowUnclaimedTransfer ?? true,
+      allowAnyStaffTransfer: rawConfig.features?.transfer?.allowAnyStaffTransfer ?? false
+    },
+    categoryMove: {
+      enabled: rawConfig.features?.categoryMove?.enabled ?? true,
+      renameChannelOnMove: rawConfig.features?.categoryMove?.renameChannelOnMove ?? false,
+      pingNewCategoryRoles: rawConfig.features?.categoryMove?.pingNewCategoryRoles ?? true
     }
   },
 

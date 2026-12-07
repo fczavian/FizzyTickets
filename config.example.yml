@@ -81,3 +81,20 @@ features:
   cooldowns:
     enabled: true
     defaultCooldownSeconds: 15
+
+  # Canned Responses / Staff Macros
+  snippets:
+    enabled: true
+    maxPerGuild: 50
+
+  # Ticket Transfer System
+  transfer:
+    enabled: true
+    allowUnclaimedTransfer: true
+    allowAnyStaffTransfer: false
+
+  # Ticket Category Moving
+  categoryMove:
+    enabled: true
+    renameChannelOnMove: false
+    pingNewCategoryRoles: true

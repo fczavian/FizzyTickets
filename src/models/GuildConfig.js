@@ -83,6 +83,40 @@ const CategorySchema = new mongoose.Schema({
   }
 }, { _id: false });
 
+const SnippetSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+    trim: true,
+    lowercase: true,
+    maxlength: 32
+  },
+  title: {
+    type: String,
+    default: '',
+    trim: true,
+    maxlength: 100
+  },
+  content: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 1900
+  },
+  asEmbed: {
+    type: Boolean,
+    default: false
+  },
+  createdBy: {
+    type: String,
+    default: null
+  },
+  updatedAt: {
+    type: Date,
+    default: Date.now
+  }
+}, { _id: false });
+
 const GuildConfigSchema = new mongoose.Schema({
   guildId: {
     type: String,
@@ -139,6 +173,10 @@ const GuildConfigSchema = new mongoose.Schema({
   },
   categories: {
     type: [CategorySchema],
+    default: []
+  },
+  snippets: {
+    type: [SnippetSchema],
     default: []
   }
 }, {
