@@ -54,5 +54,6 @@ export const rateLimiter = {
   }
 };
 
-// Run garbage collection every 5 minutes
-setInterval(() => rateLimiter.cleanup(), 5 * 60 * 1000);
+// Run garbage collection every 5 minutes without keeping CLI/test event loops alive
+const cleanupTimer = setInterval(() => rateLimiter.cleanup(), 5 * 60 * 1000);
+cleanupTimer.unref?.();
