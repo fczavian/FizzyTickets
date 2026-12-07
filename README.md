@@ -123,6 +123,7 @@ FizzyTickets replaces dozens of confusing commands with a single 3-step setup wi
 | `/ticket add <user>` | Add an extra user to the ticket channel. | Staff / Creator |
 | `/ticket remove <user>` | Remove a user from the ticket channel. | Staff / Creator |
 | `/ticket rename <name>` | Rename the ticket channel. | Support Staff |
+| `/ticket close-request [reason]` | Ask the ticket creator to confirm closing (with optional auto-close). | Support Staff |
 | `/ticket close [reason]` | Close the ticket and generate an interactive HTML transcript. | Staff / Creator |
 | `/ticket-stats` | View server ticket performance metrics and analytics. | Support Staff |
 
@@ -204,6 +205,17 @@ features:
     enabled: true
     renameChannelOnMove: false
     pingNewCategoryRoles: true
+
+  closeRequest:
+    enabled: true
+    autoCloseHours: 24
+    allowStaffCancel: true
+
+  memberLeaveHandling:
+    enabled: true
+    notifyOnCreatorLeave: true
+    unclaimOnStaffLeave: true
+    cleanupAddedUserOnLeave: true
 ```
 
 ---

@@ -37,6 +37,7 @@ export default {
           '`/ticket add <user>` - Add a user to the ticket\n' +
           '`/ticket remove <user>` - Remove a user from the ticket\n' +
           '`/ticket rename <name>` - Rename the ticket channel\n' +
+          '`/ticket close-request [reason]` - Send a close confirmation request to the creator\n' +
           '`/ticket close [reason]` - Close ticket and generate transcript\n' +
           '`/ticket-stats` - View server ticket statistics',
         inline: false
