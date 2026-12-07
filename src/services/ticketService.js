@@ -1064,6 +1064,98 @@ export const ticketService = {
     });
   },
 
+  async handleMemberLeave({ ticket, member, guild }) {
+    if (!config.features.memberLeaveHandling.enabled) return;
+
+    const channel = await guild.channels.fetch(ticket.channelId).catch(() => null);
+    if (!channel) return;
+
+    const lockKey = `ticket_state_${ticket.channelId}`;
+
+    return await withLock(lockKey, async () => {
+      const freshTicket = await Ticket.findOne({ channelId: ticket.channelId });
+      if (!freshTicket || freshTicket.status === 'CLOSED' || freshTicket.status === 'CLOSING') {
+        return;
+      }
+
+      const userTag = member.user?.tag || member.id;
+      const formattedCounter = String(freshTicket.ticketNumber).padStart(4, '0');
+      let modified = false;
+
+      // 1. Assigned staff member left -> unclaim and restore staff permissions
+      if (freshTicket.claimedBy === member.id && config.features.memberLeaveHandling.unclaimOnStaffLeave) {
+        const guildConfig = await GuildConfig.findOne({ guildId: guild.id }).lean();
+        const category = guildConfig?.categories?.find((c) => c.id === freshTicket.categoryId) || null;
+
+        freshTicket.claimedBy = null;
+        freshTicket.status = 'OPEN';
+        freshTicket.lastActivityAt = new Date();
+        modified = true;
+        await freshTicket.save();
+
+        await this.syncClaimerOverwrites({
+          channel,
+          guildConfig,
+          category,
+          newClaimerId: null,
+          oldClaimerId: member.id,
+          ticket: freshTicket
+        });
+
+        await channel.setTopic(`Ticket #${formattedCounter} | Unclaimed`).catch(() => {});
+        await this.refreshWelcomeMessage(freshTicket, channel);
+
+        const unclaimEmbed = embeds.warning(
+          'Assigned Staff Left',
+          `Assigned staff member <@${member.id}> (${userTag}) left the server.\n` +
+          `This ticket has been automatically unclaimed and returned to the queue.`
+        );
+        await channel.send({ embeds: [unclaimEmbed], allowedMentions: { parse: [] } }).catch(() => {});
+      }
+
+      // 2. Added participant left -> clean up addedUsers & channel overwrite
+      if (
+        Array.isArray(freshTicket.addedUsers) &&
+        freshTicket.addedUsers.includes(member.id) &&
+        config.features.memberLeaveHandling.cleanupAddedUserOnLeave
+      ) {
+        freshTicket.addedUsers = freshTicket.addedUsers.filter((id) => id !== member.id);
+        modified = true;
+        await freshTicket.save();
+
+        if (member.id !== freshTicket.userId) {
+          await channel.permissionOverwrites.delete(member.id).catch(() => {});
+        }
+      }
+
+      // 3. Ticket creator left -> notify staff with quick Close button
+      if (freshTicket.userId === member.id && config.features.memberLeaveHandling.notifyOnCreatorLeave) {
+        const leaveEmbed = embeds.warning(
+          'Ticket Creator Left',
+          `Ticket creator <@${member.id}> (${userTag}) has left the server.`
+        );
+
+        const closeRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setCustomId(`ticket_close_${channel.id}`)
+            .setLabel('Close Ticket')
+            .setEmoji('🔒')
+            .setStyle(ButtonStyle.Danger)
+        );
+
+        await channel.send({
+          embeds: [leaveEmbed],
+          components: [closeRow],
+          allowedMentions: { parse: [] }
+        }).catch(() => {});
+      }
+
+      if (modified) {
+        logger.info(`Processed member leave (${userTag}) for ticket #${formattedCounter} (${channel.id})`);
+      }
+    });
+  },
+
   async refreshWelcomeMessage(ticket, channel) {
     if (!ticket.welcomeMessageId) return;
 
