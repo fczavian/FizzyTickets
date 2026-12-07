@@ -25,6 +25,7 @@ import { handleTicketDeleteButton } from '../../interactions/buttons/ticketDelet
 import { handleTicketTranscriptButton } from '../../interactions/buttons/ticketTranscript.js';
 import { handleWizardButton } from '../../interactions/buttons/wizardButtons.js';
 import { handleWizardModal } from '../../interactions/modals/wizardModals.js';
+import { handleSnippetModal } from '../../interactions/modals/snippetModals.js';
 import { handleWizardSelect } from '../../interactions/selects/wizardSelects.js';
 import { GuildConfig } from '../../models/GuildConfig.js';
 import { config } from '../../config/config.js';
@@ -45,6 +46,24 @@ export default {
   name: Events.InteractionCreate,
   async execute(interaction) {
     try {
+      // 0. Autocomplete (bypass button/select spam debounce)
+      if (interaction.isAutocomplete()) {
+        const command = interaction.client.commands.get(interaction.commandName);
+        if (!command || typeof command.autocomplete !== 'function') {
+          return await interaction.respond([]).catch(() => {});
+        }
+
+        try {
+          await command.autocomplete(interaction);
+        } catch (error) {
+          logger.error(`Error handling autocomplete for /${interaction.commandName}:`, error);
+          if (!interaction.responded) {
+            await interaction.respond([]).catch(() => {});
+          }
+        }
+        return;
+      }
+
       // Anti-spam debounce protection for buttons and select menus
       if ((interaction.isButton() || interaction.isStringSelectMenu()) && !interaction.customId.startsWith('wizard_')) {
         if (rateLimiter.isSpamming(interaction.user.id, 800)) {
@@ -110,6 +129,10 @@ export default {
         // Setup Wizard Modals
         if (customId.startsWith('wizard_')) {
           return await handleWizardModal(interaction);
+        }
+
+        if (customId.startsWith('snippet_modal_')) {
+          return await handleSnippetModal(interaction);
         }
 
         if (customId.startsWith('ticket_modal_')) {
