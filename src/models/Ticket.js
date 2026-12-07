@@ -74,6 +74,28 @@ const TicketSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  closeRequestedAt: {
+    type: Date,
+    default: null,
+    index: true
+  },
+  closeRequestedBy: {
+    type: String,
+    default: null
+  },
+  closeRequestReason: {
+    type: String,
+    default: null
+  },
+  closeRequestMessageId: {
+    type: String,
+    default: null
+  },
+  closeRequestAutoCloseAt: {
+    type: Date,
+    default: null,
+    index: true
+  },
   closedAt: {
     type: Date,
     default: null

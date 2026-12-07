@@ -87,6 +87,17 @@ export const config = {
       enabled: rawConfig.features?.categoryMove?.enabled ?? true,
       renameChannelOnMove: rawConfig.features?.categoryMove?.renameChannelOnMove ?? false,
       pingNewCategoryRoles: rawConfig.features?.categoryMove?.pingNewCategoryRoles ?? true
+    },
+    closeRequest: {
+      enabled: rawConfig.features?.closeRequest?.enabled ?? true,
+      autoCloseHours: rawConfig.features?.closeRequest?.autoCloseHours ?? 24,
+      allowStaffCancel: rawConfig.features?.closeRequest?.allowStaffCancel ?? true
+    },
+    memberLeaveHandling: {
+      enabled: rawConfig.features?.memberLeaveHandling?.enabled ?? true,
+      notifyOnCreatorLeave: rawConfig.features?.memberLeaveHandling?.notifyOnCreatorLeave ?? true,
+      unclaimOnStaffLeave: rawConfig.features?.memberLeaveHandling?.unclaimOnStaffLeave ?? true,
+      cleanupAddedUserOnLeave: rawConfig.features?.memberLeaveHandling?.cleanupAddedUserOnLeave ?? true
     }
   },
 

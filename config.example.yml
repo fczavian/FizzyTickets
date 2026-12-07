@@ -95,3 +95,16 @@ features:
     enabled: true
     renameChannelOnMove: false
     pingNewCategoryRoles: true
+
+  # Close Request Workflow
+  closeRequest:
+    enabled: true
+    autoCloseHours: 24 # Set to 0 to wait indefinitely for button click
+    allowStaffCancel: true
+
+  # Guild Member Leave Handling
+  memberLeaveHandling:
+    enabled: true
+    notifyOnCreatorLeave: true
+    unclaimOnStaffLeave: true
+    cleanupAddedUserOnLeave: true
