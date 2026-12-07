@@ -1,7 +1,10 @@
 import {
   ChannelType,
   PermissionFlagsBits,
-  EmbedBuilder
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle
 } from 'discord.js';
 import { GuildConfig } from '../models/GuildConfig.js';
 import { Ticket } from '../models/Ticket.js';
@@ -449,6 +452,87 @@ export const ticketService = {
     await channel.send({ embeds: [embed] });
   },
 
+  async disableCloseRequestMessage(channel, messageId, statusNote = null) {
+    if (!channel || !messageId) return;
+
+    try {
+      const msg = await channel.messages.fetch(messageId).catch(() => null);
+      if (!msg) return;
+
+      const disabledRows = (msg.components || []).map((row) => {
+        const nextRow = new ActionRowBuilder();
+        for (const comp of row.components || []) {
+          const btn = ButtonBuilder.from(comp).setDisabled(true);
+          nextRow.addComponents(btn);
+        }
+        return nextRow;
+      });
+
+      const editPayload = { components: disabledRows };
+      if (statusNote && msg.embeds?.length > 0) {
+        const updatedEmbed = EmbedBuilder.from(msg.embeds[0]).setFooter({ text: statusNote });
+        editPayload.embeds = [updatedEmbed];
+      }
+
+      await msg.edit(editPayload);
+    } catch (error) {
+      logger.debug(`Could not disable close request message ${messageId}:`, error.message);
+    }
+  },
+
+  async _closeTicketUnlocked({ freshTicket, channel, closedByUser, reason = 'Closed by user/staff' }) {
+    const pendingMsgId = freshTicket.closeRequestMessageId;
+
+    freshTicket.status = 'CLOSED';
+    freshTicket.closedAt = new Date();
+    freshTicket.closedBy = closedByUser.id;
+    freshTicket.closeReason = reason;
+    freshTicket.closeRequestedAt = null;
+    freshTicket.closeRequestedBy = null;
+    freshTicket.closeRequestReason = null;
+    freshTicket.closeRequestMessageId = null;
+    freshTicket.closeRequestAutoCloseAt = null;
+    await freshTicket.save();
+
+    if (pendingMsgId) {
+      await this.disableCloseRequestMessage(channel, pendingMsgId, `Ticket closed by ${closedByUser.tag || closedByUser.id}`);
+    }
+
+    // Revoke ticket creator write permissions
+    await channel.permissionOverwrites.edit(freshTicket.userId, {
+      SendMessages: false
+    }).catch(() => {});
+
+    for (const addedId of freshTicket.addedUsers) {
+      await channel.permissionOverwrites.edit(addedId, {
+        SendMessages: false
+      }).catch(() => {});
+    }
+
+    // Generate HTML Transcript and dispatch to log channel and DM
+    await transcriptService.handleTicketClosureTranscripts(freshTicket, channel, closedByUser, reason);
+
+    // Post closed action box in channel
+    const closedEmbed = new EmbedBuilder()
+      .setColor('#ED4245')
+      .setTitle('🔒 Ticket Closed')
+      .setDescription(
+        `This ticket was closed by <@${closedByUser.id}>.\n` +
+        `**Reason:** ${reason}`
+      )
+      .setTimestamp();
+
+    const closedButtons = embeds.closedControlButtons(freshTicket);
+
+    await channel.send({
+      embeds: [closedEmbed],
+      components: closedButtons
+    });
+
+    logger.info(`Ticket #${freshTicket.ticketNumber} closed by ${closedByUser.tag}`);
+    return freshTicket;
+  },
+
   async closeTicket({ ticket, channel, closedByUser, reason = 'Closed by user/staff' }) {
     const lockKey = `ticket_state_${ticket.channelId}`;
 
@@ -461,44 +545,164 @@ export const ticketService = {
         throw new Error('This ticket is already closed.');
       }
 
-      freshTicket.status = 'CLOSED';
-      freshTicket.closedAt = new Date();
-      freshTicket.closedBy = closedByUser.id;
-      freshTicket.closeReason = reason;
-      await freshTicket.save();
+      return await this._closeTicketUnlocked({
+        freshTicket,
+        channel,
+        closedByUser,
+        reason
+      });
+    });
+  },
 
-      // Revoke ticket creator write permissions
-      await channel.permissionOverwrites.edit(freshTicket.userId, {
-        SendMessages: false
-      }).catch(() => {});
+  async requestClose({ ticket, channel, requestedByUser, reason = 'Issue appears resolved' }) {
+    if (!config.features.closeRequest.enabled) {
+      throw new Error('Close requests are currently disabled in system settings.');
+    }
 
-      for (const addedId of freshTicket.addedUsers) {
-        await channel.permissionOverwrites.edit(addedId, {
-          SendMessages: false
-        }).catch(() => {});
+    const cleanReason = String(reason || '').trim().slice(0, 500) || 'Issue appears resolved';
+    const lockKey = `ticket_state_${ticket.channelId}`;
+
+    return await withLock(lockKey, async () => {
+      const freshTicket = await Ticket.findOne({ channelId: ticket.channelId });
+      if (!freshTicket) {
+        throw new Error('Ticket record no longer exists.');
+      }
+      if (freshTicket.status === 'CLOSED' || freshTicket.status === 'CLOSING') {
+        throw new Error('Cannot request closure on a closed ticket.');
+      }
+      if (freshTicket.closeRequestedAt) {
+        throw new Error('A close request is already pending for this ticket.');
       }
 
-      // Generate HTML Transcript and dispatch to log channel and DM
-      await transcriptService.handleTicketClosureTranscripts(freshTicket, channel, closedByUser, reason);
+      const creatorMember = await channel.guild.members.fetch(freshTicket.userId).catch(() => null);
+      if (!creatorMember) {
+        throw new Error('Ticket creator is no longer in this server. Use `/ticket close` instead.');
+      }
 
-      // Post closed action box in channel
-      const closedEmbed = new EmbedBuilder()
-        .setColor('#ED4245')
-        .setTitle('🔒 Ticket Closed')
-        .setDescription(
-          `This ticket was closed by <@${closedByUser.id}>.\n` +
-          `**Reason:** ${reason}`
-        )
-        .setTimestamp();
+      const autoCloseHours = Number(config.features.closeRequest.autoCloseHours) || 0;
+      const autoCloseAt =
+        autoCloseHours > 0 ? new Date(Date.now() + autoCloseHours * 60 * 60 * 1000) : null;
 
-      const closedButtons = embeds.closedControlButtons(freshTicket);
+      const autoCloseNote = autoCloseAt
+        ? `\n\nIf there is no response, this ticket will automatically close <t:${Math.floor(autoCloseAt.getTime() / 1000)}:R>.`
+        : '';
 
-      await channel.send({
-        embeds: [closedEmbed],
-        components: closedButtons
+      const requestEmbed = embeds.warning(
+        'Close Request',
+        `<@${requestedByUser.id}> has requested to close this ticket.\n` +
+        `**Reason:** ${cleanReason}\n\n` +
+        `<@${freshTicket.userId}>, please confirm below if your issue has been resolved or keep the ticket open.${autoCloseNote}`
+      );
+
+      const actionRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`ticket_closereq_accept_${channel.id}`)
+          .setLabel('Confirm Close')
+          .setEmoji('✅')
+          .setStyle(ButtonStyle.Danger),
+        new ButtonBuilder()
+          .setCustomId(`ticket_closereq_decline_${channel.id}`)
+          .setLabel('Keep Open')
+          .setEmoji('💬')
+          .setStyle(ButtonStyle.Secondary)
+      );
+
+      const promptMessage = await channel.send({
+        content: `<@${freshTicket.userId}>`,
+        embeds: [requestEmbed],
+        components: [actionRow],
+        allowedMentions: { users: [freshTicket.userId], parse: [] }
       });
 
-      logger.info(`Ticket #${freshTicket.ticketNumber} closed by ${closedByUser.tag}`);
+      freshTicket.closeRequestedAt = new Date();
+      freshTicket.closeRequestedBy = requestedByUser.id;
+      freshTicket.closeRequestReason = cleanReason;
+      freshTicket.closeRequestMessageId = promptMessage.id;
+      freshTicket.closeRequestAutoCloseAt = autoCloseAt;
+      freshTicket.lastActivityAt = new Date();
+      freshTicket.inactivityWarningSent = false;
+      await freshTicket.save();
+
+      logger.info(`Close request sent for ticket #${freshTicket.ticketNumber} by ${requestedByUser.tag}`);
+      return freshTicket;
+    });
+  },
+
+  async acceptCloseRequest({ ticket, channel, acceptedByUser, member }) {
+    const lockKey = `ticket_state_${ticket.channelId}`;
+
+    return await withLock(lockKey, async () => {
+      const freshTicket = await Ticket.findOne({ channelId: ticket.channelId });
+      if (!freshTicket) {
+        throw new Error('Ticket record no longer exists.');
+      }
+      if (freshTicket.status === 'CLOSED' || freshTicket.status === 'CLOSING') {
+        throw new Error('This ticket is already closed.');
+      }
+      if (!freshTicket.closeRequestedAt) {
+        throw new Error('This close request is no longer active.');
+      }
+
+      const isCreator = freshTicket.userId === member.id;
+      const isStaff = await canManageTicket(member, freshTicket);
+      if (!isCreator && !isStaff) {
+        throw new Error('Only the ticket creator or support staff can confirm this close request.');
+      }
+
+      const reason = freshTicket.closeRequestReason || 'Close request confirmed';
+      return await this._closeTicketUnlocked({
+        freshTicket,
+        channel,
+        closedByUser: acceptedByUser,
+        reason
+      });
+    });
+  },
+
+  async declineCloseRequest({ ticket, channel, declinedByUser, member }) {
+    const lockKey = `ticket_state_${ticket.channelId}`;
+
+    return await withLock(lockKey, async () => {
+      const freshTicket = await Ticket.findOne({ channelId: ticket.channelId });
+      if (!freshTicket) {
+        throw new Error('Ticket record no longer exists.');
+      }
+      if (freshTicket.status === 'CLOSED' || freshTicket.status === 'CLOSING') {
+        throw new Error('This ticket is already closed.');
+      }
+      if (!freshTicket.closeRequestedAt) {
+        throw new Error('There is no pending close request on this ticket.');
+      }
+
+      const isCreator = freshTicket.userId === member.id;
+      const isStaff = await canManageTicket(member, freshTicket);
+      const staffAllowed = Boolean(config.features.closeRequest.allowStaffCancel);
+
+      if (!isCreator && !(isStaff && staffAllowed)) {
+        throw new Error('Only the ticket creator can keep this ticket open.');
+      }
+
+      const promptMsgId = freshTicket.closeRequestMessageId;
+      freshTicket.closeRequestedAt = null;
+      freshTicket.closeRequestedBy = null;
+      freshTicket.closeRequestReason = null;
+      freshTicket.closeRequestMessageId = null;
+      freshTicket.closeRequestAutoCloseAt = null;
+      freshTicket.lastActivityAt = new Date();
+      freshTicket.inactivityWarningSent = false;
+      await freshTicket.save();
+
+      if (promptMsgId) {
+        await this.disableCloseRequestMessage(channel, promptMsgId, `Declined by ${declinedByUser.tag || declinedByUser.id}`);
+      }
+
+      const keptOpenEmbed = embeds.success(
+        'Ticket Kept Open',
+        `<@${declinedByUser.id}> declined the close request. This ticket will remain open.`
+      );
+      await channel.send({ embeds: [keptOpenEmbed] });
+
+      logger.info(`Close request declined for ticket #${freshTicket.ticketNumber} by ${declinedByUser.tag}`);
       return freshTicket;
     });
   },

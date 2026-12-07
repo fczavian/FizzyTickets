@@ -122,6 +122,17 @@ export default {
             .setAutocomplete(true)
             .setRequired(true)
         )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('close-request')
+        .setDescription('Send a close confirmation request to the ticket creator')
+        .addStringOption((opt) =>
+          opt
+            .setName('reason')
+            .setDescription('Reason for requesting ticket closure')
+            .setRequired(false)
+        )
     ),
 
   async autocomplete(interaction) {
@@ -474,6 +485,28 @@ export default {
       } catch (error) {
         return interaction.editReply({
           embeds: [embeds.error('Move Failed', error.message)]
+        });
+      }
+    }
+
+    if (subcommand === 'close-request') {
+      const reason = interaction.options.getString('reason') || 'Issue appears resolved';
+      await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+      try {
+        await ticketService.requestClose({
+          ticket,
+          channel: interaction.channel,
+          requestedByUser: interaction.user,
+          reason
+        });
+
+        return interaction.editReply({
+          embeds: [embeds.success('Close Request Sent', 'Sent close confirmation buttons to the ticket creator.')]
+        });
+      } catch (error) {
+        return interaction.editReply({
+          embeds: [embeds.error('Close Request Failed', error.message)]
         });
       }
     }

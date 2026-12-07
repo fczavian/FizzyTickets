@@ -8,6 +8,10 @@ import {
   handleTicketCloseReasonPrompt
 } from '../../interactions/buttons/ticketClose.js';
 import {
+  handleCloseRequestAccept,
+  handleCloseRequestDecline
+} from '../../interactions/buttons/ticketCloseRequest.js';
+import {
   handleTicketClaimButton,
   handleTicketUnclaimButton
 } from '../../interactions/buttons/ticketClaim.js';
@@ -232,6 +236,14 @@ export default {
             const errorEmbed = embeds.error('Ticket Creation Failed', error.message);
             return await interaction.editReply({ embeds: [errorEmbed] });
           }
+        }
+
+        // Close Request flow
+        if (customId.startsWith('ticket_closereq_accept_')) {
+          return await handleCloseRequestAccept(interaction);
+        }
+        if (customId.startsWith('ticket_closereq_decline_')) {
+          return await handleCloseRequestDecline(interaction);
         }
 
         // Close flow

@@ -8,15 +8,20 @@ import { logger } from '../utils/logger.js';
 let cronJob = null;
 
 export function startInactivityMonitor(client) {
-  if (!config.features.inactivity.enabled) {
-    logger.info('Inactivity monitor is disabled in config.yml.');
+  const inactivityEnabled = Boolean(config.features.inactivity.enabled);
+  const closeRequestAutoEnabled =
+    Boolean(config.features.closeRequest?.enabled) &&
+    Number(config.features.closeRequest?.autoCloseHours) > 0;
+
+  if (!inactivityEnabled && !closeRequestAutoEnabled) {
+    logger.info('Inactivity and close-request auto-close monitors are disabled in config.yml.');
     return;
   }
 
-  const intervalMinutes = config.features.inactivity.checkIntervalMinutes || 10;
+  const intervalMinutes = Math.min(59, Math.max(1, Number(config.features.inactivity.checkIntervalMinutes) || 10));
   const cronPattern = `*/${intervalMinutes} * * * *`;
 
-  logger.info(`Starting inactivity monitor cron (${cronPattern})...`);
+  logger.info(`Starting background ticket monitor cron (${cronPattern})...`);
 
   cronJob = new CronJob(cronPattern, async () => {
     try {
@@ -37,15 +42,62 @@ export function stopInactivityMonitor() {
 }
 
 async function processInactiveTickets(client) {
+  // 0. Process expired pending close requests first
+  if (config.features.closeRequest?.enabled) {
+    const expiredCloseRequests = await Ticket.find({
+      status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] },
+      closeRequestAutoCloseAt: { $ne: null, $lte: new Date() }
+    });
+
+    for (const ticket of expiredCloseRequests) {
+      try {
+        const channel = await client.channels.fetch(ticket.channelId).catch(() => null);
+        if (!channel) {
+          ticket.status = 'CLOSED';
+          ticket.closedAt = new Date();
+          ticket.closeReason = 'Channel deleted or inaccessible';
+          ticket.closeRequestedAt = null;
+          ticket.closeRequestedBy = null;
+          ticket.closeRequestReason = null;
+          ticket.closeRequestMessageId = null;
+          ticket.closeRequestAutoCloseAt = null;
+          await ticket.save();
+          continue;
+        }
+
+        const autoCloseHours = Number(config.features.closeRequest.autoCloseHours) || 24;
+        const reason = ticket.closeRequestReason
+          ? `${ticket.closeRequestReason} (Auto-closed after ${autoCloseHours}h close request)`
+          : `Auto-closed after ${autoCloseHours} hours pending close request`;
+
+        await ticketService.closeTicket({
+          ticket,
+          channel,
+          closedByUser: client.user,
+          reason
+        });
+
+        logger.info(`Auto-closed ticket #${ticket.ticketNumber} after close request expiry (${ticket.channelId})`);
+      } catch (error) {
+        logger.error(`Failed to auto-close expired close request ${ticket.channelId}:`, error);
+      }
+    }
+  }
+
+  if (!config.features.inactivity.enabled) {
+    return;
+  }
+
   const warningHours = config.features.inactivity.warningHours || 24;
   const autoCloseHours = config.features.inactivity.autoCloseHours || 48;
 
   const warningThreshold = new Date(Date.now() - warningHours * 60 * 60 * 1000);
   const closeThreshold = new Date(Date.now() - autoCloseHours * 60 * 60 * 1000);
 
-  // 1. Process tickets ready for auto-closure
+  // 1. Process tickets ready for auto-closure (skip tickets with active close requests)
   const ticketsToClose = await Ticket.find({
     status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] },
+    closeRequestedAt: null,
     lastActivityAt: { $lte: closeThreshold }
   });
 
@@ -77,6 +129,7 @@ async function processInactiveTickets(client) {
   // 2. Process tickets needing inactivity warning
   const ticketsToWarn = await Ticket.find({
     status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] },
+    closeRequestedAt: null,
     inactivityWarningSent: false,
     lastActivityAt: { $lte: warningThreshold, $gt: closeThreshold }
   });
