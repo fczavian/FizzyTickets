@@ -119,6 +119,35 @@ const TicketSchema = new mongoose.Schema({
   transcriptUrl: {
     type: String,
     default: null
+  },
+  aiIntakeActive: {
+    type: Boolean,
+    default: false
+  },
+  aiEscalated: {
+    type: Boolean,
+    default: false,
+    index: true
+  },
+  aiEscalatedAt: {
+    type: Date,
+    default: null
+  },
+  aiEscalatedBy: {
+    type: String,
+    default: null
+  },
+  aiEscalationSummary: {
+    type: String,
+    default: null
+  },
+  aiTurnCount: {
+    type: Number,
+    default: 0
+  },
+  aiLastPromptMessageId: {
+    type: String,
+    default: null
   }
 }, {
   timestamps: true

@@ -30,6 +30,8 @@ import { handleTicketTranscriptButton } from '../../interactions/buttons/ticketT
 import { handleWizardButton } from '../../interactions/buttons/wizardButtons.js';
 import { handleWizardModal } from '../../interactions/modals/wizardModals.js';
 import { handleSnippetModal } from '../../interactions/modals/snippetModals.js';
+import { handleAiModal } from '../../interactions/modals/aiModals.js';
+import { aiService } from '../../services/aiService.js';
 import { handleWizardSelect } from '../../interactions/selects/wizardSelects.js';
 import { GuildConfig } from '../../models/GuildConfig.js';
 import { config } from '../../config/config.js';
@@ -139,6 +141,10 @@ export default {
           return await handleSnippetModal(interaction);
         }
 
+        if (customId === 'ai_system_prompt_modal') {
+          return await handleAiModal(interaction);
+        }
+
         if (customId.startsWith('ticket_modal_')) {
           return await handleTicketCreateModal(interaction);
         }
@@ -244,6 +250,11 @@ export default {
         }
         if (customId.startsWith('ticket_closereq_decline_')) {
           return await handleCloseRequestDecline(interaction);
+        }
+
+        // FizzyAI manual escalate button
+        if (customId.startsWith('ticket_ai_escalate_')) {
+          return await aiService.handleManualEscalateButton(interaction);
         }
 
         // Close flow

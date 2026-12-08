@@ -1,0 +1,244 @@
+import {
+  SlashCommandBuilder,
+  PermissionFlagsBits,
+  MessageFlags,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
+  ActionRowBuilder
+} from 'discord.js';
+import { GuildConfig } from '../../models/GuildConfig.js';
+import { config } from '../../config/config.js';
+import { aiService } from '../../services/aiService.js';
+import { embeds } from '../../utils/embedBuilder.js';
+import { isGuildAdmin } from '../../utils/permissionChecker.js';
+
+export default {
+  data: new SlashCommandBuilder()
+    .setName('ai')
+    .setDescription('Configure FizzyAI ticket intake and system prompt')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand((sub) =>
+      sub
+        .setName('system-prompt')
+        .setDescription('Set the custom FizzyAI system prompt (inline up to 6000 chars or multi-line modal)')
+        .addStringOption((opt) =>
+          opt
+            .setName('prompt')
+            .setDescription('System prompt text (max 6000 chars). Leave blank to open the multi-line editor.')
+            .setMaxLength(6000)
+            .setRequired(false)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('view')
+        .setDescription('View current FizzyAI settings and saved system prompt')
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('clear-prompt')
+        .setDescription('Clear the custom FizzyAI system prompt and use default behavior')
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('toggle')
+        .setDescription('Enable or disable FizzyAI ticket intake in this server')
+        .addBooleanOption((opt) =>
+          opt
+            .setName('enabled')
+            .setDescription('Whether FizzyAI intake is enabled for new tickets')
+            .setRequired(true)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('status')
+        .setDescription('Check connectivity and available models on the FizzyAI endpoint')
+    ),
+
+  async execute(interaction) {
+    const isAdmin = await isGuildAdmin(interaction.member);
+    if (!isAdmin) {
+      return interaction.reply({
+        embeds: [embeds.error('Permission Denied', 'Only administrators can manage FizzyAI settings.')],
+        flags: [MessageFlags.Ephemeral]
+      });
+    }
+
+    const subcommand = interaction.options.getSubcommand();
+
+    if (subcommand === 'system-prompt') {
+      const inlinePrompt = interaction.options.getString('prompt');
+
+      if (inlinePrompt !== null) {
+        const trimmed = inlinePrompt.trim();
+        if (!trimmed) {
+          return interaction.reply({
+            embeds: [embeds.error('Invalid Prompt', 'System prompt cannot be empty. Use `/ai clear-prompt` to reset it.')],
+            flags: [MessageFlags.Ephemeral]
+          });
+        }
+        if (trimmed.length > 6000) {
+          return interaction.reply({
+            embeds: [embeds.error('Too Long', 'System prompt cannot exceed 6000 characters.')],
+            flags: [MessageFlags.Ephemeral]
+          });
+        }
+
+        await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+        await GuildConfig.findOneAndUpdate(
+          { guildId: interaction.guild.id },
+          {
+            $set: {
+              'aiSettings.systemPrompt': trimmed,
+              'aiSettings.updatedBy': interaction.user.id,
+              'aiSettings.updatedAt': new Date()
+            }
+          },
+          { upsert: true, new: true }
+        );
+
+        const preview = trimmed.length > 300 ? `${trimmed.slice(0, 297)}...` : trimmed;
+        return interaction.editReply({
+          embeds: [
+            embeds.success(
+              'AI System Prompt Saved',
+              `Saved custom FizzyAI prompt (**${trimmed.length}/6000** chars).\n\n**Preview:**\n\`\`\`\n${preview.replace(/```/g, "'''")}\n\`\`\``
+            )
+          ]
+        });
+      }
+
+      // Open multi-line modal (Discord modal paragraph limit is 4000 chars)
+      const guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id }).select('aiSettings').lean();
+      const existingPrompt = guildConfig?.aiSettings?.systemPrompt || '';
+
+      const modal = new ModalBuilder()
+        .setCustomId('ai_system_prompt_modal')
+        .setTitle('FizzyAI System Prompt');
+
+      const label =
+        existingPrompt.length > 4000
+          ? 'System Prompt (Modal 4000 max; truncated!)'
+          : 'System Prompt (4000 modal / 6000 inline)';
+
+      const input = new TextInputBuilder()
+        .setCustomId('ai_system_prompt_input')
+        .setLabel(label)
+        .setPlaceholder('Describe your server rules, tone, and what info/screenshots to collect before escalating...')
+        .setStyle(TextInputStyle.Paragraph)
+        .setRequired(true)
+        .setMaxLength(4000);
+
+      if (existingPrompt) {
+        input.setValue(existingPrompt.slice(0, 4000));
+      }
+
+      modal.addComponents(new ActionRowBuilder().addComponents(input));
+      return interaction.showModal(modal);
+    }
+
+    if (subcommand === 'clear-prompt') {
+      await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+      await GuildConfig.findOneAndUpdate(
+        { guildId: interaction.guild.id },
+        {
+          $set: {
+            'aiSettings.systemPrompt': '',
+            'aiSettings.updatedBy': interaction.user.id,
+            'aiSettings.updatedAt': new Date()
+          }
+        },
+        { upsert: true }
+      );
+
+      return interaction.editReply({
+        embeds: [embeds.success('Prompt Cleared', 'Reset custom FizzyAI system prompt to default behavior.')]
+      });
+    }
+
+    if (subcommand === 'toggle') {
+      const enabled = interaction.options.getBoolean('enabled');
+      await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+      await GuildConfig.findOneAndUpdate(
+        { guildId: interaction.guild.id },
+        {
+          $set: {
+            'aiSettings.enabled': enabled,
+            'aiSettings.updatedBy': interaction.user.id,
+            'aiSettings.updatedAt': new Date()
+          }
+        },
+        { upsert: true }
+      );
+
+      return interaction.editReply({
+        embeds: [
+          embeds.success(
+            `FizzyAI ${enabled ? 'Enabled' : 'Disabled'}`,
+            `FizzyAI ticket intake is now **${enabled ? 'ON' : 'OFF'}** for this server.`
+          )
+        ]
+      });
+    }
+
+    if (subcommand === 'view') {
+      await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+      const guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id }).select('aiSettings').lean();
+      const guildEnabled = guildConfig?.aiSettings?.enabled !== false;
+      const prompt = guildConfig?.aiSettings?.systemPrompt || '';
+
+      const statusText = [
+        `• **Global AI Enabled:** ${config.features.ai.enabled ? 'Yes' : 'No'}`,
+        `• **Server AI Enabled:** ${guildEnabled ? 'Yes' : 'No'}`,
+        `• **Model:** \`${config.ai.model}\``,
+        `• **Max Intake Turns:** ${config.features.ai.maxIntakeTurns}`,
+        `• **Prompt Length:** ${prompt.length}/6000 chars`
+      ].join('\n');
+
+      const promptDisplay = prompt
+        ? `\`\`\`\n${prompt.slice(0, 3400).replace(/```/g, "'''")}${prompt.length > 3400 ? '\n...(truncated in view)' : ''}\n\`\`\``
+        : '*No custom system prompt set (using default FizzyAI intake behavior).*';
+
+      const viewEmbed = embeds.primary(
+        '🤖 FizzyAI Configuration',
+        `${statusText}\n\n**System Prompt:**\n${promptDisplay}`
+      );
+
+      return interaction.editReply({ embeds: [viewEmbed] });
+    }
+
+    if (subcommand === 'status') {
+      await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+      const health = await aiService.checkHealth();
+      if (!health.ok) {
+        return interaction.editReply({
+          embeds: [
+            embeds.error(
+              'FizzyAI Unreachable',
+              `Could not connect to \`${config.ai.baseUrl}\`.\n**Details:** ${health.error || `HTTP ${health.healthStatus}/${health.modelsStatus}`}`
+            )
+          ]
+        });
+      }
+
+      const modelList = health.models.length > 0 ? health.models.map((m) => `\`${m}\``).join(', ') : `\`${config.ai.model}\``;
+      return interaction.editReply({
+        embeds: [
+          embeds.success(
+            'FizzyAI Connected',
+            `• **Endpoint:** \`${config.ai.baseUrl}\`\n` +
+            `• **Latency:** ${health.latencyMs}ms\n` +
+            `• **Models:** ${modelList}`
+          )
+        ]
+      });
+    }
+  }
+};

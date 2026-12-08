@@ -178,6 +178,26 @@ const GuildConfigSchema = new mongoose.Schema({
   snippets: {
     type: [SnippetSchema],
     default: []
+  },
+  aiSettings: {
+    enabled: {
+      type: Boolean,
+      default: true
+    },
+    systemPrompt: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 6000
+    },
+    updatedBy: {
+      type: String,
+      default: null
+    },
+    updatedAt: {
+      type: Date,
+      default: null
+    }
   }
 }, {
   timestamps: true

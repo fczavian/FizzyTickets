@@ -19,6 +19,16 @@ try {
   process.exit(1);
 }
 
+export function normalizeAiBaseUrl(rawUrl) {
+  let url = String(rawUrl || 'http://localhost:3000/v1').trim();
+  if (!url) url = 'http://localhost:3000/v1';
+  url = url.replace('://0.0.0.0', '://127.0.0.1').replace(/\/+$/, '');
+  if (!url.endsWith('/v1')) {
+    url = `${url}/v1`;
+  }
+  return url;
+}
+
 export const config = {
   bot: {
     token: process.env.DISCORD_TOKEN || rawConfig.bot?.token || '',
@@ -26,6 +36,11 @@ export const config = {
     mongoUri: process.env.MONGODB_URI || rawConfig.bot?.mongoUri || 'mongodb://127.0.0.1:27017/fizzytickets',
     embedColor: rawConfig.bot?.embedColor || '#5865F2',
     devGuildId: process.env.DEV_GUILD_ID || rawConfig.bot?.devGuildId || ''
+  },
+  ai: {
+    baseUrl: normalizeAiBaseUrl(process.env.FIZZYAI_BASE_URL || rawConfig.ai?.baseUrl || 'http://localhost:3000/v1'),
+    apiKey: process.env.FIZZYAI_API_KEY || rawConfig.ai?.apiKey || '',
+    model: process.env.FIZZYAI_MODEL || rawConfig.ai?.model || 'fizzy-ai'
   },
   features: {
     claiming: {
@@ -98,6 +113,16 @@ export const config = {
       notifyOnCreatorLeave: rawConfig.features?.memberLeaveHandling?.notifyOnCreatorLeave ?? true,
       unclaimOnStaffLeave: rawConfig.features?.memberLeaveHandling?.unclaimOnStaffLeave ?? true,
       cleanupAddedUserOnLeave: rawConfig.features?.memberLeaveHandling?.cleanupAddedUserOnLeave ?? true
+    },
+    ai: {
+      enabled: rawConfig.features?.ai?.enabled ?? true,
+      timeoutMs: rawConfig.features?.ai?.timeoutMs ?? 25000,
+      maxIntakeTurns: rawConfig.features?.ai?.maxIntakeTurns ?? 8,
+      maxHistoryMessages: rawConfig.features?.ai?.maxHistoryMessages ?? 16,
+      debounceMs: rawConfig.features?.ai?.debounceMs ?? 1200,
+      maxImageAttachments: rawConfig.features?.ai?.maxImageAttachments ?? 3,
+      maxImageBytes: rawConfig.features?.ai?.maxImageBytes ?? 5 * 1024 * 1024,
+      maxTextAttachmentBytes: rawConfig.features?.ai?.maxTextAttachmentBytes ?? 50 * 1024
     }
   },
 

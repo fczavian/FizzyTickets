@@ -16,6 +16,12 @@ bot:
   # Optional developer guild ID (registers slash commands instantly for testing)
   devGuildId: ""
 
+# FizzyAI Intake & Escalation Credentials
+ai:
+  baseUrl: "http://localhost:3000/v1"
+  apiKey: "YOUR_FIZZYAI_API_KEY"
+  model: "fizzy-ai"
+
 # ====================================================================
 # System Feature Toggles & Options
 # ====================================================================
@@ -108,3 +114,14 @@ features:
     notifyOnCreatorLeave: true
     unclaimOnStaffLeave: true
     cleanupAddedUserOnLeave: true
+
+  # FizzyAI Ticket Intake & Escalation
+  ai:
+    enabled: true
+    timeoutMs: 25000
+    maxIntakeTurns: 8
+    maxHistoryMessages: 16
+    debounceMs: 1200
+    maxImageAttachments: 3
+    maxImageBytes: 5242880
+    maxTextAttachmentBytes: 51200

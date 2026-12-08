@@ -106,6 +106,8 @@ FizzyTickets replaces dozens of confusing commands with a single 3-step setup wi
 | Command | Description | Permission |
 | :--- | :--- | :--- |
 | `/setup` | Launch the visual 3-step setup wizard (settings, categories, questions, panel deployment). | Administrator |
+| `/ai system-prompt [prompt]` | Set the server's FizzyAI system prompt (inline up to 6000 chars or 4000-char modal). | Administrator |
+| `/ai <view\|clear-prompt\|toggle\|status>` | Inspect prompt, toggle FizzyAI per server, or check FizzyAI connectivity. | Administrator |
 | `/snippet <add\|edit\|remove\|list\|preview>` | Create and manage reusable canned response macros with placeholder variables. | Administrator |
 | `/ticket-blacklist add <user> [reason]` | Block a user from creating support tickets. | Administrator |
 | `/ticket-blacklist remove <user>` | Remove a user from the ticket blacklist. | Administrator |
@@ -216,6 +218,16 @@ features:
     notifyOnCreatorLeave: true
     unclaimOnStaffLeave: true
     cleanupAddedUserOnLeave: true
+
+  ai:
+    enabled: true
+    timeoutMs: 25000
+    maxIntakeTurns: 8
+    maxHistoryMessages: 16
+    debounceMs: 1200
+    maxImageAttachments: 3
+    maxImageBytes: 5242880
+    maxTextAttachmentBytes: 51200
 ```
 
 ---

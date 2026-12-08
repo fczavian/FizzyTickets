@@ -49,6 +49,7 @@ export default {
         name: '👑 Administrator Commands',
         value:
           '`/setup` - Interactive 3-step setup wizard (settings, categories, panel)\n' +
+          '`/ai <system-prompt|view|clear-prompt|toggle|status>` - Configure FizzyAI ticket intake\n' +
           '`/snippet <add|edit|remove|list|preview>` - Manage canned response snippets\n' +
           '`/ticket-blacklist <add|remove|list>` - Manage user ticket blacklist',
         inline: false

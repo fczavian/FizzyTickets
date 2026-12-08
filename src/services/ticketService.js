@@ -12,6 +12,7 @@ import { Blacklist } from '../models/Blacklist.js';
 import { config } from '../config/config.js';
 import { embeds, PRIORITY_CONFIG } from '../utils/embedBuilder.js';
 import { transcriptService } from './transcriptService.js';
+import { aiService } from './aiService.js';
 import { withLock } from '../utils/lock.js';
 import { rateLimiter } from '../utils/rateLimiter.js';
 import { logger } from '../utils/logger.js';
@@ -207,10 +208,30 @@ export const ticketService = {
       });
 
       ticketDoc.welcomeMessageId = welcomeMessage.id;
+
+      // Enable FizzyAI intake if configured and enabled for this server
+      const aiActive = aiService.isConfigured() && guildConfig.aiSettings?.enabled !== false;
+      if (aiActive) {
+        ticketDoc.aiIntakeActive = true;
+        ticketDoc.aiEscalated = false;
+      }
+
       await ticketDoc.save();
 
       // Record creation for cooldown tracking
       rateLimiter.recordTicketCreation(guild.id, member.id);
+
+      if (aiActive) {
+        // Run async so ticket creation never hits Discord's 3-second interaction limit
+        void aiService
+          .handleInitialIntake({
+            ticket: ticketDoc,
+            channel,
+            guildConfig,
+            category
+          })
+          .catch((err) => logger.error(`Initial FizzyAI intake failed for #${formattedCounter}:`, err));
+      }
 
       logger.info(`Created ticket #${formattedCounter} in channel #${channel.name} (${channel.id}) for ${member.user.tag}`);
       return { ticket: ticketDoc, channel };
@@ -284,6 +305,19 @@ export const ticketService = {
           throw new Error('Cannot claim a closed ticket.');
         }
         throw new Error('This ticket has already been claimed by another staff member.');
+      }
+
+      if (updatedTicket.aiIntakeActive || !updatedTicket.aiEscalated) {
+        updatedTicket.aiIntakeActive = false;
+        if (!updatedTicket.aiEscalated) {
+          updatedTicket.aiEscalated = true;
+          updatedTicket.aiEscalatedAt = new Date();
+          updatedTicket.aiEscalatedBy = member.id;
+        }
+        await updatedTicket.save();
+        if (updatedTicket.aiLastPromptMessageId) {
+          await aiService.disableLastIntakePrompt(channel, updatedTicket.aiLastPromptMessageId);
+        }
       }
 
       const guildConfig = await GuildConfig.findOne({ guildId: channel.guild.id }).lean();
@@ -482,6 +516,7 @@ export const ticketService = {
 
   async _closeTicketUnlocked({ freshTicket, channel, closedByUser, reason = 'Closed by user/staff' }) {
     const pendingMsgId = freshTicket.closeRequestMessageId;
+    const aiPromptMsgId = freshTicket.aiLastPromptMessageId;
 
     freshTicket.status = 'CLOSED';
     freshTicket.closedAt = new Date();
@@ -492,10 +527,14 @@ export const ticketService = {
     freshTicket.closeRequestReason = null;
     freshTicket.closeRequestMessageId = null;
     freshTicket.closeRequestAutoCloseAt = null;
+    freshTicket.aiIntakeActive = false;
     await freshTicket.save();
 
     if (pendingMsgId) {
       await this.disableCloseRequestMessage(channel, pendingMsgId, `Ticket closed by ${closedByUser.tag || closedByUser.id}`);
+    }
+    if (aiPromptMsgId) {
+      await aiService.disableLastIntakePrompt(channel, aiPromptMsgId);
     }
 
     // Revoke ticket creator write permissions
