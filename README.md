@@ -11,6 +11,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Powered by](https://img.shields.io/badge/Powered%20By-FizzyStudio-blueviolet?style=for-the-badge)](https://github.com/)
 
+<br/>
+
+<a href="https://bliphost.com/r/fizzyt">
+  <img src="https://img.shields.io/badge/🚀%20DEPLOY%20NOW-HOST%20WITH%20BLIPHOST-FF3D71?style=for-the-badge&labelColor=0B1220" alt="Deploy with BlipHost" width="420" />
+</a>
+
 <p align="center">
   <a href="#-key-features">Key Features</a> •
   <a href="#-interactive-setup-wizard">Setup Wizard</a> •
