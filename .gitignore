@@ -13,7 +13,6 @@ transcripts/
 npm-debug.log*
 
 # Tests & Dev Docs
-tests/
 SKILL.md
 
 # System Files

@@ -257,3 +257,7 @@ Developed and maintained with pride by **[FizzyStudio](https://github.com/fczavi
 ## 📄 License
 
 This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+
+## Development
+
+Run `npm test` for regressions or `npm run check` for syntax and tests. See the [changelog](CHANGELOG.md) for upgrade notes.
