@@ -22,6 +22,9 @@ export async function handleTicketDropdown(interaction, selectedCategoryId = int
     modalDescriptionLabel: 'Describe your issue'
   };
 
+  if (guildConfig?.aiSettings?.consent && category.aiEnabled !== false) {
+    category.modalTitle = 'AI intake • Avoid secrets and personal data';
+  }
   // If modals are enabled, present the modal form
   if (config.features.modals.enabled) {
     const modal = new ModalBuilder()
@@ -70,6 +73,9 @@ export async function handleTicketDropdown(interaction, selectedCategoryId = int
     return;
   }
 
+  if (guildConfig?.aiSettings?.consent && category.aiEnabled !== false) {
+    category.modalTitle = 'AI intake • Avoid secrets and personal data';
+  }
   // If modals are disabled, create the channel directly
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 

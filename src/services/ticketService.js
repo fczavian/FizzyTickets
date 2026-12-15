@@ -186,6 +186,7 @@ export const ticketService = {
         });
 
         // 10. Send Welcome Embed with Action Buttons
+        const aiActive = aiService.isConfigured() && guildConfig.aiSettings?.consent === true;
         const welcomeEmbed = embeds.ticketWelcome(ticketDoc, category, member.user);
         const controlButtons = embeds.ticketControlButtons(ticketDoc);
 
@@ -197,7 +198,7 @@ export const ticketService = {
         const mentionContent = staffPings ? `<@${member.id}> ${staffPings}` : `<@${member.id}>`;
 
         const welcomeMessage = await channel.send({
-          content: mentionContent,
+          content: mentionContent + (aiActive ? '\nAI intake is enabled. Form answers and customer messages may reach the AI provider. Never share secrets.' : ''),
           allowedMentions: { users: [member.id], roles: shouldMentionStaff ? [...staffRoleIds] : [] },
           embeds: [welcomeEmbed],
           components: controlButtons
@@ -206,7 +207,7 @@ export const ticketService = {
         ticketDoc.welcomeMessageId = welcomeMessage.id;
 
         // Enable FizzyAI intake if configured and enabled for this server
-        const aiActive = aiService.isConfigured() && guildConfig.aiSettings?.consent === true;
+
         if (aiActive) {
           ticketDoc.aiIntakeActive = true;
           ticketDoc.aiEscalated = false;
