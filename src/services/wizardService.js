@@ -199,7 +199,7 @@ export const wizardService = {
   },
 
   buildCategoryDraftView(tempCat) {
-    const roleText = tempCat.supportRoleId ? `<@&${tempCat.supportRoleId}>` : 'Global Support Roles (default)';
+    const roleText = tempCat.supportRoleIds?.length ? tempCat.supportRoleIds.map(id => '<@&' + id + '>').join(', ') : 'Global Support Roles (default)';
     const channelText = tempCat.channelCategoryId ? `<#${tempCat.channelCategoryId}>` : 'Server Default (root)';
 
     const questions = tempCat.questions || [];
@@ -255,9 +255,9 @@ export const wizardService = {
     // Row 3: Role Select Menu
     const roleSelect = new RoleSelectMenuBuilder()
       .setCustomId('wizard_draft_role_select')
-      .setPlaceholder('Assign Support Role for this category (optional)...')
+      .setPlaceholder('Assign support roles for this category')
       .setMinValues(0)
-      .setMaxValues(1);
+      .setMaxValues(5);
 
     // Row 4: Channel Category Select Menu
     const channelSelect = new ChannelSelectMenuBuilder()

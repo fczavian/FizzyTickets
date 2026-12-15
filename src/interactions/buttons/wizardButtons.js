@@ -238,7 +238,7 @@ export async function handleWizardButton(interaction) {
       questions: finalQuestions,
       modalSubjectLabel: finalQuestions[0]?.label || 'Subject',
       modalDescriptionLabel: finalQuestions[1]?.label || 'Detailed Description',
-      supportRoleIds: temp.supportRoleId ? [temp.supportRoleId] : [],
+      supportRoleIds: temp.supportRoleIds || [],
       channelCategoryId: temp.channelCategoryId || null,
       namingFormat: `${slug}-{counter}`,
       defaultPriority: 'MEDIUM'

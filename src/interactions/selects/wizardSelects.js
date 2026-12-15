@@ -52,7 +52,7 @@ export async function handleWizardSelect(interaction) {
   if (customId === 'wizard_draft_role_select') {
     const draft = wizardService.getDraft(interaction.guild.id, interaction.user.id);
     if (draft.tempCategory) {
-      draft.tempCategory.supportRoleId = interaction.values[0] || null;
+      draft.tempCategory.supportRoleIds = interaction.values;
     }
 
     const view = wizardService.buildStep2(guildConfig, interaction.user.id);
@@ -89,7 +89,7 @@ export async function handleWizardSelect(interaction) {
       emoji: category.emoji || '🎫',
       description: category.description || '',
       questions: category.questions ? JSON.parse(JSON.stringify(category.questions)) : [],
-      supportRoleId: category.supportRoleIds?.[0] || null,
+      supportRoleIds: category.supportRoleIds || [],
       channelCategoryId: category.channelCategoryId || null
     };
 
