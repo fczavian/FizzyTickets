@@ -51,6 +51,11 @@ export async function fetchTicketChannel(client, id) {
 }
 
 export async function processInactiveTickets(client) {
+  const guilds = new Map();
+  async function settings(guildId) {
+    if (!guilds.has(guildId)) guilds.set(guildId, await GuildConfig.findOne({ guildId }).lean());
+    return guilds.get(guildId);
+  }
   const active = { $in: ['OPEN','CLAIMED','REOPENED'] };
   for (const item of await Ticket.find({ status: active, remindAt: { $lte: new Date() } }).limit(100)) {
     try {
@@ -97,7 +102,7 @@ export async function processInactiveTickets(client) {
         try {
           const channel = await fetchTicketChannel(client, item.channelId);
           if (!channel) continue;
-          const guild = await GuildConfig.findOne({ guildId: item.guildId }).lean();
+          const guild = await settings(item.guildId);
           const role = guild?.escalationRole;
           const mention = role && role !== item.guildId && channel.guild.roles.cache.has(role) ? role : null;
           const alert = await Ticket.findOneAndUpdate({ ...due, _id: item._id }, { slaAlertAt: new Date() }, { new: true });
