@@ -121,3 +121,4 @@
 * **Coordinate guest changes**. Guest changes reload active state under the ticket lock before changing access.
 * **Reject stale AI controls**. Manual handoff only applies to active intake sessions.
 * **Measure reopening rate**. The report shows the percentage of selected tickets that reopened at least once.
+* **Measure handler outcomes**. The top five assignees at closure show volume, mean lifetime and average rated score.
