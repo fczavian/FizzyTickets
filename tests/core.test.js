@@ -115,3 +115,9 @@ test('knowledge stays scoped to the selected server', () => {
 
 import { Blacklist } from '../src/models/Blacklist.js';
 import { GuildConfig } from '../src/models/GuildConfig.js';
+
+import { portable } from '../src/commands/admin/settings.js';
+test('export omits credentials, role grants and private content', () => {
+  assert.deepEqual(Object.keys(portable({ aiSettings:{},adminRoleIds:['1'],knowledge:['private'] })),
+    ['ticketLimit','mentionStaff','panelSettings']);
+});
