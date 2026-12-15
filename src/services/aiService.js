@@ -262,7 +262,7 @@ export const aiService = {
         } catch {
           textParts.push(`[Image "${att.name}" could not be fetched]`);
         }
-      } else if (isTextAttachment(att)) {
+      } else if (config.features.ai.allowTextFiles && isTextAttachment(att)) {
         if (att.size > maxTextBytes) {
           textParts.push(`[Text/log file "${att.name}" skipped: exceeds ${Math.round(maxTextBytes / 1024)}KB limit]`);
           continue;

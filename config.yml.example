@@ -117,6 +117,7 @@ features:
 
   # FizzyAI Ticket Intake & Escalation
   ai:
+    allowTextFiles: false
     allowImages: false
     enabled: true
     timeoutMs: 25000
