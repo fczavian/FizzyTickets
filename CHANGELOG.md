@@ -46,3 +46,4 @@
 * **Remove ticket panels**. Use /panel remove with the message ID of a panel deployed in this server.
 * **Report transcript delivery**. The closure footer reports actual destinations. Verify delivery before deleting the ticket.
 * **Control transcript images**. Set features.transcripts.saveImages to embed images. Linked images can expire.
+* **Limit transcript size**. Oversized HTML retries without embedded images. Check features.transcripts.maxBytes before increasing the 8 MiB ceiling.

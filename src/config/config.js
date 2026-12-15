@@ -61,6 +61,7 @@ export const config = {
       requireDescription: rawConfig.features?.modals?.requireDescription ?? true
     },
     transcripts: {
+      maxBytes: rawConfig.features?.transcripts?.maxBytes ?? 8388608,
       saveImages: rawConfig.features?.transcripts?.saveImages ?? false,
       enabled: rawConfig.features?.transcripts?.enabled ?? true,
       saveToLogChannel: rawConfig.features?.transcripts?.saveToLogChannel ?? true,

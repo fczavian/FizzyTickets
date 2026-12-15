@@ -7,7 +7,7 @@ import { logger } from '../utils/logger.js';
 export const transcriptService = {
   async generateTranscript(channel) {
     try {
-      const attachment = await discordTranscripts.createTranscript(channel, {
+      let attachment = await discordTranscripts.createTranscript(channel, {
         limit: -1,
         returnType: 'buffer',
         filename: `transcript-${channel.name}.html`,
@@ -16,6 +16,12 @@ export const transcriptService = {
         hydrate: true
       });
 
+      if (attachment.length > config.features.transcripts.maxBytes && config.features.transcripts.saveImages) {
+        attachment = await discordTranscripts.createTranscript(channel, {
+          limit: -1, returnType: 'buffer', saveImages: false, poweredBy: false
+        });
+      }
+      if (attachment.length > config.features.transcripts.maxBytes) throw Error('Transcript exceeds configured byte limit');
       return new AttachmentBuilder(attachment, { name: `transcript-${channel.name}.html` });
     } catch (error) {
       logger.error(`Failed to generate HTML transcript for channel ${channel.id}:`, error);
