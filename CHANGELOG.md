@@ -35,3 +35,4 @@
 * **Report average first reply**. Average first reply appears in /ticket-stats.
 * **Report average rating**. Average rating appears in /ticket-stats.
 * **Report sla alerts**. SLA alerts appears in /ticket-stats.
+* **Report tickets ever reopened**. Tickets ever reopened appears in /ticket-stats.
