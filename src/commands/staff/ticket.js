@@ -153,7 +153,9 @@ export default {
         .addChoices(...['Open','In Progress','Waiting for Customer','On Hold','Escalated','Resolved'].map(name => ({name,value:name})))))
     .addSubcommand(sub => sub.setName('timeline').setDescription('Show the latest eight lifecycle changes'))
     .addSubcommand(sub => sub.setName('remind').setDescription('Schedule one follow up in minutes or use zero to cancel')
-      .addIntegerOption(o => o.setName('minutes').setDescription('0 cancels').setMinValue(0).setMaxValue(43200).setRequired(true))),
+      .addIntegerOption(o => o.setName('minutes').setDescription('0 cancels').setMinValue(0).setMaxValue(43200).setRequired(true)))
+    .addSubcommand(sub => sub.setName('link').setDescription('Link another ticket for staff reference')
+      .addChannelOption(o => o.setName('target').setDescription('Related ticket channel').setRequired(true))),
 
   async autocomplete(interaction) {
     if (!interaction.guild || !interaction.channel) {
@@ -281,6 +283,7 @@ export default {
       return respond([`Ticket #${ticket.ticketNumber} • ${ticket.categoryId}`,
         `Owner <@${ticket.userId}> • ${ticket.priority} • ${ticket.workflow || 'Open'}`,
         ticket.claimedBy ? `Assigned to <@${ticket.claimedBy}>` : 'Unassigned',
+        'Related ' + (ticket.related || []).slice(-10).map(id => '<#' + id + '>').join(' '),
         `Guests ${ticket.addedUsers.length}`, `Opened ${ticket.createdAt?.toISOString() || 'unknown'}`].join('\n'));
     }
 
@@ -339,6 +342,18 @@ export default {
       const remindAt = minutes ? new Date(Date.now() + minutes * 60000) : null;
       const result = await Ticket.updateOne(filter, { remindAt, remindBy: interaction.user.id });
       return respond(!result.matchedCount ? 'Ticket closed.' : remindAt ? 'Scheduled for ' + remindAt.toISOString() : 'Reminder cancelled.');
+    }
+
+    if (subcommand === 'link') {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
+      const target = interaction.options.getChannel('target');
+      if (target.id === ticket.channelId) return respond('Choose another ticket.');
+      const other = await Ticket.findOne({ guildId: interaction.guildId, channelId: target.id, status: filter.status });
+      if (!other || !await canManageTicket(interaction.member, other)) return respond('Choose an active ticket you support.');
+      const result = await Ticket.updateOne(filter, { $addToSet: { related: target.id } });
+      return respond(result.matchedCount ? 'Reference saved.' : 'Ticket closed.');
     }
 
     if (subcommand === 'add') {

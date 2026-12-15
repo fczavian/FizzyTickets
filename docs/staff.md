@@ -24,3 +24,7 @@ Set Waiting for Customer or Resolved to enable inactivity reminders and closure.
 ### `/ticket remind`
 
 Schedule one follow up in minutes or use zero to cancel.
+
+### `/ticket link`
+
+Link another ticket for staff reference.

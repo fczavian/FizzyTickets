@@ -71,3 +71,4 @@
 * **Respect reopening restrictions**. Reopening observes blacklist and active ticket limits.
 * **Notify transferred staff**. The new handler receives a direct mention on transfer.
 * **Notify ticket owners**. The owner receives a mention when staff claim their ticket.
+* **Link related tickets**. /ticket link stores a one way staff reference in /ticket info. It grants no channel access.
