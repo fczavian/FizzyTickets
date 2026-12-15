@@ -114,3 +114,4 @@
 * **Refresh command help**. /help shows staff tools for the current category and the new administrative commands.
 * **Check AI ticket state**. A moved or closed ticket invalidates queued requests before provider dispatch.
 * **Test AI privacy gates**. Integration tests mock provider requests and verify denial, image fallback and category exclusion.
+* **Test automatic registration**. Startup tests verify both registration routes using a mocked Discord REST client.
