@@ -94,3 +94,4 @@
 * **Extract ticket transfer**. Ticket transfer logic lives in src/services/transferService.js behind the existing ticketService API.
 * **Extract AI client**. Provider requests, health checks and completion limits are in src/services/aiClient.js.
 * **Extract AI conversations**. Prompt construction, redaction and customer attachments are isolated in src/services/conversation.js.
+* **Fix AI fallback logging**. Image rejection can retry as text with a diagnostic log.

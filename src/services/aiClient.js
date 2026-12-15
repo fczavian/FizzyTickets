@@ -1,3 +1,4 @@
+import { logger } from "../utils/logger.js";
 import { config } from '../config/config.js';
 import { consume } from '../models/AiUsage.js';
 
