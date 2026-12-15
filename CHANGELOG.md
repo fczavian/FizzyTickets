@@ -64,3 +64,4 @@
 * **Summarize tickets privately**. Staff can use /ai summarize inside an opted in ticket. Administrative operations retain their runtime checks.
 * **Add AI suggest**. Use /ai suggest for a private suggestion. Staff review output before sharing.
 * **Add AI classify**. Use /ai classify for a private suggestion. Staff review output before sharing.
+* **Add AI rewrite**. Use /ai rewrite for a private suggestion. Staff review output before sharing.
