@@ -151,7 +151,9 @@ export default {
     .addSubcommand(sub => sub.setName('status').setDescription('Set support progress independently of assignment')
       .addStringOption(o => o.setName('state').setDescription('Progress').setRequired(true)
         .addChoices(...['Open','In Progress','Waiting for Customer','On Hold','Escalated','Resolved'].map(name => ({name,value:name})))))
-    .addSubcommand(sub => sub.setName('timeline').setDescription('Show the latest eight lifecycle changes')),
+    .addSubcommand(sub => sub.setName('timeline').setDescription('Show the latest eight lifecycle changes'))
+    .addSubcommand(sub => sub.setName('remind').setDescription('Schedule one follow up in minutes or use zero to cancel')
+      .addIntegerOption(o => o.setName('minutes').setDescription('0 cancels').setMinValue(0).setMaxValue(43200).setRequired(true))),
 
   async autocomplete(interaction) {
     if (!interaction.guild || !interaction.channel) {
@@ -327,6 +329,16 @@ export default {
       const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
       const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
       return respond(ticket.timeline.slice(-8).reverse().map(e => e.at.toISOString() + ' ' + e.action).join('\n') || 'No changes recorded yet.');
+    }
+
+    if (subcommand === 'remind') {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
+      const minutes = interaction.options.getInteger('minutes');
+      const remindAt = minutes ? new Date(Date.now() + minutes * 60000) : null;
+      const result = await Ticket.updateOne(filter, { remindAt, remindBy: interaction.user.id });
+      return respond(!result.matchedCount ? 'Ticket closed.' : remindAt ? 'Scheduled for ' + remindAt.toISOString() : 'Reminder cancelled.');
     }
 
     if (subcommand === 'add') {

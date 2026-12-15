@@ -8,16 +8,6 @@ import { logger } from '../utils/logger.js';
 let cronJob = null;
 
 export function startInactivityMonitor(client) {
-  const inactivityEnabled = Boolean(config.features.inactivity.enabled);
-  const closeRequestAutoEnabled =
-    Boolean(config.features.closeRequest?.enabled) &&
-    Number(config.features.closeRequest?.autoCloseHours) > 0;
-
-  if (!inactivityEnabled && !closeRequestAutoEnabled) {
-    logger.info('Inactivity and close-request auto-close monitors are disabled in config.yml.');
-    return;
-  }
-
   const intervalMinutes = Math.min(59, Math.max(1, Number(config.features.inactivity.checkIntervalMinutes) || 10));
   const cronPattern = `*/${intervalMinutes} * * * *`;
 
@@ -60,6 +50,19 @@ export async function fetchTicketChannel(client, id) {
 }
 
 export async function processInactiveTickets(client) {
+  const active = { $in: ['OPEN','CLAIMED','REOPENED'] };
+  for (const item of await Ticket.find({ status: active, remindAt: { $lte: new Date() } }).limit(100)) {
+    try {
+      const channel = await fetchTicketChannel(client, item.channelId);
+      if (!channel) continue;
+      const claimed = await Ticket.findOneAndUpdate({ _id: item._id, status: active, remindAt: item.remindAt },
+        { $unset: { remindAt: 1 } });
+      if (!claimed) continue;
+      await channel.send({ content: '<@' + item.remindBy + '> Follow up due.', allowedMentions: { users: [item.remindBy] } });
+    } catch (error) {
+      logger.error('Follow up failed', error);
+    }
+  }
   // 0. Process expired pending close requests first
   if (config.features.closeRequest?.enabled) {
     const expiredCloseRequests = await Ticket.find({

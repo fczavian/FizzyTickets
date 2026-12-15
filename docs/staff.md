@@ -20,3 +20,7 @@ Set support progress independently of assignment.
 Show the latest eight lifecycle changes.
 
 Set Waiting for Customer or Resolved to enable inactivity reminders and closure. The creator replying returns these states to Open and cancels a pending closure request. Explicit close requests have a separate deadline.
+
+### `/ticket remind`
+
+Schedule one follow up in minutes or use zero to cancel.
