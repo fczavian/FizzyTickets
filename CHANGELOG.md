@@ -112,3 +112,4 @@
 * **Record action attempts**. Opt in with features.audit.enabled for 30 days of MongoDB interaction metadata. Logs show attempted actions, not successful outcomes. No command arguments or note bodies are recorded.
 * **Remind waiting staff**. Enable features.reminders for a single staff reminder when the latest owner message remains unanswered, even after a first response.
 * **Refresh command help**. /help shows staff tools for the current category and the new administrative commands.
+* **Check AI ticket state**. A moved or closed ticket invalidates queued requests before provider dispatch.

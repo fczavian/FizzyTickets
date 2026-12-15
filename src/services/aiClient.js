@@ -1,4 +1,5 @@
 import { logger } from "../utils/logger.js";
+import { Ticket } from '../models/Ticket.js';
 import { GuildConfig } from '../models/GuildConfig.js';
 import { config } from '../config/config.js';
 import { consume } from '../models/AiUsage.js';
@@ -63,7 +64,9 @@ export const aiClient = {
         guildId: ticket.guildId, 'aiSettings.consent': true,
         categories: { $elemMatch: { id: ticket.categoryId, ai: { $ne: false } } }
       });
-      if (!permitted) throw Error('AI disabled for this category');
+      if (!permitted || !await Ticket.exists({
+        _id: ticket._id, categoryId: ticket.categoryId, status: { $in: ['OPEN','CLAIMED','REOPENED'] }
+      })) throw Error('Ticket changed or AI disabled for this category');
       await consume(ticket.guildId, config.features.ai.dailyLimit);
       const res = await fetchWithTimeout(
         endpoint,
