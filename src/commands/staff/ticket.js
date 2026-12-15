@@ -155,7 +155,10 @@ export default {
     .addSubcommand(sub => sub.setName('remind').setDescription('Schedule one follow up in minutes or use zero to cancel')
       .addIntegerOption(o => o.setName('minutes').setDescription('0 cancels').setMinValue(0).setMaxValue(43200).setRequired(true)))
     .addSubcommand(sub => sub.setName('link').setDescription('Link another ticket for staff reference')
-      .addChannelOption(o => o.setName('target').setDescription('Related ticket channel').setRequired(true))),
+      .addChannelOption(o => o.setName('target').setDescription('Related ticket channel').setRequired(true)))
+    .addSubcommand(sub => sub.setName('merge').setDescription('Close this duplicate into another ticket without copying private content')
+      .addChannelOption(o => o.setName('target').setDescription('Related ticket channel').setRequired(true))
+      .addBooleanOption(o => o.setName('confirm').setDescription('Close this ticket as a duplicate').setRequired(true))),
 
   async autocomplete(interaction) {
     if (!interaction.guild || !interaction.channel) {
@@ -354,6 +357,25 @@ export default {
       if (!other || !await canManageTicket(interaction.member, other)) return respond('Choose an active ticket you support.');
       const result = await Ticket.updateOne(filter, { $addToSet: { related: target.id } });
       return respond(result.matchedCount ? 'Reference saved.' : 'Ticket closed.');
+    }
+
+    if (subcommand === 'merge') {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
+      const target = interaction.options.getChannel('target');
+      if (target.id === ticket.channelId) return respond('Choose another ticket.');
+      const other = await Ticket.findOne({ guildId: interaction.guildId, channelId: target.id, status: filter.status });
+      if (!other || !await canManageTicket(interaction.member, other)) return respond('Choose an active ticket you support.');
+      if (!interaction.options.getBoolean('confirm') || ticket.userId !== other.userId || ticket.categoryId !== other.categoryId
+        || [...ticket.addedUsers].sort().join() !== [...other.addedUsers].sort().join()) {
+        return respond('Confirm and select the same owner, category and guest list.');
+      }
+      const result = await Ticket.updateOne({ _id: other._id, status: filter.status }, { $addToSet: { related: ticket.channelId } });
+      if (!result.matchedCount) return respond('Target has closed.');
+      await ticketService.closeTicket({ ticket, channel: interaction.channel, closedByUser: interaction.user,
+        reason: 'Duplicate. Continue in <#' + target.id + '>' });
+      return respond('Duplicate closed and linked.');
     }
 
     if (subcommand === 'add') {

@@ -28,3 +28,7 @@ Schedule one follow up in minutes or use zero to cancel.
 ### `/ticket link`
 
 Link another ticket for staff reference.
+
+### `/ticket merge`
+
+Close this duplicate into another ticket without copying private content.
