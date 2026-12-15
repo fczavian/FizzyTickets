@@ -124,3 +124,4 @@
 * **Measure handler outcomes**. The top five assignees at closure show volume, mean lifetime and average rated score.
 * **Measure category responses**. The ten busiest categories include average time to first staff message.
 * **Measure response compliance**. First reply compliance uses current priority thresholds and tickets with a recorded staff reply only.
+* **Focus analytics reports**. Select an optional view on /ticket-stats to focus on staff, categories, ratings, performance, SLA or AI.

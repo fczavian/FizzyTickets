@@ -9,6 +9,8 @@ export default {
   data: new SlashCommandBuilder()
     .setName('ticket-stats')
     .setDescription('View server ticket statistics and performance metrics')
+    .addStringOption(o => o.setName('view').setDescription('Focus the report')
+      .addChoices(...['overview','staff','categories','ratings','performance','sla','ai'].map(name=>({name,value:name}))))
     .addIntegerOption(o => o.setName('days').setDescription('Filter by creation date, trailing days').setMinValue(1).setMaxValue(3650)),
 
   async execute(interaction) {
@@ -68,6 +70,12 @@ export default {
       { name: 'Assignments at closure', value: data.staff.map(s => '<@' + s._id + '> • ' + s.count + ' • ' + minutes(s.duration) + ' • ' + (s.rating?.toFixed(1) || '—') + ' ★').join('\n') || 'No data' }
     );
 
+    const view = interaction.options.getString('view');
+    const sections = {
+      staff: /Assignments/, categories: /categories/, ratings: /rating|Assignments/,
+      performance: /Average|reopened/, sla: /targets|SLA|first reply/, ai: /AI/
+    };
+    if (sections[view]) statsEmbed.setFields(statsEmbed.data.fields.filter(field => sections[view].test(field.name)));
     await interaction.editReply({ embeds: [statsEmbed] });
   }
 };
