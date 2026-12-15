@@ -146,7 +146,10 @@ export const creationService = {
 
       if (category.channelCategoryId) {
         const parentCategory = guild.channels.cache.get(category.channelCategoryId);
-        if (parentCategory && parentCategory.type === ChannelType.GuildCategory) {
+        if (!parentCategory || parentCategory.type !== ChannelType.GuildCategory) {
+          throw Error('Category unavailable. Ask an administrator to review /setup.');
+        }
+        if (parentCategory) {
           channelOptions.parent = category.channelCategoryId;
         }
       }

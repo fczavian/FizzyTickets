@@ -116,3 +116,4 @@
 * **Test AI privacy gates**. Integration tests mock provider requests and verify denial, image fallback and category exclusion.
 * **Test automatic registration**. Startup tests verify both registration routes using a mocked Discord REST client.
 * **Stop incomplete category moves**. Permission errors stop category reassignment before the service records a successful move. Verify Discord overwrites before retrying.
+* **Validate category parents**. Deleted category parents block creation until an administrator fixes the destination.
