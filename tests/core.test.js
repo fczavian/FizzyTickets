@@ -129,3 +129,13 @@ test('queued turns survive earlier failures in order', async () => {
     enqueue('channel',async()=>calls.push(2))]);
   assert.deepEqual(calls,[1,2]);
 });
+
+import { validate, config } from '../src/config/config.js';
+test('reject unsafe inactivity and AI limits', () => {
+  const settings = structuredClone(config);
+  settings.features.inactivity.warningHours = settings.features.inactivity.autoCloseHours;
+  assert.throws(() => validate(settings), /warning/);
+  settings.features.inactivity.enabled = false;
+  settings.features.ai.dailyLimit = -1;
+  assert.throws(() => validate(settings), /dailyLimit/);
+});

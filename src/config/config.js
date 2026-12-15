@@ -14,8 +14,8 @@ try {
   } else {
     logger.warn('config.yml not found. Falling back to environment variables.');
   }
-} catch (error) {
-  logger.error('Failed to parse config.yml:', error);
+} catch {
+  logger.error('Failed to parse config.yml. Check indentation and quoting.');
   process.exit(1);
 }
 
@@ -135,23 +135,23 @@ export const config = {
       maxImageBytes: rawConfig.features?.ai?.maxImageBytes ?? 5 * 1024 * 1024,
       maxTextAttachmentBytes: rawConfig.features?.ai?.maxTextAttachmentBytes ?? 50 * 1024
     }
-  },
-
-  isFeatureEnabled(featureName) {
-    if (!featureName) return false;
-    const parts = featureName.split('.');
-    let current = this.features;
-    for (const part of parts) {
-      if (current && typeof current === 'object' && part in current) {
-        current = current[part];
-      } else {
-        return false;
-      }
-    }
-    if (typeof current === 'boolean') return current;
-    if (current && typeof current === 'object' && 'enabled' in current) {
-      return Boolean(current.enabled);
-    }
-    return Boolean(current);
   }
 };
+
+export function validate(settings) {
+  const { bot, features } = settings;
+  if (!/^#[a-f0-9]{6}$/i.test(bot.embedColor)) throw Error('Invalid bot.embedColor');
+  if (!/^mongodb(\+srv)?:\/\//.test(bot.mongoUri)) throw Error('Invalid MongoDB URI');
+  for (const [name, options] of Object.entries(features)) {
+    if (typeof options.enabled !== 'boolean') throw Error('Invalid enabled flag for ' + name);
+    for (const [key, value] of Object.entries(options)) {
+      if (typeof value === 'number' && (!Number.isSafeInteger(value) || value < 0)) throw Error('Invalid ' + name + '.' + key);
+    }
+  }
+  if (features.inactivity.enabled && features.inactivity.warningHours >= features.inactivity.autoCloseHours)
+    throw Error('Inactivity warning must precede closure');
+  if (!Number.isInteger(features.ai.dailyLimit) || !Number.isInteger(features.ai.timeoutMs) || features.ai.timeoutMs < 1
+    || features.ai.maxHistoryMessages > 95) throw Error('Invalid AI limits');
+  if (Object.values(features.sla.minutes).some(n => !Number.isSafeInteger(n) || n < 1)) throw Error('Invalid SLA minutes');
+}
+validate(config);
