@@ -49,6 +49,8 @@ emojis:
 # Optional suggestions for /ticket close
 closureReasons: []
 
+welcome: ''
+
 features:
   ratings: { enabled: false, hours: 48 }
   sla:

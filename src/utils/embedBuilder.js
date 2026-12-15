@@ -82,7 +82,8 @@ export const embeds = {
       .setColor(config.bot.embedColor)
       .setTitle(`Ticket #${String(ticket.ticketNumber).padStart(4, '0')} | ${category?.label || 'Support'}`)
       .setDescription(
-        `Welcome <@${ticket.userId}>. Support staff will assist you shortly.\n` +
+        (config.welcome ? config.welcome.replace('{user}', '<@' + ticket.userId + '>') + '\n' :
+          `Welcome <@${ticket.userId}>. Support staff will assist you shortly.\n`) +
         `Please provide all relevant details, error logs, or screenshots to help speed up support.`
       )
       .addFields(

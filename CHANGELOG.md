@@ -106,3 +106,4 @@
 * **Customize button labels**. Set top level labels keys in config.yml and restart. See config.yml.example for supported controls.
 * **Customize button emojis**. Set top level emojis keys in config.yml and restart. See config.yml.example for supported controls.
 * **Suggest closure reasons**. Add up to 100 characters per entry in closureReasons. /ticket close suggests matching reasons and accepts free text.
+* **Customize welcome text**. Set welcome to a message of up to 140 characters with an optional {user} mention.

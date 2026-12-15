@@ -45,6 +45,7 @@ export const config = {
   labels: rawConfig.labels || {},
   emojis: rawConfig.emojis || {},
   closureReasons: rawConfig.closureReasons || [],
+  welcome: rawConfig.welcome || '',
   features: {
     claiming: {
       enabled: rawConfig.features?.claiming?.enabled ?? true,
@@ -150,6 +151,7 @@ export function validate(settings) {
   }
   if (!Array.isArray(settings.closureReasons) || settings.closureReasons.some(r => typeof r !== 'string' || !r.trim() || r.length > 100))
     throw Error('Invalid closureReasons');
+  if (typeof settings.welcome !== 'string' || settings.welcome.length > 140) throw Error('Invalid welcome message');
   const { bot, features } = settings;
   if (!/^#[a-f0-9]{6}$/i.test(bot.embedColor)) throw Error('Invalid bot.embedColor');
   if (!/^mongodb(\+srv)?:\/\//.test(bot.mongoUri)) throw Error('Invalid MongoDB URI');
