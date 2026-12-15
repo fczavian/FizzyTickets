@@ -453,7 +453,7 @@ export const aiService = {
       });
     }
 
-    if (ticket.aiEscalated) {
+    if (ticket.aiEscalated || !ticket.aiIntakeActive) {
       return interaction.reply({
         embeds: [embeds.warning('Already Escalated', 'This ticket has already been escalated to human staff.')],
         flags: [MessageFlags.Ephemeral]
