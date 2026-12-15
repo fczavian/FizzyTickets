@@ -2,7 +2,10 @@ import mongoose from 'mongoose';
 import { config } from './config.js';
 import { logger } from '../utils/logger.js';
 
+let disconnecting = false;
+
 export async function connectDatabase() {
+  disconnecting = false;
   try {
     mongoose.set('strictQuery', true);
 
@@ -15,7 +18,7 @@ export async function connectDatabase() {
     });
 
     mongoose.connection.on('disconnected', () => {
-      logger.warn('MongoDB disconnected. Reconnecting...');
+      if (!disconnecting) logger.warn('MongoDB disconnected. Reconnecting...');
     });
 
     await mongoose.connect(config.bot.mongoUri, {
@@ -30,6 +33,7 @@ export async function connectDatabase() {
 
 export async function disconnectDatabase() {
   try {
+    disconnecting = true;
     await mongoose.disconnect();
     logger.info('Disconnected from MongoDB.');
   } catch (error) {
