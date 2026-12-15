@@ -98,7 +98,7 @@ async function bootstrap() {
   // Validate Token
   if (!config.bot.token || config.bot.token === 'YOUR_DISCORD_BOT_TOKEN') {
     logger.warn('No valid DISCORD_TOKEN found in config.yml. Please add your token to start the bot.');
-    return;
+    return shutdown('missing token', 1);
   }
 
   // Log into Discord
@@ -110,11 +110,15 @@ async function bootstrap() {
 }
 
 // Graceful Shutdown Handlers
+let stopping = false;
 async function shutdown(signal, exitCode = 0) {
+  if (stopping) return;
+  stopping = true;
+  setTimeout(() => process.exit(1), 15000).unref();
   logger.info(`Received ${signal}. Shutting down gracefully...`);
   stopInactivityMonitor();
+  await client.destroy();
   await disconnectDatabase();
-  client.destroy();
   process.exit(exitCode);
 }
 
@@ -127,6 +131,7 @@ process.on('unhandledRejection', (reason, promise) => {
 
 process.on('uncaughtException', (error) => {
   logger.error('Uncaught Exception:', error);
+  shutdown('fatal error', 1);
 });
 
 // Boot the application

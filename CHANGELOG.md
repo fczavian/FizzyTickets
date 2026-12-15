@@ -84,3 +84,4 @@
 * **Queue AI conversations**. Rapid replies wait for the previous AI turn instead of causing a lock error and early escalation.
 * **Scope command cooldowns**. Rapid slash commands are debounced for 600 ms per user and server. Components use an independent 800 ms window.
 * **Validate startup commands**. Duplicate or invalid commands stop startup before registration. The ready event still deploys commands automatically. Placeholder client IDs use the bot ID.
+* **Improve shutdown handling**. A missing token now ends startup with exit code 1. Signals trigger shutdown once with a 15 second deadline.
