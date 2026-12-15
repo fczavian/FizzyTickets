@@ -14,6 +14,8 @@ import { embeds } from '../../utils/embedBuilder.js';
 import { Ticket } from '../../models/Ticket.js';
 import { canManageTicket, isGuildAdmin } from '../../utils/permissionChecker.js';
 
+import { countToday } from '../../models/AiUsage.js';
+
 const tools = new Map([
   ['rewrite','Rewrite the provided draft professionally'],
   ['classify','Suggest category and urgency without taking action'],
@@ -29,6 +31,7 @@ export default {
     .addSubcommand(s => s.setName('classify').setDescription('Suggest category and urgency without taking action privately'))
     .addSubcommand(s => s.setName('rewrite').setDescription('Rewrite the provided draft professionally privately').addStringOption(o => o.setName('draft').setDescription('Message').setMaxLength(1800).setRequired(true)))
     .addSubcommand(s => s.setName('summarize').setDescription('Private ticket summary'))
+    .addSubcommand(s => s.setName('usage').setDescription('View AI requests today'))
     .addSubcommandGroup(group => {
       group.setName('knowledge').setDescription('Server reference material');
       for (const name of ['add','edit','remove','list']) {
@@ -113,6 +116,10 @@ export default {
 
     const subcommand = interaction.options.getSubcommand();
 
+    if (tool === 'usage') {
+      const count = await countToday(interaction.guildId);
+      return interaction.reply({ content: `UTC attempts including blocked requests: ${count}. Limit: ${config.features.ai.dailyLimit}`, flags: MessageFlags.Ephemeral });
+    }
     if (interaction.options.getSubcommandGroup(false) === 'knowledge') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const filter = { guildId: interaction.guildId };
