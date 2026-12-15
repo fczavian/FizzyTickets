@@ -17,77 +17,33 @@ export default {
       });
     }
 
-    await interaction.deferReply();
-
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const guildId = interaction.guild.id;
-
-    const [
-      totalCount,
-      openCount,
-      claimedCount,
-      closedCount,
-      closedTickets
-    ] = await Promise.all([
-      Ticket.countDocuments({ guildId }),
-      Ticket.countDocuments({ guildId, status: 'OPEN' }),
-      Ticket.countDocuments({ guildId, status: 'CLAIMED' }),
-      Ticket.countDocuments({ guildId, status: 'CLOSED' }),
-      Ticket.find({ guildId, status: 'CLOSED', closedAt: { $ne: null } }).select('createdAt closedAt claimedBy closedBy categoryId').lean()
+    const [data] = await Ticket.aggregate([
+      { $match: { guildId } },
+      { $facet: {
+        totals: [{ $group: {
+          _id: null, total: { $sum: 1 },
+          open: { $sum: { $cond: [{ $in: ['$status', ['OPEN','REOPENED']] }, 1, 0] } },
+          claimed: { $sum: { $cond: [{ $eq: ['$status','CLAIMED'] }, 1, 0] } },
+          closed: { $sum: { $cond: [{ $eq: ['$status','CLOSED'] }, 1, 0] } },
+          resolution: { $avg: { $cond: [{ $eq: ['$status','CLOSED'] }, { $subtract: ['$closedAt','$createdAt'] }, null] } }
+        }}],
+        categories: [{ $sortByCount: '$categoryId' }, { $limit: 10 }],
+        staff: [{ $match: { status: 'CLOSED', claimedBy: { $type: 'string' } } }, { $sortByCount: '$claimedBy' }, { $limit: 5 }]
+      }}
     ]);
-
-    // Calculate Average Resolution Time
-    let avgResolutionMinutes = 0;
-    if (closedTickets.length > 0) {
-      const totalDurationMs = closedTickets.reduce((acc, t) => {
-        const duration = new Date(t.closedAt).getTime() - new Date(t.createdAt).getTime();
-        return acc + Math.max(0, duration);
-      }, 0);
-      avgResolutionMinutes = Math.round(totalDurationMs / (closedTickets.length * 60 * 1000));
-    }
-
-    const avgResolutionHours = (avgResolutionMinutes / 60).toFixed(1);
-
-    // Top staff handlers
-    const staffResolutionCount = {};
-    for (const t of closedTickets) {
-      const staffId = t.claimedBy || t.closedBy;
-      if (staffId) {
-        staffResolutionCount[staffId] = (staffResolutionCount[staffId] || 0) + 1;
-      }
-    }
-
-    const sortedStaff = Object.entries(staffResolutionCount)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5);
-
-    const topStaffText = sortedStaff.length > 0
-      ? sortedStaff.map(([id, count], idx) => `${idx + 1}. <@${id}>: **${count} tickets**`).join('\n')
-      : 'No ticket resolution data yet';
-
-    // Category breakdown
-    const categoryStats = {};
-    const allTickets = await Ticket.find({ guildId }).select('categoryId').lean();
-    for (const t of allTickets) {
-      categoryStats[t.categoryId] = (categoryStats[t.categoryId] || 0) + 1;
-    }
-
-    const categoryText = Object.entries(categoryStats).length > 0
-      ? Object.entries(categoryStats).map(([cat, count]) => `• \`${cat}\`: **${count}**`).join('\n')
-      : 'No category data';
-
-    const statsEmbed = embeds.primary(
-      `📊 Ticket Analytics | ${interaction.guild.name}`,
-      `Overview of ticket system activity and staff performance.`
-    )
-      .addFields(
-        { name: '📁 Total Tickets', value: `${totalCount}`, inline: true },
-        { name: '🟢 Open Tickets', value: `${openCount}`, inline: true },
-        { name: '🙋 Claimed Tickets', value: `${claimedCount}`, inline: true },
-        { name: '🔒 Closed Tickets', value: `${closedCount}`, inline: true },
-        { name: '⏱️ Avg Resolution Time', value: `${avgResolutionHours} hours (${avgResolutionMinutes} mins)`, inline: true },
-        { name: '🏷️ By Category', value: categoryText, inline: false },
-        { name: '🏆 Top Resolvers', value: topStaffText, inline: false }
-      );
+    const stats = data.totals[0] || {};
+    const minutes = ms => ms == null ? 'No data' : Math.round(ms / 60000) + ' min';
+    const statsEmbed = embeds.primary('Ticket analytics', interaction.guild.name).addFields(
+      { name: 'Total', value: String(stats.total || 0) },
+      { name: 'Open including reopened', value: String(stats.open || 0) },
+      { name: 'Claimed', value: String(stats.claimed || 0) },
+      { name: 'Closed', value: String(stats.closed || 0) },
+      { name: 'Average resolution', value: minutes(stats.resolution) },
+      { name: 'Top categories', value: data.categories.map(c => c._id + ' • ' + c.count).join('\n').slice(0,1024) || 'No data' },
+      { name: 'Assignments at closure', value: data.staff.map(s => '<@' + s._id + '> • ' + s.count).join('\n') || 'No data' }
+    );
 
     await interaction.editReply({ embeds: [statsEmbed] });
   }
