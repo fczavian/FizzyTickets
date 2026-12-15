@@ -137,7 +137,7 @@ export const embeds = {
       new ButtonBuilder()
         .setCustomId(`ticket_close_${ticket.channelId}`)
         .setLabel(config.labels.close || 'Close')
-            .setEmoji('🔒')
+            .setEmoji(config.emojis.close || '🔒')
         .setStyle(ButtonStyle.Danger)
     );
 
@@ -148,7 +148,7 @@ export const embeds = {
           new ButtonBuilder()
             .setCustomId(`ticket_unclaim_${ticket.channelId}`)
             .setLabel(config.labels.unclaim || 'Unclaim')
-            .setEmoji('🔓')
+            .setEmoji(config.emojis.unclaim || '🔓')
             .setStyle(ButtonStyle.Secondary)
         );
       } else {
@@ -156,7 +156,7 @@ export const embeds = {
           new ButtonBuilder()
             .setCustomId(`ticket_claim_${ticket.channelId}`)
             .setLabel(config.labels.claim || 'Claim')
-            .setEmoji('🙋')
+            .setEmoji(config.emojis.claim || '🙋')
             .setStyle(ButtonStyle.Primary)
         );
       }
@@ -168,7 +168,7 @@ export const embeds = {
         new ButtonBuilder()
           .setCustomId(`ticket_priority_btn_${ticket.channelId}`)
           .setLabel(config.labels.priority || 'Priority')
-            .setEmoji('⚡')
+            .setEmoji(config.emojis.priority || '⚡')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -179,7 +179,7 @@ export const embeds = {
         new ButtonBuilder()
           .setCustomId(`ticket_members_btn_${ticket.channelId}`)
           .setLabel(config.labels.members || 'Members')
-            .setEmoji('👥')
+            .setEmoji(config.emojis.members || '👥')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -194,7 +194,7 @@ export const embeds = {
         new ButtonBuilder()
           .setCustomId(`ticket_transcript_btn_${ticket.channelId}`)
           .setLabel(config.labels.transcript || 'Transcript')
-            .setEmoji('📄')
+            .setEmoji(config.emojis.transcript || '📄')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -214,7 +214,7 @@ export const embeds = {
         new ButtonBuilder()
           .setCustomId(`ticket_reopen_${ticket.channelId}`)
           .setLabel(config.labels.reopen || 'Reopen')
-            .setEmoji('🔄')
+            .setEmoji(config.emojis.reopen || '🔄')
           .setStyle(ButtonStyle.Success)
       );
     }
@@ -224,7 +224,7 @@ export const embeds = {
         new ButtonBuilder()
           .setCustomId(`ticket_transcript_btn_${ticket.channelId}`)
           .setLabel(config.labels.transcript || 'Transcript')
-            .setEmoji('📄')
+            .setEmoji(config.emojis.transcript || '📄')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -233,7 +233,7 @@ export const embeds = {
       new ButtonBuilder()
         .setCustomId(`ticket_delete_${ticket.channelId}`)
         .setLabel(config.labels.delete || 'Delete')
-            .setEmoji('🗑️')
+            .setEmoji(config.emojis.delete || '🗑️')
         .setStyle(ButtonStyle.Danger)
     );
 

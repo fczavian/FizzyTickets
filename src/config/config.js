@@ -43,6 +43,7 @@ export const config = {
     model: process.env.FIZZYAI_MODEL || rawConfig.ai?.model || 'fizzy-ai'
   },
   labels: rawConfig.labels || {},
+  emojis: rawConfig.emojis || {},
   features: {
     claiming: {
       enabled: rawConfig.features?.claiming?.enabled ?? true,
@@ -142,6 +143,9 @@ export const config = {
 export function validate(settings) {
   for (const value of Object.values(settings.labels)) {
     if (typeof value !== 'string' || !value.trim() || value.length > 80) throw Error('Invalid labels entry');
+  }
+  for (const value of Object.values(settings.emojis)) {
+    if (typeof value !== 'string' || !value.trim() || value.length > 80) throw Error('Invalid emojis entry');
   }
   const { bot, features } = settings;
   if (!/^#[a-f0-9]{6}$/i.test(bot.embedColor)) throw Error('Invalid bot.embedColor');

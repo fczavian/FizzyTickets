@@ -36,6 +36,16 @@ labels:
   reopen: "Reopen"
   delete: "Delete"
 
+emojis:
+  close: "🔒"
+  unclaim: "🔓"
+  claim: "🙋"
+  priority: "⚡"
+  members: "👥"
+  transcript: "📄"
+  reopen: "🔄"
+  delete: "🗑️"
+
 features:
   ratings: { enabled: false, hours: 48 }
   sla:
