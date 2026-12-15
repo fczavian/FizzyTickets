@@ -76,7 +76,7 @@ export const assignmentService = {
         throw new Error('This ticket has already been claimed by another staff member.');
       }
 
-      if (updatedTicket.aiIntakeActive || !updatedTicket.aiEscalated) {
+      if (updatedTicket.aiIntakeActive) {
         updatedTicket.aiIntakeActive = false;
         if (!updatedTicket.aiEscalated) {
           updatedTicket.aiEscalated = true;
