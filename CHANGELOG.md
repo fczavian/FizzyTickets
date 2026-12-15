@@ -95,3 +95,4 @@
 * **Extract AI client**. Provider requests, health checks and completion limits are in src/services/aiClient.js.
 * **Extract AI conversations**. Prompt construction, redaction and customer attachments are isolated in src/services/conversation.js.
 * **Fix AI fallback logging**. Image rejection can retry as text with a diagnostic log.
+* **Exercise server commands**. Integration checks cover setup preferences, partial creation failure, ticket operations, AI budgets and reporting.
