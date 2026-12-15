@@ -189,6 +189,10 @@ export const ticketService = {
         const aiActive = aiService.isConfigured() && guildConfig.aiSettings?.consent === true;
         const welcomeEmbed = embeds.ticketWelcome(ticketDoc, category, member.user);
         const controlButtons = embeds.ticketControlButtons(ticketDoc);
+        if (aiActive) controlButtons.push(new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('ticket_ai_escalate_' + channel.id)
+            .setStyle(ButtonStyle.Secondary).setLabel('Talk to a human')
+        ));
 
         // Build staff mention list for initial alert (respecting mentionStaff toggle)
         const shouldMentionStaff = guildConfig.mentionStaff !== false;

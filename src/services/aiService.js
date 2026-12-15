@@ -676,7 +676,7 @@ export const aiService = {
       const category = guildConfig?.categories?.find((c) => c.id === freshTicket.categoryId) || null;
 
       let finalSummary = String(summary || '').trim();
-      if (!finalSummary && this.isConfigured() && guildConfig?.aiSettings?.consent === true) {
+      if (!finalSummary && escalatedBy === 'AI' && this.isConfigured() && guildConfig?.aiSettings?.consent === true) {
         try {
           const messages = await this.buildConversationMessages({
             ticket: freshTicket,

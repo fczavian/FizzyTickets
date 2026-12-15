@@ -50,3 +50,4 @@
 * **Queue transcript generation**. One HTML render runs at a time. Concurrent requests for the same channel share a result.
 * **Customize transcript filenames**. Use {channel} and {id} in features.transcripts.filename. Unsafe characters are replaced.
 * **Disclose AI intake**. Enabled servers display AI intake notices in the form and welcome message.
+* **Offer human support**. Use Talk to a human immediately. Manual escalation skips a new provider summary request.
