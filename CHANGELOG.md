@@ -44,3 +44,4 @@
 * **Preview ticket panels**. Admins can inspect a disabled private panel with /panel preview.
 * **Refresh ticket panels**. Use /panel refresh with the message ID of a panel deployed in this server.
 * **Remove ticket panels**. Use /panel remove with the message ID of a panel deployed in this server.
+* **Report transcript delivery**. The closure footer reports actual destinations. Verify delivery before deleting the ticket.

@@ -25,14 +25,15 @@ export const transcriptService = {
 
   async handleTicketClosureTranscripts(ticket, channel, closedByUser, closeReason = 'No reason provided') {
     if (!config.features.transcripts.enabled) {
-      return null;
+      return 'Disabled';
     }
 
     const transcriptAttachment = await this.generateTranscript(channel);
     if (!transcriptAttachment) {
-      return null;
+      return 'Generation failed';
     }
 
+    const delivered = [];
     const guild = channel.guild;
     const guildConfig = await GuildConfig.findOne({ guildId: guild.id }).lean();
 
@@ -65,6 +66,7 @@ export const transcriptService = {
             embeds: [logEmbed],
             files: [transcriptAttachment]
           });
+          delivered.push('staff log');
         }
       } catch (logError) {
         logger.error(`Failed to send transcript to log channel for guild ${guild.id}:`, logError);
@@ -95,15 +97,14 @@ export const transcriptService = {
           await creator.send({
             embeds: [userDmEmbed],
             files: [transcriptAttachment]
-          }).catch(() => {
-            // User likely has DMs disabled, ignore silently
           });
+          delivered.push('owner DM');
         }
       } catch (dmError) {
         logger.debug(`Could not DM transcript to user ${ticket.userId}:`, dmError.message);
       }
     }
 
-    return transcriptAttachment;
+    return delivered.length ? 'Delivered to ' + delivered.join(' and ') : 'No confirmed delivery';
   }
 };

@@ -62,7 +62,7 @@ export async function handleTicketCloseButton(interaction) {
 
   const confirmEmbed = embeds.warning(
     'Close Confirmation',
-    'Are you sure you want to close this ticket? A transcript will be created automatically.'
+    'Are you sure you want to close this ticket?'
   );
 
   await interaction.reply({

@@ -559,12 +559,17 @@ export const ticketService = {
     }
 
     // Generate HTML Transcript and dispatch to log channel and DM
-    await transcriptService.handleTicketClosureTranscripts(freshTicket, channel, closedByUser, reason);
+    const delivery = await transcriptService.handleTicketClosureTranscripts(freshTicket, channel, closedByUser, reason)
+      .catch(error => {
+        logger.error('Transcript delivery failed', error);
+        return 'Delivery failed';
+      });
 
     // Post closed action box in channel
     const closedEmbed = new EmbedBuilder()
       .setColor('#ED4245')
       .setTitle('🔒 Ticket Closed')
+      .setFooter({ text: 'Transcript • ' + delivery })
       .setDescription(
         `This ticket was closed by <@${closedByUser.id}>.\n` +
         `**Reason:** ${reason}`

@@ -77,7 +77,7 @@ export default {
         .setDescription('Close the current ticket')
         .addStringOption((opt) =>
           opt
-            .setName('reason')
+            .setName('reason').setMaxLength(500)
             .setDescription('Reason for closing')
             .setRequired(false)
         )
@@ -129,7 +129,7 @@ export default {
         .setDescription('Send a close confirmation request to the ticket creator')
         .addStringOption((opt) =>
           opt
-            .setName('reason')
+            .setName('reason').setMaxLength(500)
             .setDescription('Reason for requesting ticket closure')
             .setRequired(false)
         )
@@ -257,7 +257,7 @@ export default {
         });
 
         return interaction.editReply({
-          embeds: [embeds.success('Ticket Closed', 'Ticket closed and transcript saved.')]
+          embeds: [embeds.success('Ticket Closed', 'Ticket closed. Check the closure message for transcript delivery.')]
         });
       } catch (error) {
         return interaction.editReply({
