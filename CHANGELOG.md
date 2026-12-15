@@ -131,3 +131,4 @@
 * **Document configuration options**. See docs/configuration.md for examples, defaults, dependencies and units.
 * **Document AI privacy**. Review the privacy guide before enabling provider access or audit recording.
 * **Document security reporting**. See SECURITY.md for incident handling and private reporting.
+* **Document release checks**. Contributor instructions cover CI, staging checks and test database isolation.
