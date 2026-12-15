@@ -39,6 +39,7 @@ import { logger } from '../../utils/logger.js';
 import { rateLimiter } from '../../utils/rateLimiter.js';
 
 import { config } from '../../config/config.js';
+import { Audit } from '../../models/Audit.js';
 import { Ticket } from '../../models/Ticket.js';
 import { canManageTicket, isGuildAdmin } from '../../utils/permissionChecker.js';
 
@@ -70,6 +71,13 @@ export default {
         if (ticket.status === 'CLOSED' && !/^ticket_(delete|reopen|transcript_btn)_/.test(id)) return deny();
         if (/^ticket_(close_|members_|add_user_|remove_user_|transcript_btn_)/.test(id)
           && ticket.userId !== interaction.user.id && !await canManageTicket(interaction.member, ticket)) return deny();
+      }
+      if (!interaction.isAutocomplete() && config.features.audit.enabled) {
+        const command = interaction.commandName;
+        const action = command ? [command, interaction.options.getSubcommandGroup?.(false), interaction.options.getSubcommand?.(false)].filter(Boolean).join(' ') :
+          id.replace(/_[0-9]{10,}$/, '');
+        void Audit.create({ guildId: interaction.guildId, channelId: interaction.channelId,
+          actor: interaction.user.id, action }).catch(error => logger.error('Audit write failed', error));
       }
       // 0. Autocomplete (bypass button/select spam debounce)
       if (interaction.isAutocomplete()) {

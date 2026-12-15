@@ -47,6 +47,7 @@ export const config = {
   closureReasons: rawConfig.closureReasons || [],
   welcome: rawConfig.welcome || '',
   features: {
+    audit: { enabled: rawConfig.features?.audit?.enabled === true },
     claiming: {
       enabled: rawConfig.features?.claiming?.enabled ?? true,
       allowStaffUnclaim: rawConfig.features?.claiming?.allowStaffUnclaim ?? true,

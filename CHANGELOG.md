@@ -109,3 +109,4 @@
 * **Customize welcome text**. Set welcome to a message of up to 140 characters with an optional {user} mention.
 * **Edit individual panels**. Use /panel edit with a message ID to customize the title, description and category list. Enter * to restore defaults. Overrides survive refresh.
 * **Centralize staff access**. Channel creation uses the same role resolution as management. Role menus reject everyone. Each staff check shares one configuration read.
+* **Record action attempts**. Opt in with features.audit.enabled for 30 days of MongoDB interaction metadata. Logs show attempted actions, not successful outcomes. No command arguments or note bodies are recorded.
