@@ -96,6 +96,7 @@ const TicketSchema = new mongoose.Schema({
     default: null,
     index: true
   },
+  closureMessageId: String,
   deletedAt: Date,
   closedAt: {
     type: Date,

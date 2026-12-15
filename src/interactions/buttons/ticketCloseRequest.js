@@ -7,7 +7,7 @@ export async function handleCloseRequestAccept(interaction) {
   const channelId = interaction.customId.replace('ticket_closereq_accept_', '');
   const ticket = await Ticket.findOne({ channelId });
 
-  if (!ticket) {
+  if (!ticket || (ticket.closeRequestMessageId && ticket.closeRequestMessageId !== interaction.message.id)) {
     return interaction.reply({
       embeds: [embeds.error('Not Found', 'No ticket data found for this channel.')],
       flags: [MessageFlags.Ephemeral]
@@ -38,7 +38,7 @@ export async function handleCloseRequestDecline(interaction) {
   const channelId = interaction.customId.replace('ticket_closereq_decline_', '');
   const ticket = await Ticket.findOne({ channelId });
 
-  if (!ticket) {
+  if (!ticket || (ticket.closeRequestMessageId && ticket.closeRequestMessageId !== interaction.message.id)) {
     return interaction.reply({
       embeds: [embeds.error('Not Found', 'No ticket data found for this channel.')],
       flags: [MessageFlags.Ephemeral]

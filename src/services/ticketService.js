@@ -567,10 +567,11 @@ export const ticketService = {
 
     const closedButtons = embeds.closedControlButtons(freshTicket);
 
-    await channel.send({
+    const controls = await channel.send({
       embeds: [closedEmbed],
       components: closedButtons
     });
+    await Ticket.updateOne({ _id: freshTicket._id, closedAt: freshTicket.closedAt }, { closureMessageId: controls.id });
 
     logger.info(`Ticket #${freshTicket.ticketNumber} closed by ${closedByUser.tag}`);
     return freshTicket;
@@ -777,6 +778,10 @@ export const ticketService = {
     }, { new: true });
     if (!ticket) throw new Error('This closure is no longer current.');
 
+    if (ticket.closureMessageId) {
+      await channel.messages.edit(ticket.closureMessageId, { components: [] })
+        .catch(error => logger.warn('Cannot retire close controls', error.message));
+    }
     const failures = [];
     for (const id of new Set([ticket.userId, ...ticket.addedUsers])) {
       try {

@@ -8,7 +8,7 @@ export async function handleTicketReopenButton(interaction) {
   const channelId = interaction.customId.replace('ticket_reopen_', '');
   const ticket = await Ticket.findOne({ channelId });
 
-  if (!ticket) {
+  if (!ticket || (ticket.closureMessageId && ticket.closureMessageId !== interaction.message.id)) {
     return interaction.reply({
       embeds: [embeds.error('Not Found', 'No ticket data found for this channel.')],
       flags: [MessageFlags.Ephemeral]

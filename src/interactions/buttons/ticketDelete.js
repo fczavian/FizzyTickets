@@ -8,7 +8,7 @@ export async function handleTicketDeleteButton(interaction) {
   const channelId = interaction.customId.replace('ticket_delete_', '');
   const ticket = await Ticket.findOne({ channelId });
 
-  if (!ticket || ticket.status !== 'CLOSED' || ticket.deletedAt) {
+  if (!ticket || (ticket.closureMessageId && ticket.closureMessageId !== interaction.message.id) || ticket.status !== 'CLOSED' || ticket.deletedAt) {
     return interaction.reply({
       embeds: [embeds.error('Not Found', 'No ticket data found for this channel.')],
       flags: [MessageFlags.Ephemeral]

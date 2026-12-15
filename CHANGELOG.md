@@ -11,3 +11,4 @@
 * **Handle Discord outages**. Permission and network errors leave ticket state untouched for the next monitor run.
 * **Prevent overlapping monitors**. Each process waits for its previous scan to finish.
 * **Guard automatic closures**. Activity or cancellation invalidates a pending monitor decision.
+* **Retire stale controls**. Reopening removes old actions. Newer closure and request messages supersede previous controls.
