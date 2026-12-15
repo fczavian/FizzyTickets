@@ -28,6 +28,14 @@ test('real MongoDB lifecycle with mocked Discord', async t => {
   await message.execute({author:{id:'3'},channel,guild:channel.guild});
   assert.equal((await get()).workflow,'Open');
   assert.equal((await get()).closeRequestedAt,null);
+  await t.test('overlapping reminder scans reserve a single notification', async () => {
+    config.features.unclaimed.enabled = true;
+    config.features.unclaimed.minutes = 0;
+    const client = {channels:{fetch:async()=>channel}};
+    await Promise.all([processInactiveTickets(client),processInactiveTickets(client)]);
+    assert.equal(sent.filter(p => p.content?.includes('assignee')).length,1);
+    config.features.unclaimed.enabled = false;
+  });
   const args = { ticket, channel, closedByUser:{id:'5'} };
   await assert.rejects(ticketService.closeTicket({...args,condition:{lastActivityAt:new Date(0)}}));
   await ticketService.closeTicket(args);

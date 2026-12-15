@@ -135,3 +135,4 @@
 * **Document staff workflows**. Staff guide explains target timing, ownership, guest privacy, merging, feedback and statistics.
 * **Cache monitor settings**. Monitor tasks reuse guild settings within a single scan. Permission decisions still consult current data.
 * **Notify unassigned support**. Enable features.unclaimed to alert eligible support once when a ticket remains unassigned.
+* **Test reminder concurrency**. Parallel MongoDB monitor scans must send a single unclaimed ticket notice.
