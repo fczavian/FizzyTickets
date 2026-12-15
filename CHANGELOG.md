@@ -5,3 +5,4 @@
 * **Confirm ticket deletion**. Staff must confirm deletion privately within 30 seconds. Cancel or wait to keep the channel.
 * **Restore reopened claims**. Reopened assignments retain claimed status and reset inactivity warnings.
 * **Restore ticket members**. Reopening restores guest access and reports failed permission changes.
+* **Bound welcome embeds**. The subject preview uses 120 characters. All five full answers remain visible.

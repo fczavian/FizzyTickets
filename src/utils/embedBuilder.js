@@ -90,7 +90,7 @@ export const embeds = {
         { name: '👤 Creator', value: `<@${ticket.userId}>`, inline: true },
         { name: '📁 Category', value: categoryName, inline: true },
         { name: '⚡ Priority', value: `${priority.emoji} ${priority.label}`, inline: true },
-        { name: '📌 Subject', value: ticket.subject || 'No subject provided', inline: false }
+        { name: '📌 Subject', value: (ticket.subject || 'No subject provided').slice(0, 120), inline: false }
       )
       .setFooter({
         text: `Created by ${creatorUser?.tag || ticket.userId}`,
@@ -102,7 +102,7 @@ export const embeds = {
       for (const item of ticket.answers) {
         if (item.answer && item.answer.trim()) {
           embed.addFields({
-            name: `❓ ${item.question}`.substring(0, 256),
+            name: `❓ ${item.question}`.substring(0, 48),
             value: item.answer.length > 1020 ? item.answer.substring(0, 1017) + '...' : item.answer,
             inline: false
           });

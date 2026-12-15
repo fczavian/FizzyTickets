@@ -48,3 +48,12 @@ test('reopen restores all participants and assignment', async t => {
   assert.deepEqual(ids, ['owner', 'guest']);
   assert.equal(ticket.status, 'CLAIMED');
 });
+
+import { embeds } from '../src/utils/embedBuilder.js';
+test('five long responses fit one Discord embed', () => {
+  const answers = Array(5).fill({ question: 'q'.repeat(45), answer: 'x'.repeat(1000) });
+  const embed = embeds.ticketWelcome({ answers, subject: answers[0].answer, userId: '123', claimedBy: 'staff' },
+    { label: 'a'.repeat(45), emoji: '🎫' }, { tag: 'user', displayAvatarURL: () => 'https://example.org/a' });
+  assert(embed.length <= 6000);
+  assert.equal(embed.data.fields.filter(f => f.value.length === 1000).length, 5);
+});
