@@ -8,7 +8,7 @@ import { Ticket } from '../models/Ticket.js';
 import { GuildConfig } from '../models/GuildConfig.js';
 import { config } from '../config/config.js';
 import { embeds } from '../utils/embedBuilder.js';
-import { withLock } from '../utils/lock.js';
+import { withLock, enqueue } from '../utils/lock.js';
 import { canManageTicket } from '../utils/permissionChecker.js';
 import { logger } from '../utils/logger.js';
 
@@ -422,7 +422,7 @@ export const aiService = {
     let typingInterval = null;
 
     try {
-      await withLock(lockKey, async () => {
+      await enqueue(lockKey, async () => {
         const fresh = await Ticket.findOne({ channelId: channel.id });
         if (!fresh || fresh.aiEscalated || !fresh.aiIntakeActive || fresh.status === 'CLOSED' || fresh.status === 'CLOSING') {
           return;
@@ -534,7 +534,7 @@ export const aiService = {
     let typingInterval = null;
 
     try {
-      await withLock(lockKey, async () => {
+      await enqueue(lockKey, async () => {
         const ticket = await Ticket.findOne({ channelId: channel.id });
         if (!ticket || ticket.aiEscalated || !ticket.aiIntakeActive) return;
         if (ticket.status === 'CLOSED' || ticket.status === 'CLOSING') return;

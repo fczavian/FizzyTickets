@@ -13,6 +13,14 @@ export async function withLock(key, fn) {
   }
 }
 
-export function isLocked(key) {
-  return activeLocks.has(key);
+const jobs = new Map();
+export async function enqueue(key, fn) {
+  const previous = jobs.get(key) || Promise.resolve();
+  const job = previous.catch(() => {}).then(fn);
+  jobs.set(key, job);
+  try {
+    return await job;
+  } finally {
+    if (jobs.get(key) === job) jobs.delete(key);
+  }
 }

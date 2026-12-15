@@ -121,3 +121,11 @@ test('export omits credentials, role grants and private content', () => {
   assert.deepEqual(Object.keys(portable({ aiSettings:{},adminRoleIds:['1'],knowledge:['private'] })),
     ['ticketLimit','mentionStaff','panelSettings']);
 });
+
+import { enqueue } from '../src/utils/lock.js';
+test('queued turns survive earlier failures in order', async () => {
+  const calls = [];
+  await Promise.allSettled([enqueue('channel',async()=>{calls.push(1);throw Error();}),
+    enqueue('channel',async()=>calls.push(2))]);
+  assert.deepEqual(calls,[1,2]);
+});
