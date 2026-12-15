@@ -576,17 +576,17 @@ export const ticketService = {
     return freshTicket;
   },
 
-  async closeTicket({ ticket, channel, closedByUser, reason = 'Closed by user/staff' }) {
+  async closeTicket({ ticket, channel, closedByUser, condition = {}, reason = 'Closed by user/staff' }) {
     const lockKey = `ticket_state_${ticket.channelId}`;
 
     return await withLock(lockKey, async () => {
-      const freshTicket = await Ticket.findOne({ channelId: ticket.channelId });
+      const freshTicket = await Ticket.findOneAndUpdate({
+        channelId: ticket.channelId, status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] }, ...condition
+      }, { status: 'CLOSED', closedAt: new Date(), closedBy: closedByUser.id, closeReason: reason }, { new: true });
       if (!freshTicket) {
         throw new Error('Ticket record no longer exists.');
       }
-      if (freshTicket.status === 'CLOSED') {
-        throw new Error('This ticket is already closed.');
-      }
+
 
       return await this._closeTicketUnlocked({
         freshTicket,

@@ -91,6 +91,7 @@ export async function processInactiveTickets(client) {
         await ticketService.closeTicket({
           ticket,
           channel,
+          condition: { closeRequestAutoCloseAt: ticket.closeRequestAutoCloseAt, closeRequestMessageId: ticket.closeRequestMessageId },
           closedByUser: client.user,
           reason
         });
@@ -135,6 +136,7 @@ export async function processInactiveTickets(client) {
         ticket,
         channel,
         closedByUser: client.user,
+        condition: { lastActivityAt: ticket.lastActivityAt, closeRequestedAt: null },
         reason: `Auto-closed after ${autoCloseHours} hours of inactivity`
       });
 
