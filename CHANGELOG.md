@@ -79,3 +79,4 @@
 * **Export portable settings**. /settings export downloads panel preferences, ticket limit and staff mention settings. Server roles, content and secrets stay local.
 * **Import portable settings**. Paste exported JSON into /settings import. Only the three exported preferences are accepted.
 * **Check bot permissions**. Run /settings check in each panel or log channel before setup.
+* **Index background queries**. MongoDB builds indexes for reporting, inactivity checks, first response targets and reminders on startup.

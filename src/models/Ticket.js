@@ -170,6 +170,11 @@ const TicketSchema = new mongoose.Schema({
 
 TicketSchema.index({ guildId: 1, userId: 1, status: 1 });
 
+TicketSchema.index({ status: 1, workflow: 1, lastActivityAt: 1 });
+TicketSchema.index({ remindAt: 1 }, { sparse: true });
+TicketSchema.index({ guildId: 1, createdAt: -1 });
+TicketSchema.index({ status: 1, priority: 1, firstStaffAt: 1, createdAt: 1 });
+
 TicketSchema.pre('save', function () {
   const fields = ['status','categoryId','priority','claimedBy','addedUsers','workflow','aiEscalated'];
   const changes = fields.filter(key => this.isModified(key));
