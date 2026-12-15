@@ -67,3 +67,4 @@
 * **Add AI rewrite**. Use /ai rewrite for a private suggestion. Staff review output before sharing.
 * **Limit AI requests**. features.ai.dailyLimit caps completion attempts per server each UTC day. Retries consume budget.
 * **Report AI usage**. Administrators can check daily attempts with /ai usage.
+* **Guard claim release**. A competing assignment or closure invalidates unclaim requests. Only the current handler or an administrator may release a claim.

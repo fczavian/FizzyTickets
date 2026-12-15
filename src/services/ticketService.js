@@ -338,6 +338,7 @@ export const ticketService = {
         }
       }
 
+      if (!updatedTicket) throw Error('Assignment changed. Try again.');
       const guildConfig = await GuildConfig.findOne({ guildId: channel.guild.id }).lean();
       const category = guildConfig?.categories?.find((c) => c.id === updatedTicket.categoryId) || null;
       await this.syncClaimerOverwrites({
@@ -384,13 +385,17 @@ export const ticketService = {
         throw new Error('This ticket is not currently claimed.');
       }
 
+      if (existing.claimedBy !== member.id && !await isGuildAdmin(member)) {
+        throw Error('Only the assignee or an administrator can release this claim.');
+      }
       const oldClaimerId = existing.claimedBy;
       const updatedTicket = await Ticket.findOneAndUpdate(
-        { channelId: ticket.channelId },
+        { channelId: ticket.channelId, claimedBy: oldClaimerId, status: existing.status },
         { claimedBy: null, status: 'OPEN', lastActivityAt: new Date() },
         { new: true }
       );
 
+      if (!updatedTicket) throw Error('Assignment changed. Try again.');
       const guildConfig = await GuildConfig.findOne({ guildId: channel.guild.id }).lean();
       const category = guildConfig?.categories?.find((c) => c.id === updatedTicket.categoryId) || null;
       await this.syncClaimerOverwrites({
@@ -681,7 +686,6 @@ export const ticketService = {
 
       const promptMessage = await channel.send({
         content: `<@${freshTicket.userId}>`,
-        allowedMentions: { users: [freshTicket.userId] },
         embeds: [requestEmbed],
         components: [actionRow],
         allowedMentions: { users: [freshTicket.userId], parse: [] }
