@@ -74,6 +74,9 @@ export const transcriptService = {
       .setColor(config.bot.embedColor)
       .setTitle(`📋 Ticket Closed | #${String(ticket.ticketNumber).padStart(4, '0')}`)
       .addFields(
+        { name: 'Channel', value: channel.name, inline: true },
+        { name: 'Last workflow', value: ticket.workflow || 'Open', inline: true },
+        { name: 'Reopened', value: ticket.reopenedAt ? 'Yes' : 'No', inline: true },
         { name: '👤 Creator', value: `<@${ticket.userId}> (${ticket.userId})`, inline: true },
         { name: '🔒 Closed By', value: `<@${closedByUser.id}> (${closedByUser.id})`, inline: true },
         { name: '📁 Category', value: ticket.categoryId, inline: true },
