@@ -77,7 +77,7 @@ export default {
         .setDescription('Close the current ticket')
         .addStringOption((opt) =>
           opt
-            .setName('reason').setMaxLength(500)
+            .setName('reason').setMaxLength(500).setAutocomplete(true)
             .setDescription('Reason for closing')
             .setRequired(false)
         )
@@ -168,6 +168,11 @@ export default {
     }
 
     const subcommand = interaction.options.getSubcommand(false);
+    if (subcommand === 'close') {
+      const term = interaction.options.getFocused().toLowerCase();
+      return interaction.respond(config.closureReasons.filter(r => r.toLowerCase().includes(term)).slice(0,25)
+        .map(value => ({ name: value.slice(0,100), value: value.slice(0,100) })));
+    }
     const focused = String(interaction.options.getFocused() || '').trim().toLowerCase();
 
     const ticket = await Ticket.findOne({ channelId: interaction.channel.id }).lean();

@@ -44,6 +44,7 @@ export const config = {
   },
   labels: rawConfig.labels || {},
   emojis: rawConfig.emojis || {},
+  closureReasons: rawConfig.closureReasons || [],
   features: {
     claiming: {
       enabled: rawConfig.features?.claiming?.enabled ?? true,
@@ -147,6 +148,8 @@ export function validate(settings) {
   for (const value of Object.values(settings.emojis)) {
     if (typeof value !== 'string' || !value.trim() || value.length > 80) throw Error('Invalid emojis entry');
   }
+  if (!Array.isArray(settings.closureReasons) || settings.closureReasons.some(r => typeof r !== 'string' || !r.trim() || r.length > 100))
+    throw Error('Invalid closureReasons');
   const { bot, features } = settings;
   if (!/^#[a-f0-9]{6}$/i.test(bot.embedColor)) throw Error('Invalid bot.embedColor');
   if (!/^mongodb(\+srv)?:\/\//.test(bot.mongoUri)) throw Error('Invalid MongoDB URI');

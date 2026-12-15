@@ -46,6 +46,9 @@ emojis:
   reopen: "🔄"
   delete: "🗑️"
 
+# Optional suggestions for /ticket close
+closureReasons: []
+
 features:
   ratings: { enabled: false, hours: 48 }
   sla:

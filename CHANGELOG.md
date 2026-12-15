@@ -105,3 +105,4 @@
 * **Recheck AI consent**. Each completion attempt checks the server and category again. Authentication or quota failures no longer trigger image retries.
 * **Customize button labels**. Set top level labels keys in config.yml and restart. See config.yml.example for supported controls.
 * **Customize button emojis**. Set top level emojis keys in config.yml and restart. See config.yml.example for supported controls.
+* **Suggest closure reasons**. Add up to 100 characters per entry in closureReasons. /ticket close suggests matching reasons and accepts free text.
