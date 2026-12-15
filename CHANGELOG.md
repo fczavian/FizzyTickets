@@ -77,3 +77,4 @@
 * **Escalate overdue tickets**. Choose /setup escalation with SLA enabled. Grant that role channel access separately. A missed first response alerts the role and sets Escalated.
 * **Automate quality checks**. Development uses Node 24, ESLint and Prettier. CI runs syntax, unit and MongoDB checks on pushes and pull requests.
 * **Export portable settings**. /settings export downloads panel preferences, ticket limit and staff mention settings. Server roles, content and secrets stay local.
+* **Import portable settings**. Paste exported JSON into /settings import. Only the three exported preferences are accepted.
