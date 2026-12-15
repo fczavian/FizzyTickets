@@ -194,7 +194,7 @@ export const ticketService = {
         });
 
         // 10. Send Welcome Embed with Action Buttons
-        const aiActive = aiService.isConfigured() && guildConfig.aiSettings?.consent === true;
+        const aiActive = category.ai !== false && aiService.isConfigured() && guildConfig.aiSettings?.consent === true;
         const welcomeEmbed = embeds.ticketWelcome(ticketDoc, category, member.user);
         const controlButtons = embeds.ticketControlButtons(ticketDoc);
         if (aiActive) controlButtons.push(new ActionRowBuilder().addComponents(

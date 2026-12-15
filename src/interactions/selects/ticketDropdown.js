@@ -22,7 +22,7 @@ export async function handleTicketDropdown(interaction, selectedCategoryId = int
     modalDescriptionLabel: 'Describe your issue'
   };
 
-  if (guildConfig?.aiSettings?.consent && category.aiEnabled !== false) {
+  if (guildConfig?.aiSettings?.consent && category.ai !== false) {
     category.modalTitle = 'AI intake • Avoid secrets and personal data';
   }
   // If modals are enabled, present the modal form
@@ -73,7 +73,7 @@ export async function handleTicketDropdown(interaction, selectedCategoryId = int
     return;
   }
 
-  if (guildConfig?.aiSettings?.consent && category.aiEnabled !== false) {
+  if (guildConfig?.aiSettings?.consent && category.ai !== false) {
     category.modalTitle = 'AI intake • Avoid secrets and personal data';
   }
   // If modals are disabled, create the channel directly

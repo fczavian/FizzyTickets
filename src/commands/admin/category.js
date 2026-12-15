@@ -10,6 +10,7 @@ export default {
     .addStringOption(o => o.setName('greeting').setDescription('Welcome message').setMaxLength(250))
     .addStringOption(o => o.setName('priority').setDescription('Initial priority').addChoices(...['LOW','MEDIUM','HIGH','URGENT'].map(name => ({name,value:name}))))
     .addStringOption(o => o.setName('format').setDescription('Channel format with {counter}, {username} or {category}').setMaxLength(60))
+    .addBooleanOption(o => o.setName('ai').setDescription('Permit intake when this server has opted in'))
     .addStringOption(o => o.setName('id').setDescription('Category ID, omit to list').setMaxLength(60)),
   async execute(i) {
     await i.deferReply({ flags: MessageFlags.Ephemeral });

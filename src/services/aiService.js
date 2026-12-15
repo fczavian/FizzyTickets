@@ -539,6 +539,7 @@ export const aiService = {
         if (guildConfig?.aiSettings?.consent !== true) return;
 
         const category = guildConfig?.categories?.find((c) => c.id === ticket.categoryId) || null;
+        if (!category || category.ai === false) return;
         const maxTurns = config.features.ai.maxIntakeTurns || 6;
         const forceEscalate = (ticket.aiTurnCount || 0) >= maxTurns;
 
