@@ -56,3 +56,4 @@
 * **Add category limits**. Run /category to list IDs. Set limit with /category id and limit. Server limits still apply.
 * **Add category cooldowns**. Set /category cooldown in seconds. It applies alongside the server cooldown.
 * **Customize category greetings**. Set /category greeting for up to 250 extra welcome characters.
+* **Set category priority**. Use /category priority to choose the starting priority.

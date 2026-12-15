@@ -8,6 +8,7 @@ export default {
     .addIntegerOption(o => o.setName('limit').setDescription('Maximum simultaneous tickets per user, 0 disables').setMinValue(0).setMaxValue(20))
     .addIntegerOption(o => o.setName('cooldown').setDescription('Additional cooldown in seconds').setMinValue(0).setMaxValue(3600))
     .addStringOption(o => o.setName('greeting').setDescription('Welcome message').setMaxLength(250))
+    .addStringOption(o => o.setName('priority').setDescription('Initial priority').addChoices(...['LOW','MEDIUM','HIGH','URGENT'].map(name => ({name,value:name}))))
     .addStringOption(o => o.setName('id').setDescription('Category ID, omit to list').setMaxLength(60)),
   async execute(i) {
     await i.deferReply({ flags: MessageFlags.Ephemeral });
@@ -23,7 +24,7 @@ export default {
       if (option.name === 'id') continue;
       const value = typeof option.value === 'string' ? option.value.trim() : option.value;
       if (value === '') return i.editReply('Enter a nonempty value.');
-      values['categories.$.' + option.name] = value;
+      values['categories.$.' + (option.name === 'priority' ? 'defaultPriority' : option.name)] = value;
     }
     if (!Object.keys(values).length) return i.editReply('Choose at least one setting.');
     const result = await GuildConfig.updateOne({ _id: guild._id, 'categories.id': id }, { $set: values }, { runValidators: true });
