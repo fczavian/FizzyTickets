@@ -34,6 +34,7 @@ const TicketSchema = new mongoose.Schema({
   feedback: String,
   rating: Number,
   ratedAt: Date,
+  staffReminderAt: Date,
   slaAlertAt: Date,
   related: [String],
   workflow: { type: String, default: 'Open' },

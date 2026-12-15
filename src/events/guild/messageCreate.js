@@ -30,6 +30,7 @@ export default {
       const changes = { inactivityWarningSent: false };
       if (creator) {
         timestamps.lastCustomerAt = at;
+        changes.staffReminderAt = null;
         Object.assign(changes, { closeRequestedAt: null, closeRequestedBy: null, closeRequestAutoCloseAt: null,
           closeRequestReason: null, closeRequestMessageId: null });
         if (['Waiting for Customer', 'Resolved'].includes(current.workflow)) changes.workflow = 'Open';

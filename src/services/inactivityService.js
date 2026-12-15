@@ -65,6 +65,29 @@ export async function processInactiveTickets(client) {
       logger.error('Follow up failed', error);
     }
   }
+  if (config.features.reminders.enabled) {
+    const pending = {
+      status: active, workflow: { $nin: ['On Hold','Resolved','Waiting for Customer'] },
+      staffReminderAt: null, closeRequestedAt: null,
+      lastCustomerAt: { $lte: new Date(Date.now() - config.features.reminders.minutes * 60000) },
+      $expr: { $gt: ['$lastCustomerAt', { $ifNull: ['$lastStaffAt', new Date(0)] }] }
+    };
+    for (const item of await Ticket.find(pending).limit(100)) {
+      try {
+        const channel = await fetchTicketChannel(client, item.channelId);
+        if (!channel) continue;
+        const reserved = await Ticket.findOneAndUpdate({ ...pending, _id: item._id }, { staffReminderAt: new Date() }, { new: true });
+        if (!reserved) continue;
+        try {
+          await channel.send({ content: (reserved.claimedBy ? '<@' + reserved.claimedBy + '>' : 'Support') + ' • The customer is waiting for a reply.',
+            allowedMentions: { users: reserved.claimedBy ? [reserved.claimedBy] : [] } });
+        } catch (error) {
+          await Ticket.updateOne({ _id: item._id, staffReminderAt: reserved.staffReminderAt }, { staffReminderAt: null });
+          throw error;
+        }
+      } catch (error) { logger.error('Staff reminder failed',error); }
+    }
+  }
   if (config.features.sla.enabled) {
     const pending = { status: active, workflow: { $nin: ['On Hold','Resolved','Waiting for Customer'] },
       slaAlertAt: null, firstStaffAt: null, closeRequestedAt: null };
