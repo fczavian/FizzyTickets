@@ -80,3 +80,4 @@
 * **Import portable settings**. Paste exported JSON into /settings import. Only the three exported preferences are accepted.
 * **Check bot permissions**. Run /settings check in each panel or log channel before setup.
 * **Index background queries**. MongoDB builds indexes for reporting, inactivity checks, first response targets and reminders on startup.
+* **Cache ordinary channels**. Non ticket channels skip repeat database checks for 30 seconds. Creation and reopening invalidate the local entry.

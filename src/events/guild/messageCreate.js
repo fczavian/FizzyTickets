@@ -4,15 +4,25 @@ import { aiService } from '../../services/aiService.js';
 import { canManageTicket } from '../../utils/permissionChecker.js';
 import { logger } from '../../utils/logger.js';
 
+const nonTickets = new Map();
+export function markTicket(channelId) {
+  nonTickets.delete(channelId);
+}
+
 export default {
   name: Events.MessageCreate,
   async execute(message) {
     if (message.author.bot || !message.guild) return;
 
     try {
+      if (nonTickets.get(message.channel.id) > Date.now()) return;
       const filter = { channelId: message.channel.id, status: { $in: ['OPEN','CLAIMED','REOPENED'] } };
       const current = await Ticket.findOne(filter).lean();
-      if (!current) return;
+      if (!current) {
+        if (nonTickets.size >= 10000) nonTickets.delete(nonTickets.keys().next().value);
+        nonTickets.set(message.channel.id, Date.now() + 30000);
+        return;
+      }
       const creator = message.author.id === current.userId;
       const staff = !creator && message.member && await canManageTicket(message.member, current);
       const at = message.createdAt || new Date();

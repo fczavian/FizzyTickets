@@ -23,6 +23,8 @@ import {
   computeCategoryRoleDiff
 } from '../utils/permissionChecker.js';
 
+import { markTicket } from '../events/guild/messageCreate.js';
+
 export const ticketService = {
   async createTicket({ guild, member, categoryId, subject, description, answers = [] }) {
     const lockKey = `create_ticket_${guild.id}_${member.id}`;
@@ -193,6 +195,7 @@ export const ticketService = {
           lastActivityAt: new Date()
         });
 
+        markTicket(channel.id);
         // 10. Send Welcome Embed with Action Buttons
         const aiActive = category.ai !== false && aiService.isConfigured() && guildConfig.aiSettings?.consent === true;
         const welcomeEmbed = embeds.ticketWelcome(ticketDoc, category, member.user);
@@ -826,6 +829,7 @@ export const ticketService = {
     }, { new: true });
     if (!ticket) throw new Error('This closure is no longer current.');
 
+    markTicket(channel.id);
     if (ticket.closureMessageId) {
       await channel.messages.edit(ticket.closureMessageId, { components: [] })
         .catch(error => logger.warn('Cannot retire close controls', error.message));
