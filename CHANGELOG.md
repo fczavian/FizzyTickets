@@ -6,3 +6,4 @@
 * **Restore reopened claims**. Reopened assignments retain claimed status and reset inactivity warnings.
 * **Restore ticket members**. Reopening restores guest access and reports failed permission changes.
 * **Bound welcome embeds**. The subject preview uses 120 characters. All five full answers remain visible.
+* **Reject outdated categories**. Removed categories no longer route to general support.

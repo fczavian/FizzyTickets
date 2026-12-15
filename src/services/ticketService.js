@@ -73,14 +73,8 @@ export const ticketService = {
       }
 
       // 4. Find Category configuration
-      const category = guildConfig.categories?.find((c) => c.id === categoryId) || {
-        id: categoryId,
-        label: 'Support',
-        emoji: '🎫',
-        namingFormat: 'ticket-{counter}',
-        defaultPriority: config.features.priority.defaultPriority || 'MEDIUM',
-        supportRoleIds: []
-      };
+      const category = guildConfig.categories?.find(c => c.id === categoryId);
+      if (!category) throw new Error('Category removed. Please use the latest panel.');
 
       // 5. Increment counter atomically
       const updatedConfig = await GuildConfig.findOneAndUpdate(
