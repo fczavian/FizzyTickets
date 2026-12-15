@@ -141,3 +141,4 @@
 * **Reject empty intake answers**. Required questions reject whitespace. Deleted categories return guidance before the form opens.
 * **End intake on transfer**. Changing handler or category stops ongoing automatic intake. AI handoff roles respect the category roles switch.
 * **Prepare release candidate**. Validate this candidate in a dedicated test server before rolling it out to users.
+* **Draft Discord announcement**. A copy ready announcement is in docs/announcement.md. It is written for the period before rollout.
