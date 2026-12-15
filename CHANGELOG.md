@@ -30,3 +30,4 @@
 * **Schedule ticket reminders**. Use /ticket remind with 1 to 43200 minutes. Delivery occurs on the next monitor tick. A new timer replaces the previous one.
 * **Monitor response targets**. Enable features.sla for a single first response reminder per ticket. Held tickets skip alerts. Targets measure elapsed minutes since creation.
 * **Add ticket ratings**. Enable features.ratings for owner only stars after manual closure. Ratings expire in 48 hours by default. A new closure replaces the previous score.
+* **Test ticket lifecycle**. Run npm run test:integration with local MongoDB. The test creates and drops its own random database.
