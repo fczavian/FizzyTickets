@@ -133,7 +133,8 @@ export default {
             .setDescription('Reason for requesting ticket closure')
             .setRequired(false)
         )
-    ),
+    )
+    .addSubcommand(sub => sub.setName('info').setDescription('Inspect current ticket details')),
 
   async autocomplete(interaction) {
     if (!interaction.guild || !interaction.channel) {
@@ -252,6 +253,16 @@ export default {
         embeds: [embeds.error('Permission Denied', 'Only support staff can use this command.')],
         flags: [MessageFlags.Ephemeral]
       });
+    }
+
+    if (subcommand === 'info') {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
+      return respond([`Ticket #${ticket.ticketNumber} • ${ticket.categoryId}`,
+        `Owner <@${ticket.userId}> • ${ticket.priority} • ${ticket.status}`,
+        ticket.claimedBy ? `Assigned to <@${ticket.claimedBy}>` : 'Unassigned',
+        `Guests ${ticket.addedUsers.length}`, `Opened ${ticket.createdAt?.toISOString() || 'unknown'}`].join('\n'));
     }
 
     if (subcommand === 'add') {

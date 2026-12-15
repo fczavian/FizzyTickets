@@ -21,3 +21,4 @@
 * **Require AI consent**. Use /ai toggle to grant explicit server consent, including after upgrade. Placeholder keys disable intake.
 * **Control AI image uploads**. Set features.ai.allowImages to true to permit provider access. Disabled by default.
 * **Control AI text uploads**. Set features.ai.allowTextFiles to true to permit provider access. Disabled by default.
+* **Add ticket information**. Staff can run /ticket info inside an active ticket.
