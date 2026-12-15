@@ -122,3 +122,4 @@
 * **Reject stale AI controls**. Manual handoff only applies to active intake sessions.
 * **Measure reopening rate**. The report shows the percentage of selected tickets that reopened at least once.
 * **Measure handler outcomes**. The top five assignees at closure show volume, mean lifetime and average rated score.
+* **Measure category responses**. The ten busiest categories include average time to first staff message.

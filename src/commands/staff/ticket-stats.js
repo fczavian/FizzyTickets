@@ -36,7 +36,7 @@ export default {
           ai: { $sum: { $cond: ['$aiEscalated',1,0] } },
           resolution: { $avg: { $cond: [{ $eq: ['$status','CLOSED'] }, { $subtract: ['$closedAt','$createdAt'] }, null] } }
         }}],
-        categories: [{ $sortByCount: '$categoryId' }, { $limit: 10 }],
+        categories: [{ $group: { _id: '$categoryId', count: { $sum: 1 }, response: { $avg: { $subtract: ['$firstStaffAt','$createdAt'] } } } }, { $sort: { count: -1 } }, { $limit: 10 }],
         staff: [{ $match: { status: 'CLOSED', claimedBy: { $type: 'string' } } }, { $group: { _id: '$claimedBy', count: { $sum: 1 }, rating: { $avg: '$rating' },
           duration: { $avg: { $subtract: ['$closedAt','$createdAt'] } } } }, { $sort: { count: -1 } }, { $limit: 5 }]
       }}
@@ -54,7 +54,7 @@ export default {
       { name: 'Tickets ever reopened', value: stats.total ? stats.reopened + ' (' + (100 * stats.reopened / stats.total).toFixed(1) + '%)' : 'No data' },
       { name: 'AI escalations', value: String(stats.ai || 0) },
       { name: 'Average resolution', value: minutes(stats.resolution) },
-      { name: 'Top categories', value: data.categories.map(c => c._id + ' • ' + c.count).join('\n').slice(0,1024) || 'No data' },
+      { name: 'Top categories', value: data.categories.map(c => c._id + ' • ' + c.count + ' • ' + minutes(c.response)).join('\n').slice(0,1024) || 'No data' },
       { name: 'Assignments at closure', value: data.staff.map(s => '<@' + s._id + '> • ' + s.count + ' • ' + minutes(s.duration) + ' • ' + (s.rating?.toFixed(1) || '—') + ' ★').join('\n') || 'No data' }
     );
 
