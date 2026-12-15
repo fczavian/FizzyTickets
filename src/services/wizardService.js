@@ -20,7 +20,11 @@ export const wizardService = {
     if (!activeDrafts.has(key)) {
       activeDrafts.set(key, { tempCategory: null, step: 1 });
     }
-    return activeDrafts.get(key);
+    const draft = activeDrafts.get(key);
+    clearTimeout(draft.timeout);
+    draft.timeout = setTimeout(() => activeDrafts.delete(key), 15 * 60000);
+    draft.timeout.unref();
+    return draft;
   },
 
   clearDraft(guildId, userId) {
