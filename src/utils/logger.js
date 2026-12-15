@@ -39,11 +39,7 @@ export const logger = {
   },
 
   error(message, error) {
-    console.error(
-      chalk.gray(`[${getTimestamp()}]`),
-      chalk.red.bold('[ERROR]'),
-      safe(message)
-    );
+    console.error(chalk.gray(`[${getTimestamp()}]`), chalk.red.bold('[ERROR]'), safe(message));
     if (error) console.error(chalk.red(safe(error)));
   },
 

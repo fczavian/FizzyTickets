@@ -34,7 +34,9 @@ export const creationService = {
       if (config.features.cooldowns?.enabled) {
         const { onCooldown, secondsLeft } = rateLimiter.checkTicketCooldown(guild.id, member.id, cooldownSec);
         if (onCooldown) {
-          throw new Error(`You are creating tickets too fast. Please wait ${secondsLeft} second(s) before opening another ticket.`);
+          throw new Error(
+            `You are creating tickets too fast. Please wait ${secondsLeft} second(s) before opening another ticket.`
+          );
         }
       }
 
@@ -57,21 +59,39 @@ export const creationService = {
         });
 
         if (activeTicketsCount >= maxLimit) {
-          throw new Error(`You have reached the maximum open ticket limit (${maxLimit}). Please close an existing ticket first.`);
+          throw new Error(
+            `You have reached the maximum open ticket limit (${maxLimit}). Please close an existing ticket first.`
+          );
         }
       }
 
       // 4. Find Category configuration
-      const category = guildConfig.categories?.find(c => c.id === categoryId);
+      const category = guildConfig.categories?.find((c) => c.id === categoryId);
       if (!category) throw new Error('Category removed. Please use the latest panel.');
 
-      if (config.features.ticketLimits.enabled && category.limit && await Ticket.countDocuments({
-        guildId: guild.id, userId: member.id, categoryId, status: { $in: ['OPEN','CLAIMED','REOPENED'] }
-      }) >= category.limit) throw Error('Category ticket limit reached.');
+      if (
+        config.features.ticketLimits.enabled &&
+        category.limit &&
+        (await Ticket.countDocuments({
+          guildId: guild.id,
+          userId: member.id,
+          categoryId,
+          status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] }
+        })) >= category.limit
+      )
+        throw Error('Category ticket limit reached.');
 
-      if (config.features.cooldowns.enabled && category.cooldown && await Ticket.exists({
-        guildId: guild.id, userId: member.id, categoryId, createdAt: { $gt: new Date(Date.now() - category.cooldown * 1000) }
-      })) throw Error('Please wait before opening another ticket in this category.');
+      if (
+        config.features.cooldowns.enabled &&
+        category.cooldown &&
+        (await Ticket.exists({
+          guildId: guild.id,
+          userId: member.id,
+          categoryId,
+          createdAt: { $gt: new Date(Date.now() - category.cooldown * 1000) }
+        }))
+      )
+        throw Error('Please wait before opening another ticket in this category.');
 
       // 5. Increment counter atomically
       const updatedConfig = await GuildConfig.findOneAndUpdate(
@@ -87,7 +107,8 @@ export const creationService = {
       const channelName = (category.namingFormat || 'ticket-{counter}')
         .replace('{counter}', formattedCounter)
         .replace('{username}', member.user.username.toLowerCase().replace(/[^a-z0-9]/g, ''))
-        .replace('{category}', category.id).slice(0, 100);
+        .replace('{category}', category.id)
+        .slice(0, 100);
 
       // 7. Prepare channel permission overwrites
       const permissionOverwrites = [
@@ -120,7 +141,8 @@ export const creationService = {
       ];
 
       const staffRoleIds = new Set(resolveStaffRoles(guildConfig, category).allStaffRoleIds);
-      if (staffRoleIds.has(guild.id)) throw Error('Remove @everyone from support roles before creating tickets.');
+      if (staffRoleIds.has(guild.id))
+        throw Error('Remove @everyone from support roles before creating tickets.');
 
       for (const roleId of staffRoleIds) {
         permissionOverwrites.push({
@@ -158,7 +180,8 @@ export const creationService = {
 
       try {
         // 9. Save Ticket document in MongoDB
-        const initialPriority = category.defaultPriority || config.features.priority.defaultPriority || 'MEDIUM';
+        const initialPriority =
+          category.defaultPriority || config.features.priority.defaultPriority || 'MEDIUM';
         const ticketDoc = await Ticket.create({
           guildId: guild.id,
           channelId: channel.id,
@@ -175,23 +198,36 @@ export const creationService = {
 
         markTicket(channel.id);
         // 10. Send Welcome Embed with Action Buttons
-        const aiActive = category.ai !== false && aiService.isConfigured() && guildConfig.aiSettings?.consent === true;
+        const aiActive =
+          category.ai !== false && aiService.isConfigured() && guildConfig.aiSettings?.consent === true;
         const welcomeEmbed = embeds.ticketWelcome(ticketDoc, category, member.user);
         const controlButtons = embeds.ticketControlButtons(ticketDoc);
-        if (aiActive) controlButtons.push(new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId('ticket_ai_escalate_' + channel.id)
-            .setStyle(ButtonStyle.Secondary).setLabel('Talk to a human')
-        ));
+        if (aiActive)
+          controlButtons.push(
+            new ActionRowBuilder().addComponents(
+              new ButtonBuilder()
+                .setCustomId('ticket_ai_escalate_' + channel.id)
+                .setStyle(ButtonStyle.Secondary)
+                .setLabel('Talk to a human')
+            )
+          );
 
         // Build staff mention list for initial alert (respecting mentionStaff toggle)
         const shouldMentionStaff = guildConfig.mentionStaff !== false;
         const staffPings = shouldMentionStaff
-          ? Array.from(staffRoleIds).map((id) => `<@&${id}>`).join(' ')
+          ? Array.from(staffRoleIds)
+              .map((id) => `<@&${id}>`)
+              .join(' ')
           : '';
         const mentionContent = staffPings ? `<@${member.id}> ${staffPings}` : `<@${member.id}>`;
 
         const welcomeMessage = await channel.send({
-          content: mentionContent + (category.greeting ? "\n" + category.greeting : "") + (aiActive ? '\nAI intake is enabled. Form answers and customer messages may reach the AI provider. Never share secrets.' : ''),
+          content:
+            mentionContent +
+            (category.greeting ? '\n' + category.greeting : '') +
+            (aiActive
+              ? '\nAI intake is enabled. Form answers and customer messages may reach the AI provider. Never share secrets.'
+              : ''),
           allowedMentions: { users: [member.id], roles: shouldMentionStaff ? [...staffRoleIds] : [] },
           embeds: [welcomeEmbed],
           components: controlButtons
@@ -223,7 +259,9 @@ export const creationService = {
             .catch((err) => logger.error(`Initial FizzyAI intake failed for #${formattedCounter}:`, err));
         }
 
-        logger.info(`Created ticket #${formattedCounter} in channel #${channel.name} (${channel.id}) for ${member.user.tag}`);
+        logger.info(
+          `Created ticket #${formattedCounter} in channel #${channel.name} (${channel.id}) for ${member.user.tag}`
+        );
         return { ticket: ticketDoc, channel };
       } catch (error) {
         try {

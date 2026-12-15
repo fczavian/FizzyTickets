@@ -36,7 +36,12 @@ export async function handleWizardModal(interaction) {
     const emoji = interaction.fields.getTextInputValue('category_emoji').trim() || '🎫';
     const description = interaction.fields.getTextInputValue('category_description').trim() || '';
 
-    const slug = name.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || `cat-${Date.now()}`;
+    const slug =
+      name
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '') || `cat-${Date.now()}`;
 
     const draft = wizardService.getDraft(interaction.guild.id, interaction.user.id);
     if (!draft.tempCategory) {
@@ -72,7 +77,7 @@ export async function handleWizardModal(interaction) {
           embeds.error(
             'Invalid Answer Type',
             `You entered **"${rawStyle}"** for Answer Type.\n\n` +
-            'Please type either **SHORT** (single-line input) or **PARAGRAPH** (multi-line input).'
+              'Please type either **SHORT** (single-line input) or **PARAGRAPH** (multi-line input).'
           )
         ],
         flags: [MessageFlags.Ephemeral]

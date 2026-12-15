@@ -33,28 +33,29 @@ export const wizardService = {
   },
 
   buildStep1(guildConfig) {
-    const adminRoles = guildConfig.adminRoleIds?.length > 0
-      ? guildConfig.adminRoleIds.map((id) => `<@&${id}>`).join(', ')
-      : 'None configured';
+    const adminRoles =
+      guildConfig.adminRoleIds?.length > 0
+        ? guildConfig.adminRoleIds.map((id) => `<@&${id}>`).join(', ')
+        : 'None configured';
 
-    const supportRoles = guildConfig.supportRoleIds?.length > 0
-      ? guildConfig.supportRoleIds.map((id) => `<@&${id}>`).join(', ')
-      : 'None configured';
+    const supportRoles =
+      guildConfig.supportRoleIds?.length > 0
+        ? guildConfig.supportRoleIds.map((id) => `<@&${id}>`).join(', ')
+        : 'None configured';
 
-    const logChannel = guildConfig.logChannelId
-      ? `<#${guildConfig.logChannelId}>`
-      : 'None configured';
+    const logChannel = guildConfig.logChannelId ? `<#${guildConfig.logChannelId}>` : 'None configured';
 
-    const mentionStatus = guildConfig.mentionStaff !== false
-      ? '🟢 **Enabled** (Pings Admin & Category Support roles on ticket open)'
-      : '🔴 **Disabled** (No staff pings on ticket open)';
+    const mentionStatus =
+      guildConfig.mentionStaff !== false
+        ? '🟢 **Enabled** (Pings Admin & Category Support roles on ticket open)'
+        : '🔴 **Disabled** (No staff pings on ticket open)';
 
     const embed = new EmbedBuilder()
       .setColor(config.bot.embedColor)
       .setTitle('⚙️ Setup Wizard: Step 1 of 3 | Server Settings')
       .setDescription(
         'Configure your global server settings, roles, and ticket limits below.\n' +
-        'Use the menus and buttons to adjust settings, then click **Next: Categories**.'
+          'Use the menus and buttons to adjust settings, then click **Next: Categories**.'
       )
       .addFields(
         { name: '🔢 Max Tickets per User', value: `${guildConfig.ticketLimit || 3}`, inline: true },
@@ -127,21 +128,24 @@ export const wizardService = {
 
     const categories = guildConfig.categories || [];
 
-    const categoryList = categories.length > 0
-      ? categories.map((cat, idx) => {
-          const desc = cat.description ? `\n> ${cat.description}` : '\n> *No description set*';
-          return `**${idx + 1}. ${cat.emoji || '🎫'} ${cat.label}**${desc}`;
-        }).join('\n\n')
-      : 'No categories added yet. Click **Add Category** below to create your first ticket option.';
+    const categoryList =
+      categories.length > 0
+        ? categories
+            .map((cat, idx) => {
+              const desc = cat.description ? `\n> ${cat.description}` : '\n> *No description set*';
+              return `**${idx + 1}. ${cat.emoji || '🎫'} ${cat.label}**${desc}`;
+            })
+            .join('\n\n')
+        : 'No categories added yet. Click **Add Category** below to create your first ticket option.';
 
     const embed = new EmbedBuilder()
       .setColor(config.bot.embedColor)
       .setTitle(`📁 Setup Wizard: Step 2 of 3 | Ticket Categories (${categories.length})`)
       .setDescription(
         'Manage the buttons and categories that appear on your ticket panel.\n' +
-        'Click **Add Category** to create a new one, or select a category below to **Edit** or **Delete**.'
+          'Click **Add Category** to create a new one, or select a category below to **Edit** or **Delete**.'
       )
-      .addFields({ name: 'Active Categories', value: categoryList.slice(0,1024), inline: false })
+      .addFields({ name: 'Active Categories', value: categoryList.slice(0, 1024), inline: false })
       .setFooter({ text: 'Step 2/3: Ticket Categories' });
 
     const buttonRow = new ActionRowBuilder().addComponents(
@@ -199,15 +203,22 @@ export const wizardService = {
   },
 
   buildCategoryDraftView(tempCat) {
-    const roleText = tempCat.supportRoleIds?.length ? tempCat.supportRoleIds.map(id => '<@&' + id + '>').join(', ') : 'Global Support Roles (default)';
-    const channelText = tempCat.channelCategoryId ? `<#${tempCat.channelCategoryId}>` : 'Server Default (root)';
+    const roleText = tempCat.supportRoleIds?.length
+      ? tempCat.supportRoleIds.map((id) => '<@&' + id + '>').join(', ')
+      : 'Global Support Roles (default)';
+    const channelText = tempCat.channelCategoryId
+      ? `<#${tempCat.channelCategoryId}>`
+      : 'Server Default (root)';
 
     const questions = tempCat.questions || [];
     let questionsText = 'No custom questions configured (will prompt for Subject by default).';
 
     if (questions.length > 0) {
       questionsText = questions
-        .map((q, idx) => `**Q${idx + 1}:** "${q.label}" (Style: \`${q.style}\`, Required: \`${q.required ? 'Yes' : 'No'}\`)`)
+        .map(
+          (q, idx) =>
+            `**Q${idx + 1}:** "${q.label}" (Style: \`${q.style}\`, Required: \`${q.required ? 'Yes' : 'No'}\`)`
+        )
         .join('\n');
     }
 
@@ -216,14 +227,18 @@ export const wizardService = {
       .setTitle(`🛠️ Category Builder: ${tempCat.emoji || '🎫'} ${tempCat.label || 'New Category'}`)
       .setDescription(
         'Configure this ticket category below.\n' +
-        '1. Click **Basic Info** to set Name, Emoji, and Description.\n' +
-        '2. Click **Q1 to Q5** buttons to configure up to 5 modal questions.\n' +
-        '3. Select staff role and parent category channel.\n' +
-        '4. Click **Save Category** to commit.'
+          '1. Click **Basic Info** to set Name, Emoji, and Description.\n' +
+          '2. Click **Q1 to Q5** buttons to configure up to 5 modal questions.\n' +
+          '3. Select staff role and parent category channel.\n' +
+          '4. Click **Save Category** to commit.'
       )
       .addFields(
         { name: '📌 Category Name', value: tempCat.label || 'Not set', inline: true },
-        { name: '🏷️ Emoji & ID', value: `${tempCat.emoji || '🎫'} (\`${tempCat.id || 'auto'}\`)`, inline: true },
+        {
+          name: '🏷️ Emoji & ID',
+          value: `${tempCat.emoji || '🎫'} (\`${tempCat.id || 'auto'}\`)`,
+          inline: true
+        },
         { name: '📝 Description', value: tempCat.description || 'None provided', inline: false },
         { name: `❓ Configured Questions (${questions.length}/5)`, value: questionsText, inline: false },
         { name: '🛡️ Assigned Support Role', value: roleText, inline: true },
@@ -295,7 +310,8 @@ export const wizardService = {
 
   buildStep3(guildConfig) {
     const title = guildConfig.panelSettings?.title || 'Support Ticket Center';
-    const description = guildConfig.panelSettings?.description ||
+    const description =
+      guildConfig.panelSettings?.description ||
       'Need assistance? Select an option or click a button below to create a support ticket.';
     const color = guildConfig.panelSettings?.color || config.bot.embedColor;
     const mode = guildConfig.panelSettings?.mode || 'BUTTONS';
@@ -319,10 +335,14 @@ export const wizardService = {
       .setTitle('📤 Setup Wizard: Step 3 of 3 | Panel Deployment')
       .setDescription(
         'Customize your panel text or switch display mode below.\n' +
-        'When you are ready, choose a channel from the menu to send the live ticket panel.'
+          'When you are ready, choose a channel from the menu to send the live ticket panel.'
       )
       .addFields(
-        { name: '🔘 Display Mode', value: mode === 'BUTTONS' ? 'Clickable Buttons' : 'Dropdown Select Menu', inline: true },
+        {
+          name: '🔘 Display Mode',
+          value: mode === 'BUTTONS' ? 'Clickable Buttons' : 'Dropdown Select Menu',
+          inline: true
+        },
         { name: '🎨 Accent Color', value: color, inline: true },
         { name: '📁 Category Buttons', value: `${categories.length} configured`, inline: true }
       )
@@ -360,10 +380,7 @@ export const wizardService = {
 
     return {
       embeds: [infoEmbed, previewEmbed],
-      components: [
-        buttonRow,
-        new ActionRowBuilder().addComponents(deploySelect)
-      ]
+      components: [buttonRow, new ActionRowBuilder().addComponents(deploySelect)]
     };
   }
 };

@@ -82,22 +82,27 @@ export const transferService = {
       });
 
       const formattedCounter = String(freshTicket.ticketNumber).padStart(4, '0');
-      await channel.setTopic(
-        `Ticket #${formattedCounter} | Claimed by: ${targetMember.user.tag}`
-      ).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+      await channel
+        .setTopic(`Ticket #${formattedCounter} | Claimed by: ${targetMember.user.tag}`)
+        .catch((error) => logger.error('Discord synchronization failed in ' + channel.id, error));
 
       await this.refreshWelcomeMessage(freshTicket, channel);
 
-      const previousNote = oldClaimerId && oldClaimerId !== callerMember.id
-        ? `\nPrevious claimer: <@${oldClaimerId}>`
-        : '';
+      const previousNote =
+        oldClaimerId && oldClaimerId !== callerMember.id ? `\nPrevious claimer: <@${oldClaimerId}>` : '';
       const transferEmbed = embeds.primary(
         'Ticket Transferred',
         `<@${callerMember.id}> transferred this ticket to <@${targetMember.id}>.${previousNote}`
       );
-      await channel.send({ content: '<@' + targetMember.id + '>', allowedMentions: { users: [targetMember.id] }, embeds: [transferEmbed] });
+      await channel.send({
+        content: '<@' + targetMember.id + '>',
+        allowedMentions: { users: [targetMember.id] },
+        embeds: [transferEmbed]
+      });
 
-      logger.info(`Transferred ticket #${formattedCounter} to ${targetMember.user.tag} by ${callerMember.user.tag}`);
+      logger.info(
+        `Transferred ticket #${formattedCounter} to ${targetMember.user.tag} by ${callerMember.user.tag}`
+      );
       return freshTicket;
     });
   },
@@ -123,7 +128,9 @@ export const transferService = {
         throw new Error('You do not have permission to move this ticket.');
       }
 
-      const normalizedTargetId = String(targetCategoryId || '').trim().toLowerCase();
+      const normalizedTargetId = String(targetCategoryId || '')
+        .trim()
+        .toLowerCase();
       const guildConfig = await GuildConfig.findOne({ guildId: channel.guild.id }).lean();
       const newCategory = guildConfig?.categories?.find((c) => c.id === normalizedTargetId);
 
@@ -142,9 +149,13 @@ export const transferService = {
       const botMember = channel.guild.members.me || (await channel.guild.members.fetchMe().catch(() => null));
       if (
         !botMember ||
-        !botMember.permissionsIn(channel).has([PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageRoles])
+        !botMember
+          .permissionsIn(channel)
+          .has([PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageRoles])
       ) {
-        throw new Error('I need `Manage Channels` and `Manage Roles` permissions in this channel to move it.');
+        throw new Error(
+          'I need `Manage Channels` and `Manage Roles` permissions in this channel to move it.'
+        );
       }
 
       let destParent = null;
@@ -157,10 +168,14 @@ export const transferService = {
         if (channel.parentId !== destParent.id) {
           const siblingCount = channel.guild.channels.cache.filter((c) => c.parentId === destParent.id).size;
           if (siblingCount >= 50) {
-            throw new Error(`Destination Discord category **${destParent.name}** has reached Discord's 50-channel limit.`);
+            throw new Error(
+              `Destination Discord category **${destParent.name}** has reached Discord's 50-channel limit.`
+            );
           }
           if (!botMember.permissionsIn(destParent).has(PermissionFlagsBits.ManageChannels)) {
-            throw new Error(`I lack \`Manage Channels\` permission in destination category **${destParent.name}**.`);
+            throw new Error(
+              `I lack \`Manage Channels\` permission in destination category **${destParent.name}**.`
+            );
           }
         }
       }
@@ -182,7 +197,9 @@ export const transferService = {
         await channel.permissionOverwrites.delete(roleId);
       }
 
-      const restrictOtherStaff = Boolean(config.features.claiming.restrictToClaimerOnly && freshTicket.claimedBy);
+      const restrictOtherStaff = Boolean(
+        config.features.claiming.restrictToClaimerOnly && freshTicket.claimedBy
+      );
       const nonAdminSet = new Set(newNonAdminSupportRoles);
 
       for (const roleId of rolesToEnsure) {
@@ -237,7 +254,8 @@ export const transferService = {
       const formattedCounter = String(freshTicket.ticketNumber).padStart(4, '0');
       if (config.features.categoryMove.renameChannelOnMove && newCategory.namingFormat) {
         const creatorUser = await channel.client.users.fetch(freshTicket.userId).catch(() => null);
-        const safeUsername = (creatorUser?.username || 'user').toLowerCase().replace(/[^a-z0-9]/g, '') || 'user';
+        const safeUsername =
+          (creatorUser?.username || 'user').toLowerCase().replace(/[^a-z0-9]/g, '') || 'user';
         const nextName = newCategory.namingFormat
           .replace('{counter}', formattedCounter)
           .replace('{username}', safeUsername)
@@ -248,7 +266,9 @@ export const transferService = {
 
         if (nextName && nextName !== channel.name) {
           await channel.setName(nextName).catch((err) => {
-            logger.warn(`Non-fatal channel rename skipped during move for #${formattedCounter}: ${err.message}`);
+            logger.warn(
+              `Non-fatal channel rename skipped during move for #${formattedCounter}: ${err.message}`
+            );
           });
         }
       }
@@ -264,7 +284,9 @@ export const transferService = {
         const claimerUser = await channel.client.users.fetch(freshTicket.claimedBy).catch(() => null);
         if (claimerUser) topicParts.push(`Claimed by: ${claimerUser.tag}`);
       }
-      await channel.setTopic(topicParts.join(' | ')).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+      await channel
+        .setTopic(topicParts.join(' | '))
+        .catch((error) => logger.error('Discord synchronization failed in ' + channel.id, error));
 
       await this.refreshWelcomeMessage(freshTicket, channel);
 
@@ -284,9 +306,7 @@ export const transferService = {
         config.features.categoryMove.pingNewCategoryRoles &&
         newNonAdminSupportRoles.length > 0;
 
-      const pingContent = shouldPing
-        ? newNonAdminSupportRoles.map((id) => `<@&${id}>`).join(' ')
-        : undefined;
+      const pingContent = shouldPing ? newNonAdminSupportRoles.map((id) => `<@&${id}>`).join(' ') : undefined;
 
       await channel.send({
         content: pingContent,
@@ -294,7 +314,9 @@ export const transferService = {
         allowedMentions: shouldPing ? { roles: newNonAdminSupportRoles, parse: [] } : { parse: [] }
       });
 
-      logger.info(`Moved ticket #${formattedCounter} to category ${newCategory.id} by ${callerMember.user.tag}`);
+      logger.info(
+        `Moved ticket #${formattedCounter} to category ${newCategory.id} by ${callerMember.user.tag}`
+      );
       return { ticket: freshTicket, newCategory, autoUnclaimedFrom };
     });
   },
@@ -303,10 +325,17 @@ export const transferService = {
     const lockKey = `ticket_state_${ticket.channelId}`;
 
     return await withLock(lockKey, async () => {
-      const deleted = await Ticket.findOneAndUpdate({
-        _id: ticket._id, channelId: channel.id, guildId: channel.guild.id,
-        status: 'CLOSED', closedAt: ticket.closedAt, deletedAt: null
-      }, { deletedAt: new Date() });
+      const deleted = await Ticket.findOneAndUpdate(
+        {
+          _id: ticket._id,
+          channelId: channel.id,
+          guildId: channel.guild.id,
+          status: 'CLOSED',
+          closedAt: ticket.closedAt,
+          deletedAt: null
+        },
+        { deletedAt: new Date() }
+      );
       if (!deleted) throw new Error('This closure is no longer current.');
       try {
         await channel.delete('Ticket deleted by ' + deletedByUser.tag);

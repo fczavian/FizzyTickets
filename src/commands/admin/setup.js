@@ -8,7 +8,7 @@ export default {
   data: new SlashCommandBuilder()
     .setName('setup')
     .setDescription('Launch the interactive 3-step ticket setup wizard')
-    .addRoleOption(o => o.setName('escalation').setDescription('Role notified for overdue first replies'))
+    .addRoleOption((o) => o.setName('escalation').setDescription('Role notified for overdue first replies'))
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   async execute(interaction) {
@@ -27,7 +27,11 @@ export default {
 
     const role = interaction.options.getRole('escalation');
     if (role) {
-      if (role.id === interaction.guildId || role.managed) return interaction.reply({ content: 'Choose a dedicated support role.', flags: MessageFlags.Ephemeral });
+      if (role.id === interaction.guildId || role.managed)
+        return interaction.reply({
+          content: 'Choose a dedicated support role.',
+          flags: MessageFlags.Ephemeral
+        });
       guildConfig.escalationRole = role.id;
       await guildConfig.save();
     }

@@ -1,8 +1,4 @@
-import {
-  ActionRowBuilder,
-  UserSelectMenuBuilder,
-  MessageFlags
-} from 'discord.js';
+import { ActionRowBuilder, UserSelectMenuBuilder, MessageFlags } from 'discord.js';
 import { Ticket } from '../../models/Ticket.js';
 import { ticketService } from '../../services/ticketService.js';
 import { embeds } from '../../utils/embedBuilder.js';
@@ -52,8 +48,7 @@ export async function handleTicketManageUsersButton(interaction) {
 
   const embed = embeds.primary(
     'Manage Ticket Members',
-    `**Current Ticket Members:**\n${currentMembers}\n\n` +
-    `Use the menus below to add or remove members.`
+    `**Current Ticket Members:**\n${currentMembers}\n\n` + `Use the menus below to add or remove members.`
   );
 
   await interaction.reply({

@@ -28,7 +28,10 @@ export async function handleTicketCreateModal(interaction) {
     if (answers.length > 0) {
       subject = answers[0]?.answer || subject;
       if (answers.length > 1) {
-        description = answers.slice(1).map((a) => `${a.question}: ${a.answer}`).join('\n');
+        description = answers
+          .slice(1)
+          .map((a) => `${a.question}: ${a.answer}`)
+          .join('\n');
       }
     }
   } else {
@@ -52,10 +55,7 @@ export async function handleTicketCreateModal(interaction) {
       answers
     });
 
-    const successEmbed = embeds.success(
-      'Ticket Created',
-      `Your ticket has been opened in <#${channel.id}>.`
-    );
+    const successEmbed = embeds.success('Ticket Created', `Your ticket has been opened in <#${channel.id}>.`);
 
     await interaction.editReply({ embeds: [successEmbed] });
   } catch (error) {

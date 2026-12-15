@@ -19,12 +19,7 @@ const client = new Client({
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.MessageContent
   ],
-  partials: [
-    Partials.Channel,
-    Partials.Message,
-    Partials.User,
-    Partials.GuildMember
-  ]
+  partials: [Partials.Channel, Partials.Message, Partials.User, Partials.GuildMember]
 });
 
 client.commands = new Collection();
@@ -105,7 +100,7 @@ async function bootstrap() {
   try {
     await client.login(config.bot.token);
   } catch (error) {
-    throw new Error("Discord login failed", { cause: error });
+    throw new Error('Discord login failed', { cause: error });
   }
 }
 
@@ -135,7 +130,7 @@ process.on('uncaughtException', (error) => {
 });
 
 // Boot the application
-bootstrap().catch(error => {
+bootstrap().catch((error) => {
   logger.error('Startup failed', error);
   shutdown('startup failure', 1);
 });

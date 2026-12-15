@@ -44,7 +44,10 @@ export const ticketService = {
   },
 
   async renameTicket({ ticket, newName, channel, renamedBy }) {
-    const formattedName = newName.toLowerCase().replace(/[^a-z0-9-]/g, '-').substring(0, 32);
+    const formattedName = newName
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, '-')
+      .substring(0, 32);
     await channel.setName(formattedName);
 
     ticket.lastActivityAt = new Date();
@@ -101,7 +104,7 @@ export const ticketService = {
         const unclaimEmbed = embeds.warning(
           'Assigned Staff Left',
           `Assigned staff member <@${member.id}> (${userTag}) left the server.\n` +
-          `This ticket has been automatically unclaimed and returned to the queue.`
+            `This ticket has been automatically unclaimed and returned to the queue.`
         );
         await channel.send({ embeds: [unclaimEmbed], allowedMentions: { parse: [] } }).catch(() => {});
       }
@@ -136,11 +139,13 @@ export const ticketService = {
             .setStyle(ButtonStyle.Danger)
         );
 
-        await channel.send({
-          embeds: [leaveEmbed],
-          components: [closeRow],
-          allowedMentions: { parse: [] }
-        }).catch(() => {});
+        await channel
+          .send({
+            embeds: [leaveEmbed],
+            components: [closeRow],
+            allowedMentions: { parse: [] }
+          })
+          .catch(() => {});
       }
 
       if (modified) {

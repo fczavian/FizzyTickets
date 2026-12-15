@@ -16,7 +16,10 @@ import { config } from '../../config/config.js';
 export async function handleWizardSelect(interaction) {
   const customId = interaction.customId;
   if (interaction.isRoleSelectMenu() && interaction.values.includes(interaction.guild.id)) {
-    return interaction.reply({ content: 'Choose dedicated staff roles instead of everyone.', flags: MessageFlags.Ephemeral });
+    return interaction.reply({
+      content: 'Choose dedicated staff roles instead of everyone.',
+      flags: MessageFlags.Ephemeral
+    });
   }
 
   let guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id });
@@ -126,7 +129,12 @@ export async function handleWizardSelect(interaction) {
     const categories = guildConfig.categories || [];
     if (categories.length === 0) {
       return interaction.reply({
-        embeds: [embeds.error('No Categories', 'Cannot deploy panel without at least one category. Please add categories in Step 2.')],
+        embeds: [
+          embeds.error(
+            'No Categories',
+            'Cannot deploy panel without at least one category. Please add categories in Step 2.'
+          )
+        ],
         flags: [MessageFlags.Ephemeral]
       });
     }
@@ -170,79 +178,80 @@ export async function handleWizardSelect(interaction) {
 }
 
 export function buildPanel(guildConfig, guild) {
-    const categories = guildConfig.categories;
-    if (!categories.length || categories.length > 25) throw Error('Choose 1 to 25 categories.');
-    const title = guildConfig.panelSettings?.title || 'Support Ticket Center';
-    const description = guildConfig.panelSettings?.description ||
-      'Need assistance? Select an option or click a button below to create a support ticket.';
-    const color = guildConfig.panelSettings?.color || config.bot.embedColor;
-    const mode = guildConfig.panelSettings?.mode || 'BUTTONS';
+  const categories = guildConfig.categories;
+  if (!categories.length || categories.length > 25) throw Error('Choose 1 to 25 categories.');
+  const title = guildConfig.panelSettings?.title || 'Support Ticket Center';
+  const description =
+    guildConfig.panelSettings?.description ||
+    'Need assistance? Select an option or click a button below to create a support ticket.';
+  const color = guildConfig.panelSettings?.color || config.bot.embedColor;
+  const mode = guildConfig.panelSettings?.mode || 'BUTTONS';
 
-    const panelEmbed = new EmbedBuilder()
-      .setColor(color)
-      .setTitle(`🎫 ${title}`)
-      .setDescription(description)
-      .setFooter({ text: guild.name, iconURL: guild.iconURL() || null })
-      .setTimestamp();
+  const panelEmbed = new EmbedBuilder()
+    .setColor(color)
+    .setTitle(`🎫 ${title}`)
+    .setDescription(description)
+    .setFooter({ text: guild.name, iconURL: guild.iconURL() || null })
+    .setTimestamp();
 
-    let components = [];
+  let components = [];
 
-    if (mode === 'DROPDOWN') {
-      const options = categories.map((cat) => {
-        const opt = new StringSelectMenuOptionBuilder()
-          .setLabel(cat.label.substring(0, 100))
-          .setValue(cat.id)
-          .setDescription((cat.description || 'Open a support ticket').substring(0, 100));
+  if (mode === 'DROPDOWN') {
+    const options = categories.map((cat) => {
+      const opt = new StringSelectMenuOptionBuilder()
+        .setLabel(cat.label.substring(0, 100))
+        .setValue(cat.id)
+        .setDescription((cat.description || 'Open a support ticket').substring(0, 100));
 
-        if (cat.emoji) {
-          opt.setEmoji(cat.emoji);
-        }
-        return opt;
-      });
+      if (cat.emoji) {
+        opt.setEmoji(cat.emoji);
+      }
+      return opt;
+    });
 
-      const selectMenu = new StringSelectMenuBuilder()
-        .setCustomId('ticket_panel_dropdown')
-        .setPlaceholder('Select a ticket category...')
-        .addOptions(options);
+    const selectMenu = new StringSelectMenuBuilder()
+      .setCustomId('ticket_panel_dropdown')
+      .setPlaceholder('Select a ticket category...')
+      .addOptions(options);
 
-      components = [new ActionRowBuilder().addComponents(selectMenu)];
-    } else {
-      // Buttons mode
-      const buttonStyles = [
-        ButtonStyle.Primary,
-        ButtonStyle.Success,
-        ButtonStyle.Secondary,
-        ButtonStyle.Danger
-      ];
+    components = [new ActionRowBuilder().addComponents(selectMenu)];
+  } else {
+    // Buttons mode
+    const buttonStyles = [
+      ButtonStyle.Primary,
+      ButtonStyle.Success,
+      ButtonStyle.Secondary,
+      ButtonStyle.Danger
+    ];
 
-      const rows = [];
-      let currentRow = new ActionRowBuilder();
+    const rows = [];
+    let currentRow = new ActionRowBuilder();
 
-      categories.forEach((cat, index) => {
-        if (currentRow.components.length === 5) {
-          rows.push(currentRow);
-          currentRow = new ActionRowBuilder();
-        }
-
-        const style = buttonStyles[index % buttonStyles.length];
-        const btn = new ButtonBuilder()
-          .setCustomId(`ticket_open_btn_${cat.id}`)
-          .setLabel(cat.label.substring(0, 80))
-          .setStyle(style);
-
-        if (cat.emoji) {
-          btn.setEmoji(cat.emoji);
-        }
-
-        currentRow.addComponents(btn);
-      });
-
-      if (currentRow.components.length > 0) {
+    categories.forEach((cat, index) => {
+      if (currentRow.components.length === 5) {
         rows.push(currentRow);
+        currentRow = new ActionRowBuilder();
       }
 
-      components = rows;
+      const style = buttonStyles[index % buttonStyles.length];
+      const btn = new ButtonBuilder()
+        .setCustomId(`ticket_open_btn_${cat.id}`)
+        .setLabel(cat.label.substring(0, 80))
+        .setStyle(style);
+
+      if (cat.emoji) {
+        btn.setEmoji(cat.emoji);
+      }
+
+      currentRow.addComponents(btn);
+    });
+
+    if (currentRow.components.length > 0) {
+      rows.push(currentRow);
     }
 
-    return { title, description, panelEmbed, components };
+    components = rows;
+  }
+
+  return { title, description, panelEmbed, components };
 }

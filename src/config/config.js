@@ -32,13 +32,18 @@ export function normalizeAiBaseUrl(rawUrl) {
 export const config = {
   bot: {
     token: process.env.DISCORD_TOKEN || rawConfig.bot?.token || '',
-    clientId: process.env.CLIENT_ID || (rawConfig.bot?.clientId === 'YOUR_CLIENT_ID' ? '' : rawConfig.bot?.clientId) || '',
+    clientId:
+      process.env.CLIENT_ID ||
+      (rawConfig.bot?.clientId === 'YOUR_CLIENT_ID' ? '' : rawConfig.bot?.clientId) ||
+      '',
     mongoUri: process.env.MONGODB_URI || rawConfig.bot?.mongoUri || 'mongodb://127.0.0.1:27017/fizzytickets',
     embedColor: rawConfig.bot?.embedColor || '#5865F2',
     devGuildId: process.env.DEV_GUILD_ID || rawConfig.bot?.devGuildId || ''
   },
   ai: {
-    baseUrl: normalizeAiBaseUrl(process.env.FIZZYAI_BASE_URL || rawConfig.ai?.baseUrl || 'http://localhost:3000/v1'),
+    baseUrl: normalizeAiBaseUrl(
+      process.env.FIZZYAI_BASE_URL || rawConfig.ai?.baseUrl || 'http://localhost:3000/v1'
+    ),
     apiKey: process.env.FIZZYAI_API_KEY || rawConfig.ai?.apiKey || '',
     model: process.env.FIZZYAI_MODEL || rawConfig.ai?.model || 'fizzy-ai'
   },
@@ -73,9 +78,18 @@ export const config = {
       saveToLogChannel: rawConfig.features?.transcripts?.saveToLogChannel ?? true,
       dmToUser: rawConfig.features?.transcripts?.dmToUser ?? true
     },
-    ratings: { enabled: rawConfig.features?.ratings?.enabled === true, hours: rawConfig.features?.ratings?.hours ?? 48 },
-    unclaimed: { enabled: rawConfig.features?.unclaimed?.enabled === true, minutes: rawConfig.features?.unclaimed?.minutes ?? 15 },
-    reminders: { enabled: rawConfig.features?.reminders?.enabled === true, minutes: rawConfig.features?.reminders?.minutes ?? 30 },
+    ratings: {
+      enabled: rawConfig.features?.ratings?.enabled === true,
+      hours: rawConfig.features?.ratings?.hours ?? 48
+    },
+    unclaimed: {
+      enabled: rawConfig.features?.unclaimed?.enabled === true,
+      minutes: rawConfig.features?.unclaimed?.minutes ?? 15
+    },
+    reminders: {
+      enabled: rawConfig.features?.reminders?.enabled === true,
+      minutes: rawConfig.features?.reminders?.minutes ?? 30
+    },
     sla: {
       enabled: rawConfig.features?.sla?.enabled === true,
       minutes: { LOW: 60, MEDIUM: 30, HIGH: 15, URGENT: 5, ...rawConfig.features?.sla?.minutes }
@@ -152,23 +166,34 @@ export function validate(settings) {
   for (const value of Object.values(settings.emojis)) {
     if (typeof value !== 'string' || !value.trim() || value.length > 80) throw Error('Invalid emojis entry');
   }
-  if (!Array.isArray(settings.closureReasons) || settings.closureReasons.some(r => typeof r !== 'string' || !r.trim() || r.length > 100))
+  if (
+    !Array.isArray(settings.closureReasons) ||
+    settings.closureReasons.some((r) => typeof r !== 'string' || !r.trim() || r.length > 100)
+  )
     throw Error('Invalid closureReasons');
-  if (typeof settings.welcome !== 'string' || settings.welcome.length > 140) throw Error('Invalid welcome message');
+  if (typeof settings.welcome !== 'string' || settings.welcome.length > 140)
+    throw Error('Invalid welcome message');
   const { bot, features } = settings;
   if (!/^#[a-f0-9]{6}$/i.test(bot.embedColor)) throw Error('Invalid bot.embedColor');
   if (!/^mongodb(\+srv)?:\/\//.test(bot.mongoUri)) throw Error('Invalid MongoDB URI');
   for (const [name, options] of Object.entries(features)) {
     if (typeof options.enabled !== 'boolean') throw Error('Invalid enabled flag for ' + name);
     for (const [key, value] of Object.entries(options)) {
-      if (typeof value === 'number' && (!Number.isSafeInteger(value) || value < 0)) throw Error('Invalid ' + name + '.' + key);
+      if (typeof value === 'number' && (!Number.isSafeInteger(value) || value < 0))
+        throw Error('Invalid ' + name + '.' + key);
     }
   }
   if (features.cooldowns.defaultCooldownSeconds > 3600) throw Error('Cooldown exceeds one hour');
   if (features.inactivity.enabled && features.inactivity.warningHours >= features.inactivity.autoCloseHours)
     throw Error('Inactivity warning must precede closure');
-  if (!Number.isInteger(features.ai.dailyLimit) || !Number.isInteger(features.ai.timeoutMs) || features.ai.timeoutMs < 1
-    || features.ai.maxHistoryMessages > 95) throw Error('Invalid AI limits');
-  if (Object.values(features.sla.minutes).some(n => !Number.isSafeInteger(n) || n < 1)) throw Error('Invalid SLA minutes');
+  if (
+    !Number.isInteger(features.ai.dailyLimit) ||
+    !Number.isInteger(features.ai.timeoutMs) ||
+    features.ai.timeoutMs < 1 ||
+    features.ai.maxHistoryMessages > 95
+  )
+    throw Error('Invalid AI limits');
+  if (Object.values(features.sla.minutes).some((n) => !Number.isSafeInteger(n) || n < 1))
+    throw Error('Invalid SLA minutes');
 }
 validate(config);

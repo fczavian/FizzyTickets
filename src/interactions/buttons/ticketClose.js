@@ -60,10 +60,7 @@ export async function handleTicketCloseButton(interaction) {
       .setStyle(ButtonStyle.Secondary)
   );
 
-  const confirmEmbed = embeds.warning(
-    'Close Confirmation',
-    'Are you sure you want to close this ticket?'
-  );
+  const confirmEmbed = embeds.warning('Close Confirmation', 'Are you sure you want to close this ticket?');
 
   await interaction.reply({
     embeds: [confirmEmbed],
@@ -128,10 +125,7 @@ export async function handleTicketCloseReasonPrompt(interaction) {
 }
 
 export async function handleTicketCloseCancel(interaction) {
-  const cancelEmbed = embeds.primary(
-    'Action Cancelled',
-    'Ticket closure has been cancelled.'
-  );
+  const cancelEmbed = embeds.primary('Action Cancelled', 'Ticket closure has been cancelled.');
 
   await interaction.update({
     embeds: [cancelEmbed],

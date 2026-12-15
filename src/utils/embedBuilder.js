@@ -1,9 +1,4 @@
-import {
-  EmbedBuilder,
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-} from 'discord.js';
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { config } from '../config/config.js';
 
 export const PRIORITY_CONFIG = {
@@ -82,9 +77,10 @@ export const embeds = {
       .setColor(config.bot.embedColor)
       .setTitle(`Ticket #${String(ticket.ticketNumber).padStart(4, '0')} | ${category?.label || 'Support'}`)
       .setDescription(
-        (config.welcome ? config.welcome.replace('{user}', '<@' + ticket.userId + '>') + '\n' :
-          `Welcome <@${ticket.userId}>. Support staff will assist you shortly.\n`) +
-        `Please provide all relevant details, error logs, or screenshots to help speed up support.`
+        (config.welcome
+          ? config.welcome.replace('{user}', '<@' + ticket.userId + '>') + '\n'
+          : `Welcome <@${ticket.userId}>. Support staff will assist you shortly.\n`) +
+          `Please provide all relevant details, error logs, or screenshots to help speed up support.`
       )
       .addFields(
         { name: '👤 Creator', value: `<@${ticket.userId}>`, inline: true },
@@ -111,9 +107,10 @@ export const embeds = {
     } else if (ticket.description && ticket.description !== 'No description provided') {
       embed.addFields({
         name: '📝 Details',
-        value: ticket.description.length > 1000
-          ? ticket.description.substring(0, 997) + '...'
-          : ticket.description,
+        value:
+          ticket.description.length > 1000
+            ? ticket.description.substring(0, 997) + '...'
+            : ticket.description,
         inline: false
       });
     }
@@ -138,7 +135,7 @@ export const embeds = {
       new ButtonBuilder()
         .setCustomId(`ticket_close_${ticket.channelId}`)
         .setLabel(config.labels.close || 'Close')
-            .setEmoji(config.emojis.close || '🔒')
+        .setEmoji(config.emojis.close || '🔒')
         .setStyle(ButtonStyle.Danger)
     );
 
@@ -169,7 +166,7 @@ export const embeds = {
         new ButtonBuilder()
           .setCustomId(`ticket_priority_btn_${ticket.channelId}`)
           .setLabel(config.labels.priority || 'Priority')
-            .setEmoji(config.emojis.priority || '⚡')
+          .setEmoji(config.emojis.priority || '⚡')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -180,7 +177,7 @@ export const embeds = {
         new ButtonBuilder()
           .setCustomId(`ticket_members_btn_${ticket.channelId}`)
           .setLabel(config.labels.members || 'Members')
-            .setEmoji(config.emojis.members || '👥')
+          .setEmoji(config.emojis.members || '👥')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -195,7 +192,7 @@ export const embeds = {
         new ButtonBuilder()
           .setCustomId(`ticket_transcript_btn_${ticket.channelId}`)
           .setLabel(config.labels.transcript || 'Transcript')
-            .setEmoji(config.emojis.transcript || '📄')
+          .setEmoji(config.emojis.transcript || '📄')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -215,7 +212,7 @@ export const embeds = {
         new ButtonBuilder()
           .setCustomId(`ticket_reopen_${ticket.channelId}`)
           .setLabel(config.labels.reopen || 'Reopen')
-            .setEmoji(config.emojis.reopen || '🔄')
+          .setEmoji(config.emojis.reopen || '🔄')
           .setStyle(ButtonStyle.Success)
       );
     }
@@ -225,7 +222,7 @@ export const embeds = {
         new ButtonBuilder()
           .setCustomId(`ticket_transcript_btn_${ticket.channelId}`)
           .setLabel(config.labels.transcript || 'Transcript')
-            .setEmoji(config.emojis.transcript || '📄')
+          .setEmoji(config.emojis.transcript || '📄')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -234,7 +231,7 @@ export const embeds = {
       new ButtonBuilder()
         .setCustomId(`ticket_delete_${ticket.channelId}`)
         .setLabel(config.labels.delete || 'Delete')
-            .setEmoji(config.emojis.delete || '🗑️')
+        .setEmoji(config.emojis.delete || '🗑️')
         .setStyle(ButtonStyle.Danger)
     );
 

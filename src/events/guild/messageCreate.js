@@ -16,7 +16,7 @@ export default {
 
     try {
       if (nonTickets.get(message.channel.id) > Date.now()) return;
-      const filter = { channelId: message.channel.id, status: { $in: ['OPEN','CLAIMED','REOPENED'] } };
+      const filter = { channelId: message.channel.id, status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] } };
       const current = await Ticket.findOne(filter).lean();
       if (!current) {
         if (nonTickets.size >= 10000) nonTickets.delete(nonTickets.keys().next().value);
@@ -24,15 +24,20 @@ export default {
         return;
       }
       const creator = message.author.id === current.userId;
-      const staff = !creator && message.member && await canManageTicket(message.member, current);
+      const staff = !creator && message.member && (await canManageTicket(message.member, current));
       const at = message.createdAt || new Date();
       const timestamps = { lastActivityAt: at };
       const changes = { inactivityWarningSent: false };
       if (creator) {
         timestamps.lastCustomerAt = at;
         changes.staffReminderAt = null;
-        Object.assign(changes, { closeRequestedAt: null, closeRequestedBy: null, closeRequestAutoCloseAt: null,
-          closeRequestReason: null, closeRequestMessageId: null });
+        Object.assign(changes, {
+          closeRequestedAt: null,
+          closeRequestedBy: null,
+          closeRequestAutoCloseAt: null,
+          closeRequestReason: null,
+          closeRequestMessageId: null
+        });
         if (['Waiting for Customer', 'Resolved'].includes(current.workflow)) changes.workflow = 'Open';
       }
       if (staff) timestamps.lastStaffAt = at;

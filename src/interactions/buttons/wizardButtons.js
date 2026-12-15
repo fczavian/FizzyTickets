@@ -1,10 +1,4 @@
-import {
-  ModalBuilder,
-  TextInputBuilder,
-  TextInputStyle,
-  ActionRowBuilder,
-  MessageFlags
-} from 'discord.js';
+import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, MessageFlags } from 'discord.js';
 import { GuildConfig } from '../../models/GuildConfig.js';
 import { wizardService } from '../../services/wizardService.js';
 import { embeds } from '../../utils/embedBuilder.js';
@@ -97,9 +91,7 @@ export async function handleWizardButton(interaction) {
     const draft = wizardService.getDraft(interaction.guild.id, interaction.user.id);
     const temp = draft.tempCategory || {};
 
-    const modal = new ModalBuilder()
-      .setCustomId('wizard_modal_category_info')
-      .setTitle('Category Info');
+    const modal = new ModalBuilder().setCustomId('wizard_modal_category_info').setTitle('Category Info');
 
     const nameInput = new TextInputBuilder()
       .setCustomId('category_name')
@@ -217,24 +209,42 @@ export async function handleWizardButton(interaction) {
       });
     }
 
-    const slug = temp.id || temp.label.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || `cat-${Date.now()}`;
+    const slug =
+      temp.id ||
+      temp.label
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '') ||
+      `cat-${Date.now()}`;
 
-    if (!temp.editing && (guildConfig.categories.length >= 25 || guildConfig.categories.some(c => c.id === slug))) {
-      return interaction.reply({ content: 'Use a unique name and no more than 25 categories.', flags: MessageFlags.Ephemeral });
+    if (
+      !temp.editing &&
+      (guildConfig.categories.length >= 25 || guildConfig.categories.some((c) => c.id === slug))
+    ) {
+      return interaction.reply({
+        content: 'Use a unique name and no more than 25 categories.',
+        flags: MessageFlags.Ephemeral
+      });
     }
-    const finalQuestions = (temp.questions && temp.questions.length > 0)
-      ? temp.questions
-      : [
-          {
-            label: 'Brief Subject',
-            placeholder: 'Summarize your issue',
-            style: 'SHORT',
-            required: true
-          }
-        ];
+    const finalQuestions =
+      temp.questions && temp.questions.length > 0
+        ? temp.questions
+        : [
+            {
+              label: 'Brief Subject',
+              placeholder: 'Summarize your issue',
+              style: 'SHORT',
+              required: true
+            }
+          ];
 
-    const previous = guildConfig.categories.find(c => c.id === slug);
-    if (temp.editing && !previous) return interaction.reply({ content: 'Category removed. Restart /setup.', flags: MessageFlags.Ephemeral });
+    const previous = guildConfig.categories.find((c) => c.id === slug);
+    if (temp.editing && !previous)
+      return interaction.reply({
+        content: 'Category removed. Restart /setup.',
+        flags: MessageFlags.Ephemeral
+      });
     const newCategory = {
       ...previous?.toObject(),
       id: slug,
@@ -290,7 +300,9 @@ export async function handleWizardButton(interaction) {
       .setCustomId('panel_desc')
       .setLabel('Panel Description')
       .setPlaceholder('Message body shown on the ticket panel embed')
-      .setValue(guildConfig.panelSettings?.description || 'Select an option or click a button below to open a ticket.')
+      .setValue(
+        guildConfig.panelSettings?.description || 'Select an option or click a button below to open a ticket.'
+      )
       .setStyle(TextInputStyle.Paragraph)
       .setRequired(true)
       .setMaxLength(1000);

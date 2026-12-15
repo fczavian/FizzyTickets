@@ -8,7 +8,7 @@ export async function isGuildAdmin(member, settings) {
   if (member.permissions.has(PermissionFlagsBits.Administrator)) return true;
   if (member.permissions.has(PermissionFlagsBits.ManageGuild)) return true;
 
-  const guildConfig = settings || await GuildConfig.findOne({ guildId: member.guild.id }).lean();
+  const guildConfig = settings || (await GuildConfig.findOne({ guildId: member.guild.id }).lean());
   if (!guildConfig) return false;
 
   const adminRoles = guildConfig.adminRoleIds || [];
@@ -17,14 +17,18 @@ export async function isGuildAdmin(member, settings) {
 
 export async function isTicketStaff(member, categoryId = null) {
   if (!member) return false;
-  if (member.id === member.guild.ownerId || member.permissions.has(PermissionFlagsBits.Administrator)
-      || member.permissions.has(PermissionFlagsBits.ManageGuild)) return true;
+  if (
+    member.id === member.guild.ownerId ||
+    member.permissions.has(PermissionFlagsBits.Administrator) ||
+    member.permissions.has(PermissionFlagsBits.ManageGuild)
+  )
+    return true;
   const guildConfig = await GuildConfig.findOne({ guildId: member.guild.id }).lean();
-  if (guildConfig && await isGuildAdmin(member, guildConfig)) return true;
+  if (guildConfig && (await isGuildAdmin(member, guildConfig))) return true;
   if (!guildConfig) return false;
 
-  const category = guildConfig.categories?.find(c => c.id === categoryId);
-  return resolveStaffRoles(guildConfig, category).supportRoleIds.some(id => member.roles.cache.has(id));
+  const category = guildConfig.categories?.find((c) => c.id === categoryId);
+  return resolveStaffRoles(guildConfig, category).supportRoleIds.some((id) => member.roles.cache.has(id));
 }
 
 export async function canManageTicket(member, ticket) {
@@ -32,14 +36,16 @@ export async function canManageTicket(member, ticket) {
   return isTicketStaff(member, ticket.categoryId);
 }
 
-export function resolveStaffRoles(guildConfig, category = null, perCategoryEnabled = config.features.perCategoryRoles.enabled) {
+export function resolveStaffRoles(
+  guildConfig,
+  category = null,
+  perCategoryEnabled = config.features.perCategoryRoles.enabled
+) {
   const adminRoleIds = [...new Set(Array.isArray(guildConfig?.adminRoleIds) ? guildConfig.adminRoleIds : [])];
   const globalSupportIds = Array.isArray(guildConfig?.supportRoleIds) ? guildConfig.supportRoleIds : [];
 
   const useCategoryRoles =
-    perCategoryEnabled &&
-    Array.isArray(category?.supportRoleIds) &&
-    category.supportRoleIds.length > 0;
+    perCategoryEnabled && Array.isArray(category?.supportRoleIds) && category.supportRoleIds.length > 0;
 
   const supportRoleIds = [...new Set(useCategoryRoles ? category.supportRoleIds : globalSupportIds)];
   const allStaffRoleIds = [...new Set([...adminRoleIds, ...supportRoleIds])];
@@ -67,9 +73,7 @@ export function computeCategoryRoleDiff(
     (roleId) => !newSupportSet.has(roleId) && !adminSet.has(roleId)
   );
   const rolesToEnsure = newResolved.allStaffRoleIds;
-  const newNonAdminSupportRoles = newResolved.supportRoleIds.filter(
-    (roleId) => !adminSet.has(roleId)
-  );
+  const newNonAdminSupportRoles = newResolved.supportRoleIds.filter((roleId) => !adminSet.has(roleId));
 
   return {
     rolesToRemove,

@@ -7,7 +7,14 @@ import { logger } from '../utils/logger.js';
 import { isGuildAdmin, resolveStaffRoles } from '../utils/permissionChecker.js';
 
 export const assignmentService = {
-  async syncClaimerOverwrites({ channel, guildConfig, category, newClaimerId = null, oldClaimerId = null, ticket }) {
+  async syncClaimerOverwrites({
+    channel,
+    guildConfig,
+    category,
+    newClaimerId = null,
+    oldClaimerId = null,
+    ticket
+  }) {
     const { adminRoleIds, supportRoleIds } = resolveStaffRoles(guildConfig, category);
     const adminSet = new Set(adminRoleIds);
     const allSupportIds = [...new Set([...supportRoleIds, ...(guildConfig?.supportRoleIds || [])])].filter(
@@ -18,21 +25,27 @@ export const assignmentService = {
       if (newClaimerId) {
         for (const roleId of allSupportIds) {
           if (channel.permissionOverwrites.cache.has(roleId)) {
-            await channel.permissionOverwrites.edit(roleId, { SendMessages: false }).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+            await channel.permissionOverwrites
+              .edit(roleId, { SendMessages: false })
+              .catch((error) => logger.error('Discord synchronization failed in ' + channel.id, error));
           }
         }
-        await channel.permissionOverwrites.edit(newClaimerId, {
-          ViewChannel: true,
-          SendMessages: true,
-          ReadMessageHistory: true,
-          AttachFiles: true,
-          EmbedLinks: true,
-          ManageMessages: true
-        }).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+        await channel.permissionOverwrites
+          .edit(newClaimerId, {
+            ViewChannel: true,
+            SendMessages: true,
+            ReadMessageHistory: true,
+            AttachFiles: true,
+            EmbedLinks: true,
+            ManageMessages: true
+          })
+          .catch((error) => logger.error('Discord synchronization failed in ' + channel.id, error));
       } else {
         for (const roleId of allSupportIds) {
           if (channel.permissionOverwrites.cache.has(roleId)) {
-            await channel.permissionOverwrites.edit(roleId, { SendMessages: true }).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+            await channel.permissionOverwrites
+              .edit(roleId, { SendMessages: true })
+              .catch((error) => logger.error('Discord synchronization failed in ' + channel.id, error));
           }
         }
       }
@@ -44,7 +57,9 @@ export const assignmentService = {
       oldClaimerId !== ticket.userId &&
       !(ticket.addedUsers || []).includes(oldClaimerId)
     ) {
-      await channel.permissionOverwrites.delete(oldClaimerId).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+      await channel.permissionOverwrites
+        .delete(oldClaimerId)
+        .catch((error) => logger.error('Discord synchronization failed in ' + channel.id, error));
     }
   },
 
@@ -102,15 +117,21 @@ export const assignmentService = {
       });
 
       // Update Channel Topic
-      await channel.setTopic(
-        `Ticket #${String(updatedTicket.ticketNumber).padStart(4, '0')} | Claimed by: ${member.user.tag}`
-      ).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+      await channel
+        .setTopic(
+          `Ticket #${String(updatedTicket.ticketNumber).padStart(4, '0')} | Claimed by: ${member.user.tag}`
+        )
+        .catch((error) => logger.error('Discord synchronization failed in ' + channel.id, error));
 
       // Refresh Welcome Message Embed
       await this.refreshWelcomeMessage(updatedTicket, channel);
 
-      await channel.send({ content: '<@' + updatedTicket.userId + '> Your ticket has been assigned to <@' + member.id + '>.',
-        allowedMentions: { users: [updatedTicket.userId] } }).catch(error => logger.warn('Claim notice failed', error.message));
+      await channel
+        .send({
+          content: '<@' + updatedTicket.userId + '> Your ticket has been assigned to <@' + member.id + '>.',
+          allowedMentions: { users: [updatedTicket.userId] }
+        })
+        .catch((error) => logger.warn('Claim notice failed', error.message));
       return updatedTicket;
     });
   },
@@ -138,7 +159,7 @@ export const assignmentService = {
         throw new Error('This ticket is not currently claimed.');
       }
 
-      if (existing.claimedBy !== member.id && !await isGuildAdmin(member)) {
+      if (existing.claimedBy !== member.id && !(await isGuildAdmin(member))) {
         throw Error('Only the assignee or an administrator can release this claim.');
       }
       const oldClaimerId = existing.claimedBy;
@@ -161,9 +182,9 @@ export const assignmentService = {
       });
 
       // Update Channel Topic
-      await channel.setTopic(
-        `Ticket #${String(updatedTicket.ticketNumber).padStart(4, '0')} | Unclaimed`
-      ).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+      await channel
+        .setTopic(`Ticket #${String(updatedTicket.ticketNumber).padStart(4, '0')} | Unclaimed`)
+        .catch((error) => logger.error('Discord synchronization failed in ' + channel.id, error));
 
       // Refresh Welcome Message Embed
       await this.refreshWelcomeMessage(updatedTicket, channel);

@@ -4,13 +4,11 @@ import { embeds } from '../../utils/embedBuilder.js';
 import { isGuildAdmin, isTicketStaff } from '../../utils/permissionChecker.js';
 
 export default {
-  data: new SlashCommandBuilder()
-    .setName('help')
-    .setDescription('View available commands and documentation'),
+  data: new SlashCommandBuilder().setName('help').setDescription('View available commands and documentation'),
 
   async execute(interaction) {
     const isAdmin = await isGuildAdmin(interaction.member);
-    const ticket = await Ticket.findOne({channelId:interaction.channelId}).select('categoryId').lean();
+    const ticket = await Ticket.findOne({ channelId: interaction.channelId }).select('categoryId').lean();
     const isStaff = await isTicketStaff(interaction.member, ticket?.categoryId);
 
     const embed = embeds.primary(
@@ -46,11 +44,13 @@ export default {
       });
     }
 
-    if (isStaff || isAdmin) embed.addFields({
-      name: 'Staff tools',
-      value: '`/ticket info` • `/ticket status` • `/ticket timeline` • `/ticket note` • `/ticket remind` • `/ticket link` • `/ticket merge`\n' +
-        'Private AI tools when enabled • `/ai summarize`, `/ai suggest`, `/ai classify`, `/ai rewrite`'
-    });
+    if (isStaff || isAdmin)
+      embed.addFields({
+        name: 'Staff tools',
+        value:
+          '`/ticket info` • `/ticket status` • `/ticket timeline` • `/ticket note` • `/ticket remind` • `/ticket link` • `/ticket merge`\n' +
+          'Private AI tools when enabled • `/ai summarize`, `/ai suggest`, `/ai classify`, `/ai rewrite`'
+      });
 
     if (isAdmin) {
       embed.addFields({

@@ -40,25 +40,47 @@ export const lifecycleService = {
     }
   },
 
-  async _closeTicketUnlocked({ freshTicket, channel, closedByUser, reason = 'Closed by user/staff', condition = {} }) {
+  async _closeTicketUnlocked({
+    freshTicket,
+    channel,
+    closedByUser,
+    reason = 'Closed by user/staff',
+    condition = {}
+  }) {
     const pendingMsgId = freshTicket.closeRequestMessageId;
     const aiPromptMsgId = freshTicket.aiLastPromptMessageId;
 
-    freshTicket = await Ticket.findOneAndUpdate({
-      _id: freshTicket._id, status: { $in: ['OPEN','CLAIMED','REOPENED'] }, ...condition
-    }, {
-      $set: {
-        status: 'CLOSED', closedAt: new Date(), closedBy: closedByUser.id,
-        closeReason: reason, aiIntakeActive: false, closeRequestedAt: null,
-        closeRequestedBy: null, closeRequestReason: null, closeRequestMessageId: null,
-        closeRequestAutoCloseAt: null
+    freshTicket = await Ticket.findOneAndUpdate(
+      {
+        _id: freshTicket._id,
+        status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] },
+        ...condition
       },
-      $unset: { remindAt: 1, feedback: 1, rating: 1, ratedAt: 1 }
-    }, { new: true });
+      {
+        $set: {
+          status: 'CLOSED',
+          closedAt: new Date(),
+          closedBy: closedByUser.id,
+          closeReason: reason,
+          aiIntakeActive: false,
+          closeRequestedAt: null,
+          closeRequestedBy: null,
+          closeRequestReason: null,
+          closeRequestMessageId: null,
+          closeRequestAutoCloseAt: null
+        },
+        $unset: { remindAt: 1, feedback: 1, rating: 1, ratedAt: 1 }
+      },
+      { new: true }
+    );
     if (!freshTicket) throw Error('Ticket changed or already closed. Check the current controls.');
 
     if (pendingMsgId) {
-      await this.disableCloseRequestMessage(channel, pendingMsgId, `Ticket closed by ${closedByUser.tag || closedByUser.id}`);
+      await this.disableCloseRequestMessage(
+        channel,
+        pendingMsgId,
+        `Ticket closed by ${closedByUser.tag || closedByUser.id}`
+      );
     }
     if (aiPromptMsgId) {
       await aiService.disableLastIntakePrompt(channel, aiPromptMsgId);
@@ -75,8 +97,9 @@ export const lifecycleService = {
     }
 
     // Generate HTML Transcript and dispatch to log channel and DM
-    const delivery = await transcriptService.handleTicketClosureTranscripts(freshTicket, channel, closedByUser, reason)
-      .catch(error => {
+    const delivery = await transcriptService
+      .handleTicketClosureTranscripts(freshTicket, channel, closedByUser, reason)
+      .catch((error) => {
         logger.error('Transcript delivery failed', error);
         return 'Delivery failed';
       });
@@ -85,24 +108,37 @@ export const lifecycleService = {
     const closedEmbed = new EmbedBuilder()
       .setColor('#ED4245')
       .setTitle('🔒 Ticket Closed')
-      .setFooter({ text: 'Transcript • ' + delivery + (failed.length ? ' • Check posting permissions for ' + failed.length + ' participants' : '') })
-      .setDescription(
-        `This ticket was closed by <@${closedByUser.id}>.\n` +
-        `**Reason:** ${reason}`
-      )
+      .setFooter({
+        text:
+          'Transcript • ' +
+          delivery +
+          (failed.length ? ' • Check posting permissions for ' + failed.length + ' participants' : '')
+      })
+      .setDescription(`This ticket was closed by <@${closedByUser.id}>.\n` + `**Reason:** ${reason}`)
       .setTimestamp();
 
     const closedButtons = embeds.closedControlButtons(freshTicket);
 
     if (config.features.ratings.enabled && !closedByUser.bot) {
-      closedButtons.push(new ActionRowBuilder().addComponents(...[1,2,3,4,5].map(score =>
-        new ButtonBuilder().setCustomId('rate_' + score).setLabel(score + ' ★').setStyle(ButtonStyle.Secondary))));
+      closedButtons.push(
+        new ActionRowBuilder().addComponents(
+          ...[1, 2, 3, 4, 5].map((score) =>
+            new ButtonBuilder()
+              .setCustomId('rate_' + score)
+              .setLabel(score + ' ★')
+              .setStyle(ButtonStyle.Secondary)
+          )
+        )
+      );
     }
     const controls = await channel.send({
       embeds: [closedEmbed],
       components: closedButtons
     });
-    await Ticket.updateOne({ _id: freshTicket._id, closedAt: freshTicket.closedAt }, { closureMessageId: controls.id });
+    await Ticket.updateOne(
+      { _id: freshTicket._id, closedAt: freshTicket.closedAt },
+      { closureMessageId: controls.id }
+    );
 
     logger.info(`Ticket #${freshTicket.ticketNumber} closed by ${closedByUser.tag}`);
     return freshTicket;
@@ -121,7 +157,10 @@ export const lifecycleService = {
       throw new Error('Close requests are currently disabled in system settings.');
     }
 
-    const cleanReason = String(reason || '').trim().slice(0, 500) || 'Issue appears resolved';
+    const cleanReason =
+      String(reason || '')
+        .trim()
+        .slice(0, 500) || 'Issue appears resolved';
     const lockKey = `ticket_state_${ticket.channelId}`;
 
     return await withLock(lockKey, async () => {
@@ -142,8 +181,7 @@ export const lifecycleService = {
       }
 
       const autoCloseHours = Number(config.features.closeRequest.autoCloseHours) || 0;
-      const autoCloseAt =
-        autoCloseHours > 0 ? new Date(Date.now() + autoCloseHours * 60 * 60 * 1000) : null;
+      const autoCloseAt = autoCloseHours > 0 ? new Date(Date.now() + autoCloseHours * 60 * 60 * 1000) : null;
 
       const autoCloseNote = autoCloseAt
         ? `\n\nIf there is no response, this ticket will automatically close <t:${Math.floor(autoCloseAt.getTime() / 1000)}:R>.`
@@ -152,8 +190,8 @@ export const lifecycleService = {
       const requestEmbed = embeds.warning(
         'Close Request',
         `<@${requestedByUser.id}> has requested to close this ticket.\n` +
-        `**Reason:** ${cleanReason}\n\n` +
-        `<@${freshTicket.userId}>, please confirm below if your issue has been resolved or keep the ticket open.${autoCloseNote}`
+          `**Reason:** ${cleanReason}\n\n` +
+          `<@${freshTicket.userId}>, please confirm below if your issue has been resolved or keep the ticket open.${autoCloseNote}`
       );
 
       const actionRow = new ActionRowBuilder().addComponents(
@@ -215,7 +253,10 @@ export const lifecycleService = {
       return await this._closeTicketUnlocked({
         freshTicket,
         channel,
-        condition: { closeRequestMessageId: ticket.closeRequestMessageId, closeRequestedAt: ticket.closeRequestedAt },
+        condition: {
+          closeRequestMessageId: ticket.closeRequestMessageId,
+          closeRequestedAt: ticket.closeRequestedAt
+        },
         closedByUser: acceptedByUser,
         reason
       });
@@ -246,17 +287,33 @@ export const lifecycleService = {
       }
 
       const promptMsgId = freshTicket.closeRequestMessageId;
-      const result = await Ticket.updateOne({
-        _id: ticket._id, closeRequestMessageId: ticket.closeRequestMessageId,
-        closeRequestedAt: ticket.closeRequestedAt, status: freshTicket.status
-      }, { $set: {
-        closeRequestedAt: null, closeRequestedBy: null, closeRequestReason: null, closeRequestMessageId: null,
-        closeRequestAutoCloseAt: null, lastActivityAt: new Date(), inactivityWarningSent: false
-      } });
+      const result = await Ticket.updateOne(
+        {
+          _id: ticket._id,
+          closeRequestMessageId: ticket.closeRequestMessageId,
+          closeRequestedAt: ticket.closeRequestedAt,
+          status: freshTicket.status
+        },
+        {
+          $set: {
+            closeRequestedAt: null,
+            closeRequestedBy: null,
+            closeRequestReason: null,
+            closeRequestMessageId: null,
+            closeRequestAutoCloseAt: null,
+            lastActivityAt: new Date(),
+            inactivityWarningSent: false
+          }
+        }
+      );
       if (!result.modifiedCount) throw Error('Request changed. Check the latest message.');
 
       if (promptMsgId) {
-        await this.disableCloseRequestMessage(channel, promptMsgId, `Declined by ${declinedByUser.tag || declinedByUser.id}`);
+        await this.disableCloseRequestMessage(
+          channel,
+          promptMsgId,
+          `Declined by ${declinedByUser.tag || declinedByUser.id}`
+        );
       }
 
       const keptOpenEmbed = embeds.success(
@@ -271,8 +328,9 @@ export const lifecycleService = {
   },
 
   async reopenTicket(args) {
-    return withLock('create_ticket_' + args.ticket.guildId + '_' + args.ticket.userId,
-      () => withLock('ticket_state_' + args.ticket.channelId, () => this.reopenUnderLock(args)));
+    return withLock('create_ticket_' + args.ticket.guildId + '_' + args.ticket.userId, () =>
+      withLock('ticket_state_' + args.ticket.channelId, () => this.reopenUnderLock(args))
+    );
   },
 
   async reopenUnderLock({ ticket, channel, reopenedByUser }) {
@@ -284,15 +342,26 @@ export const lifecycleService = {
       throw new Error('Only closed tickets can be reopened.');
     }
 
-    if (config.features.blacklist.enabled && await Blacklist.exists({ guildId: ticket.guildId, userId: ticket.userId })) {
+    if (
+      config.features.blacklist.enabled &&
+      (await Blacklist.exists({ guildId: ticket.guildId, userId: ticket.userId }))
+    ) {
       throw Error('Remove the blacklist entry before reopening.');
     }
     if (config.features.ticketLimits.enabled) {
       const settings = await GuildConfig.findOne({ guildId: ticket.guildId }).lean();
-      const active = { guildId: ticket.guildId, userId: ticket.userId, status: { $in: ['OPEN','REOPENED','CLAIMED'] } };
-      const category = settings?.categories?.find(c => c.id === ticket.categoryId);
-      if (await Ticket.countDocuments(active) >= (settings?.ticketLimit || config.features.ticketLimits.maxOpenTicketsPerUser)
-        || (category?.limit && await Ticket.countDocuments({ ...active, categoryId: ticket.categoryId }) >= category.limit)) {
+      const active = {
+        guildId: ticket.guildId,
+        userId: ticket.userId,
+        status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] }
+      };
+      const category = settings?.categories?.find((c) => c.id === ticket.categoryId);
+      if (
+        (await Ticket.countDocuments(active)) >=
+          (settings?.ticketLimit || config.features.ticketLimits.maxOpenTicketsPerUser) ||
+        (category?.limit &&
+          (await Ticket.countDocuments({ ...active, categoryId: ticket.categoryId })) >= category.limit)
+      ) {
         throw Error('Open ticket limit reached.');
       }
     }
@@ -305,36 +374,51 @@ export const lifecycleService = {
       }
     }
 
-    ticket = await Ticket.findOneAndUpdate({
-      _id: ticket._id, status: 'CLOSED', closedAt: ticket.closedAt, deletedAt: null
-    }, {
-      workflow: 'Open', status: ticket.claimedBy ? 'CLAIMED' : 'REOPENED',
-      reopenedAt: new Date(), reopenedBy: reopenedByUser.id,
-      lastActivityAt: new Date(), inactivityWarningSent: false
-    }, { new: true });
+    ticket = await Ticket.findOneAndUpdate(
+      {
+        _id: ticket._id,
+        status: 'CLOSED',
+        closedAt: ticket.closedAt,
+        deletedAt: null
+      },
+      {
+        workflow: 'Open',
+        status: ticket.claimedBy ? 'CLAIMED' : 'REOPENED',
+        reopenedAt: new Date(),
+        reopenedBy: reopenedByUser.id,
+        lastActivityAt: new Date(),
+        inactivityWarningSent: false
+      },
+      { new: true }
+    );
     if (!ticket) throw new Error('This closure is no longer current.');
 
     markTicket(channel.id);
     if (ticket.closureMessageId) {
-      await channel.messages.edit(ticket.closureMessageId, { components: [] })
-        .catch(error => logger.warn('Cannot retire close controls', error.message));
+      await channel.messages
+        .edit(ticket.closureMessageId, { components: [] })
+        .catch((error) => logger.warn('Cannot retire close controls', error.message));
     }
     const failures = [];
     for (const id of new Set([ticket.userId, ...ticket.addedUsers])) {
       try {
         await channel.permissionOverwrites.edit(id, {
-          ViewChannel: true, SendMessages: true, ReadMessageHistory: true,
-          AttachFiles: true, EmbedLinks: true
+          ViewChannel: true,
+          SendMessages: true,
+          ReadMessageHistory: true,
+          AttachFiles: true,
+          EmbedLinks: true
         });
       } catch (err) {
         failures.push(id);
         logger.error('Failed to restore member ' + id, err);
       }
     }
-    if (failures.length) await channel.send({
-      content: 'Reopened with permission errors. Staff should check members ' + failures.join(', '),
-      allowedMentions: { parse: [] }
-    });
+    if (failures.length)
+      await channel.send({
+        content: 'Reopened with permission errors. Staff should check members ' + failures.join(', '),
+        allowedMentions: { parse: [] }
+      });
 
     await this.refreshWelcomeMessage(ticket, channel);
 

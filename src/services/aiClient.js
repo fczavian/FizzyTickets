@@ -1,4 +1,4 @@
-import { logger } from "../utils/logger.js";
+import { logger } from '../utils/logger.js';
 import { Ticket } from '../models/Ticket.js';
 import { GuildConfig } from '../models/GuildConfig.js';
 import { config } from '../config/config.js';
@@ -10,7 +10,12 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
 
 export const aiClient = {
   isConfigured() {
-    return Boolean(config.features.ai.enabled && config.ai.baseUrl && config.ai.apiKey && !config.ai.apiKey.startsWith('YOUR_'));
+    return Boolean(
+      config.features.ai.enabled &&
+      config.ai.baseUrl &&
+      config.ai.apiKey &&
+      !config.ai.apiKey.startsWith('YOUR_')
+    );
   },
 
   async checkHealth() {
@@ -61,12 +66,19 @@ export const aiClient = {
     const endpoint = `${config.ai.baseUrl}/chat/completions`;
     const callApi = async (payloadMessages) => {
       const permitted = await GuildConfig.exists({
-        guildId: ticket.guildId, 'aiSettings.consent': true,
+        guildId: ticket.guildId,
+        'aiSettings.consent': true,
         categories: { $elemMatch: { id: ticket.categoryId, ai: { $ne: false } } }
       });
-      if (!permitted || !await Ticket.exists({
-        _id: ticket._id, categoryId: ticket.categoryId, status: { $in: ['OPEN','CLAIMED','REOPENED'] }
-      })) throw Error('Ticket changed or AI disabled for this category');
+      if (
+        !permitted ||
+        !(await Ticket.exists({
+          _id: ticket._id,
+          categoryId: ticket.categoryId,
+          status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] }
+        }))
+      )
+        throw Error('Ticket changed or AI disabled for this category');
       await consume(ticket.guildId, config.features.ai.dailyLimit);
       const res = await fetchWithTimeout(
         endpoint,
@@ -113,7 +125,10 @@ export const aiClient = {
             .filter((p) => p.type === 'text')
             .map((p) => p.text)
             .join('\n');
-          return { ...m, content: `${textPart}\n[Note: User uploaded an image attachment that could not be processed directly]` };
+          return {
+            ...m,
+            content: `${textPart}\n[Note: User uploaded an image attachment that could not be processed directly]`
+          };
         });
         return await callApi(textOnlyMessages);
       }

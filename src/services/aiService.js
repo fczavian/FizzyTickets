@@ -1,9 +1,4 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  MessageFlags
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { Ticket } from '../models/Ticket.js';
 import { GuildConfig } from '../models/GuildConfig.js';
 import { config } from '../config/config.js';
@@ -11,7 +6,6 @@ import { embeds } from '../utils/embedBuilder.js';
 import { withLock, enqueue } from '../utils/lock.js';
 import { canManageTicket } from '../utils/permissionChecker.js';
 import { logger } from '../utils/logger.js';
-
 
 const pendingTimers = new Map();
 import { conversation, truncateText } from './conversation.js';
@@ -40,20 +34,31 @@ export function parseAiDecision(rawText, { forceEscalate = false } = {}) {
   }
 
   if (parsed && typeof parsed === 'object') {
-    const rawAction = String(parsed.action || '').trim().toLowerCase();
+    const rawAction = String(parsed.action || '')
+      .trim()
+      .toLowerCase();
     const action = forceEscalate || rawAction === 'escalate' ? 'escalate' : 'ask';
     const reply = String(parsed.reply || '').trim();
     const summary = String(parsed.summary || '').trim();
 
     return {
       action,
-      reply: truncateText(reply || (action === 'ask' ? 'Could you share a bit more detail or a screenshot of the issue?' : ''), 1900),
-      summary: truncateText(summary || reply || 'User requested assistance; escalated for human review.', 3500)
+      reply: truncateText(
+        reply || (action === 'ask' ? 'Could you share a bit more detail or a screenshot of the issue?' : ''),
+        1900
+      ),
+      summary: truncateText(
+        summary || reply || 'User requested assistance; escalated for human review.',
+        3500
+      )
     };
   }
 
   // Fallback if model returned plain text instead of JSON
-  const fallbackText = truncateText(cleaned || 'Please share any extra details or screenshots so our team can assist.', 1900);
+  const fallbackText = truncateText(
+    cleaned || 'Please share any extra details or screenshots so our team can assist.',
+    1900
+  );
   if (forceEscalate) {
     return {
       action: 'escalate',
@@ -117,7 +122,13 @@ export const aiService = {
     try {
       await enqueue(lockKey, async () => {
         const fresh = await Ticket.findOne({ channelId: channel.id });
-        if (!fresh || fresh.aiEscalated || !fresh.aiIntakeActive || fresh.status === 'CLOSED' || fresh.status === 'CLOSING') {
+        if (
+          !fresh ||
+          fresh.aiEscalated ||
+          !fresh.aiIntakeActive ||
+          fresh.status === 'CLOSED' ||
+          fresh.status === 'CLOSING'
+        ) {
           return;
         }
 
@@ -138,7 +149,13 @@ export const aiService = {
 
         // Re-check DB state in case staff claimed/replied/closed while AI was generating
         const latest = await Ticket.findOne({ channelId: channel.id });
-        if (!latest || latest.aiEscalated || !latest.aiIntakeActive || latest.status === 'CLOSED' || latest.status === 'CLOSING') {
+        if (
+          !latest ||
+          latest.aiEscalated ||
+          !latest.aiIntakeActive ||
+          latest.status === 'CLOSED' ||
+          latest.status === 'CLOSING'
+        ) {
           return;
         }
 
@@ -165,7 +182,11 @@ export const aiService = {
         await this.escalateTicket({
           ticket: latest,
           channel,
-          summary: this.buildFallbackSummary(latest, category, 'FizzyAI could not complete intake automatically.'),
+          summary: this.buildFallbackSummary(
+            latest,
+            category,
+            'FizzyAI could not complete intake automatically.'
+          ),
           escalatedBy: 'AI_FALLBACK'
         }).catch(() => {});
       }
@@ -279,13 +300,25 @@ export const aiService = {
     } catch (error) {
       logger.warn(`FizzyAI turn failed for channel ${channel.id}: ${error.message}`);
       const latest = await Ticket.findOne({ channelId: channel.id }).catch(() => null);
-      if (latest && !latest.aiEscalated && latest.aiIntakeActive && latest.status !== 'CLOSED' && latest.status !== 'CLOSING') {
-        const guildConfig = await GuildConfig.findOne({ guildId: channel.guild.id }).lean().catch(() => null);
+      if (
+        latest &&
+        !latest.aiEscalated &&
+        latest.aiIntakeActive &&
+        latest.status !== 'CLOSED' &&
+        latest.status !== 'CLOSING'
+      ) {
+        const guildConfig = await GuildConfig.findOne({ guildId: channel.guild.id })
+          .lean()
+          .catch(() => null);
         const category = guildConfig?.categories?.find((c) => c.id === latest.categoryId) || null;
         await this.escalateTicket({
           ticket: latest,
           channel,
-          summary: this.buildFallbackSummary(latest, category, 'FizzyAI encountered an error and handed this ticket over to human staff.'),
+          summary: this.buildFallbackSummary(
+            latest,
+            category,
+            'FizzyAI encountered an error and handed this ticket over to human staff.'
+          ),
           escalatedBy: 'AI_FALLBACK'
         }).catch(() => {});
       }
@@ -367,7 +400,12 @@ export const aiService = {
       const category = guildConfig?.categories?.find((c) => c.id === freshTicket.categoryId) || null;
 
       let finalSummary = String(summary || '').trim();
-      if (!finalSummary && escalatedBy === 'AI' && this.isConfigured() && guildConfig?.aiSettings?.consent === true) {
+      if (
+        !finalSummary &&
+        escalatedBy === 'AI' &&
+        this.isConfigured() &&
+        guildConfig?.aiSettings?.consent === true
+      ) {
         try {
           const messages = await this.buildConversationMessages({
             ticket: freshTicket,
@@ -408,13 +446,14 @@ export const aiService = {
       const rolePings = rolesToPing.map((id) => `<@&${id}>`).join(' ');
 
       const summaryEmbed = embeds
-        .primary(
-          '📋 Issue Summary — Escalated to Human Staff',
-          truncateText(finalSummary, 3900)
-        )
+        .primary('📋 Issue Summary — Escalated to Human Staff', truncateText(finalSummary, 3900))
         .addFields(
           { name: '👤 Ticket Creator', value: `<@${freshTicket.userId}>`, inline: true },
-          { name: '📁 Category', value: category ? `${category.emoji || '🎫'} ${category.label}` : freshTicket.categoryId, inline: true }
+          {
+            name: '📁 Category',
+            value: category ? `${category.emoji || '🎫'} ${category.label}` : freshTicket.categoryId,
+            inline: true
+          }
         )
         .setFooter({ text: 'FizzyAI intake complete • AI replies disabled for this ticket' });
 
@@ -428,7 +467,9 @@ export const aiService = {
         }
       });
 
-      logger.info(`Escalated ticket #${freshTicket.ticketNumber} (${channel.id}) to human staff (${escalatedBy}).`);
+      logger.info(
+        `Escalated ticket #${freshTicket.ticketNumber} (${channel.id}) to human staff (${escalatedBy}).`
+      );
       return freshTicket;
     });
   },
@@ -448,14 +489,21 @@ export const aiService = {
     const isStaff = await canManageTicket(interaction.member, ticket);
     if (!isCreator && !isStaff) {
       return interaction.reply({
-        embeds: [embeds.error('Permission Denied', 'Only the ticket creator or support staff can escalate this ticket.')],
+        embeds: [
+          embeds.error(
+            'Permission Denied',
+            'Only the ticket creator or support staff can escalate this ticket.'
+          )
+        ],
         flags: [MessageFlags.Ephemeral]
       });
     }
 
     if (ticket.aiEscalated || !ticket.aiIntakeActive) {
       return interaction.reply({
-        embeds: [embeds.warning('Already Escalated', 'This ticket has already been escalated to human staff.')],
+        embeds: [
+          embeds.warning('Already Escalated', 'This ticket has already been escalated to human staff.')
+        ],
         flags: [MessageFlags.Ephemeral]
       });
     }

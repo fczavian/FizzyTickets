@@ -49,35 +49,69 @@ export default {
     try {
       if (!interaction.inGuild()) {
         if (interaction.isAutocomplete()) return interaction.respond([]);
-        if (interaction.isRepliable()) return interaction.reply({ content: 'Use this in a server.', flags: MessageFlags.Ephemeral });
+        if (interaction.isRepliable())
+          return interaction.reply({ content: 'Use this in a server.', flags: MessageFlags.Ephemeral });
         return;
       }
       const id = interaction.customId || '';
       if (interaction.isButton() && /^rate_[1-5]$/.test(id) && config.features.ratings.enabled) {
-        const result = await Ticket.updateOne({
-          guildId: interaction.guildId, channelId: interaction.channelId, status: 'CLOSED',
-          userId: interaction.user.id, closureMessageId: interaction.message.id, rating: null,
-          closedAt: { $gt: new Date(Date.now() - config.features.ratings.hours * 3600000) }
-        }, { rating: Number(id.at(-1)), ratedAt: new Date() });
-        return interaction.reply({ content: result.modifiedCount ? 'Thank you for rating your support!' :
-          'Only the owner can rate a recent closure once.', flags: MessageFlags.Ephemeral });
+        const result = await Ticket.updateOne(
+          {
+            guildId: interaction.guildId,
+            channelId: interaction.channelId,
+            status: 'CLOSED',
+            userId: interaction.user.id,
+            closureMessageId: interaction.message.id,
+            rating: null,
+            closedAt: { $gt: new Date(Date.now() - config.features.ratings.hours * 3600000) }
+          },
+          { rating: Number(id.at(-1)), ratedAt: new Date() }
+        );
+        return interaction.reply({
+          content: result.modifiedCount
+            ? 'Thank you for rating your support!'
+            : 'Only the owner can rate a recent closure once.',
+          flags: MessageFlags.Ephemeral
+        });
       }
-      const deny = () => interaction.reply({ content: 'Action unavailable. Check your access and use current controls.', flags: MessageFlags.Ephemeral });
-      if (id.startsWith('wizard_') && !await isGuildAdmin(interaction.member)) return deny();
+      const deny = () =>
+        interaction.reply({
+          content: 'Action unavailable. Check your access and use current controls.',
+          flags: MessageFlags.Ephemeral
+        });
+      if (id.startsWith('wizard_') && !(await isGuildAdmin(interaction.member))) return deny();
       if (/^ticket_(?!panel_|open_btn_|modal_)/.test(id)) {
         if (!id.endsWith('_' + interaction.channelId)) return deny();
-        const ticket = await Ticket.findOne({ channelId: interaction.channelId, guildId: interaction.guildId }).lean();
+        const ticket = await Ticket.findOne({
+          channelId: interaction.channelId,
+          guildId: interaction.guildId
+        }).lean();
         if (!ticket) return deny();
         if (ticket.status === 'CLOSED' && !/^ticket_(delete|reopen|transcript_btn)_/.test(id)) return deny();
-        if (/^ticket_(close_|members_|add_user_|remove_user_|transcript_btn_)/.test(id)
-          && ticket.userId !== interaction.user.id && !await canManageTicket(interaction.member, ticket)) return deny();
+        if (
+          /^ticket_(close_|members_|add_user_|remove_user_|transcript_btn_)/.test(id) &&
+          ticket.userId !== interaction.user.id &&
+          !(await canManageTicket(interaction.member, ticket))
+        )
+          return deny();
       }
       if (!interaction.isAutocomplete() && config.features.audit.enabled) {
         const command = interaction.commandName;
-        const action = command ? [command, interaction.options.getSubcommandGroup?.(false), interaction.options.getSubcommand?.(false)].filter(Boolean).join(' ') :
-          id.replace(/_[0-9]{10,}$/, '');
-        void Audit.create({ guildId: interaction.guildId, channelId: interaction.channelId,
-          actor: interaction.user.id, action }).catch(error => logger.error('Audit write failed', error));
+        const action = command
+          ? [
+              command,
+              interaction.options.getSubcommandGroup?.(false),
+              interaction.options.getSubcommand?.(false)
+            ]
+              .filter(Boolean)
+              .join(' ')
+          : id.replace(/_[0-9]{10,}$/, '');
+        void Audit.create({
+          guildId: interaction.guildId,
+          channelId: interaction.channelId,
+          actor: interaction.user.id,
+          action
+        }).catch((error) => logger.error('Audit write failed', error));
       }
       // 0. Autocomplete (bypass button/select spam debounce)
       if (interaction.isAutocomplete()) {
@@ -99,18 +133,24 @@ export default {
 
       // Anti-spam debounce protection for buttons and select menus
       if (interaction.isButton() && ['erase', 'keep'].includes(interaction.customId)) return;
-      if ((interaction.isButton() || interaction.isStringSelectMenu()) && !interaction.customId.startsWith('wizard_')) {
+      if (
+        (interaction.isButton() || interaction.isStringSelectMenu()) &&
+        !interaction.customId.startsWith('wizard_')
+      ) {
         if (rateLimiter.isSpamming(interaction.guildId + ':' + interaction.user.id, 800)) {
-          return await interaction.reply({
-            embeds: [embeds.error('Slow Down', 'You are clicking buttons too fast. Please wait a moment.')],
-            flags: [MessageFlags.Ephemeral]
-          }).catch(() => {});
+          return await interaction
+            .reply({
+              embeds: [embeds.error('Slow Down', 'You are clicking buttons too fast. Please wait a moment.')],
+              flags: [MessageFlags.Ephemeral]
+            })
+            .catch(() => {});
         }
       }
 
       // 1. Slash Commands
       if (interaction.isChatInputCommand()) {
-        if (rateLimiter.isSpamming('slash:' + interaction.guildId + ':' + interaction.user.id, 600)) return deny();
+        if (rateLimiter.isSpamming('slash:' + interaction.guildId + ':' + interaction.user.id, 600))
+          return deny();
         const command = interaction.client.commands.get(interaction.commandName);
         if (!command) {
           logger.warn(`No command matching ${interaction.commandName} was found.`);
@@ -123,16 +163,25 @@ export default {
           logger.error(`Error executing slash command /${interaction.commandName}:`, error);
           const errorEmbed = embeds.error('Command Error', 'An error occurred while executing this command.');
           if (interaction.replied || interaction.deferred) {
-            await interaction.followUp({ embeds: [errorEmbed], flags: [MessageFlags.Ephemeral] }).catch(() => {});
+            await interaction
+              .followUp({ embeds: [errorEmbed], flags: [MessageFlags.Ephemeral] })
+              .catch(() => {});
           } else {
-            await interaction.reply({ embeds: [errorEmbed], flags: [MessageFlags.Ephemeral] }).catch(() => {});
+            await interaction
+              .reply({ embeds: [errorEmbed], flags: [MessageFlags.Ephemeral] })
+              .catch(() => {});
           }
         }
         return;
       }
 
       // 2. Select Menus
-      if (interaction.isStringSelectMenu() || interaction.isRoleSelectMenu() || interaction.isChannelSelectMenu() || interaction.isUserSelectMenu()) {
+      if (
+        interaction.isStringSelectMenu() ||
+        interaction.isRoleSelectMenu() ||
+        interaction.isChannelSelectMenu() ||
+        interaction.isUserSelectMenu()
+      ) {
         const customId = interaction.customId;
 
         // Setup Wizard Select Menus
@@ -261,7 +310,10 @@ export default {
       logger.error('Unhandled interaction error:', err);
       if (interaction.isRepliable()) {
         const reply = interaction.deferred || interaction.replied ? 'followUp' : 'reply';
-        await interaction[reply]({ content: 'This action failed. Check ticket state before retrying.', flags: MessageFlags.Ephemeral }).catch(() => {});
+        await interaction[reply]({
+          content: 'This action failed. Check ticket state before retrying.',
+          flags: MessageFlags.Ephemeral
+        }).catch(() => {});
       }
     }
   }

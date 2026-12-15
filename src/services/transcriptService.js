@@ -9,7 +9,7 @@ export async function deliver(recipient, payload) {
     return await recipient.send(payload);
   } catch (error) {
     if (!(error.status >= 500 && error.status < 600)) throw error;
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     return recipient.send(payload);
   }
 }
@@ -28,8 +28,13 @@ export const transcriptService = {
 
   async render(channel) {
     try {
-      const filename = config.features.transcripts.filename.replaceAll('{channel}', channel.name)
-        .replaceAll('{id}',channel.id).replace(/[^a-zA-Z0-9_.-]/g,'_').replace(/\.html$/i,'').slice(0,90) + '.html';
+      const filename =
+        config.features.transcripts.filename
+          .replaceAll('{channel}', channel.name)
+          .replaceAll('{id}', channel.id)
+          .replace(/[^a-zA-Z0-9_.-]/g, '_')
+          .replace(/\.html$/i, '')
+          .slice(0, 90) + '.html';
       let attachment = await discordTranscripts.createTranscript(channel, {
         limit: -1,
         returnType: 'buffer',
@@ -39,12 +44,19 @@ export const transcriptService = {
         hydrate: true
       });
 
-      if (attachment.length > config.features.transcripts.maxBytes && config.features.transcripts.saveImages) {
+      if (
+        attachment.length > config.features.transcripts.maxBytes &&
+        config.features.transcripts.saveImages
+      ) {
         attachment = await discordTranscripts.createTranscript(channel, {
-          limit: -1, returnType: 'buffer', saveImages: false, poweredBy: false
+          limit: -1,
+          returnType: 'buffer',
+          saveImages: false,
+          poweredBy: false
         });
       }
-      if (attachment.length > config.features.transcripts.maxBytes) throw Error('Transcript exceeds configured byte limit');
+      if (attachment.length > config.features.transcripts.maxBytes)
+        throw Error('Transcript exceeds configured byte limit');
       return new AttachmentBuilder(attachment, { name: filename });
     } catch (error) {
       logger.error(`Failed to generate HTML transcript for channel ${channel.id}:`, error);
@@ -82,7 +94,11 @@ export const transcriptService = {
         { name: '📁 Category', value: ticket.categoryId, inline: true },
         { name: '⚡ Priority', value: ticket.priority || 'MEDIUM', inline: true },
         { name: '⏱️ Duration', value: `${durationHours} hrs (${durationMinutes} mins)`, inline: true },
-        { name: '🙋 Claimed By', value: ticket.claimedBy ? `<@${ticket.claimedBy}>` : 'Unclaimed', inline: true },
+        {
+          name: '🙋 Claimed By',
+          value: ticket.claimedBy ? `<@${ticket.claimedBy}>` : 'Unclaimed',
+          inline: true
+        },
         { name: '📌 Subject', value: ticket.subject || 'No subject', inline: false },
         { name: '📝 Close Reason', value: closeReason, inline: false }
       )
@@ -115,7 +131,7 @@ export const transcriptService = {
             .setTitle(`Receipt: Ticket #${String(ticket.ticketNumber).padStart(4, '0')} Closed`)
             .setDescription(
               `Your support ticket in **${guild.name}** has been closed.\n` +
-              `An interactive HTML transcript of your ticket is attached below.`
+                `An interactive HTML transcript of your ticket is attached below.`
             )
             .addFields(
               { name: 'Server', value: guild.name, inline: true },

@@ -1,10 +1,4 @@
-import {
-  ModalBuilder,
-  TextInputBuilder,
-  TextInputStyle,
-  ActionRowBuilder,
-  MessageFlags
-} from 'discord.js';
+import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, MessageFlags } from 'discord.js';
 import { GuildConfig } from '../../models/GuildConfig.js';
 import { config } from '../../config/config.js';
 import { ticketService } from '../../services/ticketService.js';
@@ -88,10 +82,7 @@ export async function handleTicketDropdown(interaction, selectedCategoryId = int
       description: 'No description provided'
     });
 
-    const successEmbed = embeds.success(
-      'Ticket Created',
-      `Your ticket has been opened in <#${channel.id}>.`
-    );
+    const successEmbed = embeds.success('Ticket Created', `Your ticket has been opened in <#${channel.id}>.`);
 
     await interaction.editReply({ embeds: [successEmbed] });
   } catch (error) {

@@ -25,7 +25,10 @@ function isImageAttachment(att) {
 
 function isTextAttachment(att) {
   if (!att) return false;
-  if (att.contentType && (att.contentType.toLowerCase().startsWith('text/') || att.contentType.includes('json'))) {
+  if (
+    att.contentType &&
+    (att.contentType.toLowerCase().startsWith('text/') || att.contentType.includes('json'))
+  ) {
     return true;
   }
   return TEXT_EXT_REGEX.test(att.name || '');
@@ -59,7 +62,8 @@ export const conversation = {
       coreRules.push('', '=== SERVER ADMIN INSTRUCTIONS ===', customPrompt);
     }
 
-    if (guildConfig?.knowledge?.length) coreRules.push('Public server reference', ...guildConfig.knowledge.map(k => redactSecrets(k.text)));
+    if (guildConfig?.knowledge?.length)
+      coreRules.push('Public server reference', ...guildConfig.knowledge.map((k) => redactSecrets(k.text)));
     return coreRules.join('\n');
   },
 
@@ -110,7 +114,9 @@ export const conversation = {
           continue;
         }
         if (att.size > maxImageBytes) {
-          textParts.push(`[Image "${att.name}" skipped: file exceeds ${Math.round(maxImageBytes / (1024 * 1024))}MB limit]`);
+          textParts.push(
+            `[Image "${att.name}" skipped: file exceeds ${Math.round(maxImageBytes / (1024 * 1024))}MB limit]`
+          );
           continue;
         }
 
@@ -120,7 +126,9 @@ export const conversation = {
             textParts.push(`[Image "${att.name}" could not be downloaded (HTTP ${res.status})]`);
             continue;
           }
-          const mime = (att.contentType || res.headers.get('content-type') || 'image/png').split(';')[0].trim();
+          const mime = (att.contentType || res.headers.get('content-type') || 'image/png')
+            .split(';')[0]
+            .trim();
           const buf = Buffer.from(await res.arrayBuffer());
           const dataUrl = `data:${mime};base64,${buf.toString('base64')}`;
           imageParts.push({
@@ -133,7 +141,9 @@ export const conversation = {
         }
       } else if (config.features.ai.allowTextFiles && isTextAttachment(att)) {
         if (att.size > maxTextBytes) {
-          textParts.push(`[Text/log file "${att.name}" skipped: exceeds ${Math.round(maxTextBytes / 1024)}KB limit]`);
+          textParts.push(
+            `[Text/log file "${att.name}" skipped: exceeds ${Math.round(maxTextBytes / 1024)}KB limit]`
+          );
           continue;
         }
         try {

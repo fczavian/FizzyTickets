@@ -15,34 +15,19 @@ export default {
       sub
         .setName('add')
         .setDescription('Add a user to the current ticket')
-        .addUserOption((opt) =>
-          opt
-            .setName('user')
-            .setDescription('User to add')
-            .setRequired(true)
-        )
+        .addUserOption((opt) => opt.setName('user').setDescription('User to add').setRequired(true))
     )
     .addSubcommand((sub) =>
       sub
         .setName('remove')
         .setDescription('Remove a user from the current ticket')
-        .addUserOption((opt) =>
-          opt
-            .setName('user')
-            .setDescription('User to remove')
-            .setRequired(true)
-        )
+        .addUserOption((opt) => opt.setName('user').setDescription('User to remove').setRequired(true))
     )
     .addSubcommand((sub) =>
       sub
         .setName('rename')
         .setDescription('Rename the ticket channel')
-        .addStringOption((opt) =>
-          opt
-            .setName('name')
-            .setDescription('New channel name')
-            .setRequired(true)
-        )
+        .addStringOption((opt) => opt.setName('name').setDescription('New channel name').setRequired(true))
     )
     .addSubcommand((sub) =>
       sub
@@ -61,23 +46,17 @@ export default {
             .setRequired(true)
         )
     )
-    .addSubcommand((sub) =>
-      sub
-        .setName('claim')
-        .setDescription('Claim this ticket for yourself')
-    )
-    .addSubcommand((sub) =>
-      sub
-        .setName('unclaim')
-        .setDescription('Release your claim on this ticket')
-    )
+    .addSubcommand((sub) => sub.setName('claim').setDescription('Claim this ticket for yourself'))
+    .addSubcommand((sub) => sub.setName('unclaim').setDescription('Release your claim on this ticket'))
     .addSubcommand((sub) =>
       sub
         .setName('close')
         .setDescription('Close the current ticket')
         .addStringOption((opt) =>
           opt
-            .setName('reason').setMaxLength(500).setAutocomplete(true)
+            .setName('reason')
+            .setMaxLength(500)
+            .setAutocomplete(true)
             .setDescription('Reason for closing')
             .setRequired(false)
         )
@@ -87,11 +66,7 @@ export default {
         .setName('snippet')
         .setDescription('Send a saved canned response in this ticket')
         .addStringOption((opt) =>
-          opt
-            .setName('name')
-            .setDescription('Snippet name')
-            .setAutocomplete(true)
-            .setRequired(true)
+          opt.setName('name').setDescription('Snippet name').setAutocomplete(true).setRequired(true)
         )
         .addUserOption((opt) =>
           opt
@@ -105,10 +80,7 @@ export default {
         .setName('transfer')
         .setDescription('Transfer ticket ownership/claim to another staff member')
         .addUserOption((opt) =>
-          opt
-            .setName('staff')
-            .setDescription('Staff member to assign this ticket to')
-            .setRequired(true)
+          opt.setName('staff').setDescription('Staff member to assign this ticket to').setRequired(true)
         )
     )
     .addSubcommand((sub) =>
@@ -129,38 +101,85 @@ export default {
         .setDescription('Send a close confirmation request to the ticket creator')
         .addStringOption((opt) =>
           opt
-            .setName('reason').setMaxLength(500)
+            .setName('reason')
+            .setMaxLength(500)
             .setDescription('Reason for requesting ticket closure')
             .setRequired(false)
         )
     )
-    .addSubcommand(sub => sub.setName('feedback').setDescription('Leave a private comment after rating')
-      .addStringOption(o => o.setName('comment').setDescription('Comment for staff').setMaxLength(500).setRequired(true)))
-    .addSubcommand(sub => sub.setName('info').setDescription('Inspect current ticket details'))
-     .addSubcommandGroup(group => {
+    .addSubcommand((sub) =>
+      sub
+        .setName('feedback')
+        .setDescription('Leave a private comment after rating')
+        .addStringOption((o) =>
+          o.setName('comment').setDescription('Comment for staff').setMaxLength(500).setRequired(true)
+        )
+    )
+    .addSubcommand((sub) => sub.setName('info').setDescription('Inspect current ticket details'))
+    .addSubcommandGroup((group) => {
       group.setName('note').setDescription('Private staff notes');
       for (const action of ['add', 'edit', 'remove', 'list']) {
-        group.addSubcommand(sub => {
+        group.addSubcommand((sub) => {
           sub.setName(action).setDescription(action + ' private notes');
-          if (['edit','remove'].includes(action)) sub.addStringOption(o => o.setName('id').setDescription('Note ID').setRequired(true));
-          if (['add','edit'].includes(action)) sub.addStringOption(o => o.setName('text').setDescription('Private note').setMaxLength(500).setRequired(true));
-          if (action === 'list') sub.addIntegerOption(o => o.setName('page').setDescription('Page').setMinValue(1).setMaxValue(34));
+          if (['edit', 'remove'].includes(action))
+            sub.addStringOption((o) => o.setName('id').setDescription('Note ID').setRequired(true));
+          if (['add', 'edit'].includes(action))
+            sub.addStringOption((o) =>
+              o.setName('text').setDescription('Private note').setMaxLength(500).setRequired(true)
+            );
+          if (action === 'list')
+            sub.addIntegerOption((o) =>
+              o.setName('page').setDescription('Page').setMinValue(1).setMaxValue(34)
+            );
           return sub;
         });
       }
       return group;
     })
-    .addSubcommand(sub => sub.setName('status').setDescription('Set support progress independently of assignment')
-      .addStringOption(o => o.setName('state').setDescription('Progress').setRequired(true)
-        .addChoices(...['Open','In Progress','Waiting for Customer','On Hold','Escalated','Resolved'].map(name => ({name,value:name})))))
-    .addSubcommand(sub => sub.setName('timeline').setDescription('Show the latest eight lifecycle changes'))
-    .addSubcommand(sub => sub.setName('remind').setDescription('Schedule one follow up in minutes or use zero to cancel')
-      .addIntegerOption(o => o.setName('minutes').setDescription('0 cancels').setMinValue(0).setMaxValue(43200).setRequired(true)))
-    .addSubcommand(sub => sub.setName('link').setDescription('Link another ticket for staff reference')
-      .addChannelOption(o => o.setName('target').setDescription('Related ticket channel').setRequired(true)))
-    .addSubcommand(sub => sub.setName('merge').setDescription('Close this duplicate into another ticket without copying private content')
-      .addChannelOption(o => o.setName('target').setDescription('Related ticket channel').setRequired(true))
-      .addBooleanOption(o => o.setName('confirm').setDescription('Close this ticket as a duplicate').setRequired(true))),
+    .addSubcommand((sub) =>
+      sub
+        .setName('status')
+        .setDescription('Set support progress independently of assignment')
+        .addStringOption((o) =>
+          o
+            .setName('state')
+            .setDescription('Progress')
+            .setRequired(true)
+            .addChoices(
+              ...['Open', 'In Progress', 'Waiting for Customer', 'On Hold', 'Escalated', 'Resolved'].map(
+                (name) => ({ name, value: name })
+              )
+            )
+        )
+    )
+    .addSubcommand((sub) => sub.setName('timeline').setDescription('Show the latest eight lifecycle changes'))
+    .addSubcommand((sub) =>
+      sub
+        .setName('remind')
+        .setDescription('Schedule one follow up in minutes or use zero to cancel')
+        .addIntegerOption((o) =>
+          o.setName('minutes').setDescription('0 cancels').setMinValue(0).setMaxValue(43200).setRequired(true)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('link')
+        .setDescription('Link another ticket for staff reference')
+        .addChannelOption((o) =>
+          o.setName('target').setDescription('Related ticket channel').setRequired(true)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('merge')
+        .setDescription('Close this duplicate into another ticket without copying private content')
+        .addChannelOption((o) =>
+          o.setName('target').setDescription('Related ticket channel').setRequired(true)
+        )
+        .addBooleanOption((o) =>
+          o.setName('confirm').setDescription('Close this ticket as a duplicate').setRequired(true)
+        )
+    ),
 
   async autocomplete(interaction) {
     if (!interaction.guild || !interaction.channel) {
@@ -170,10 +189,16 @@ export default {
     const subcommand = interaction.options.getSubcommand(false);
     if (subcommand === 'close') {
       const term = interaction.options.getFocused().toLowerCase();
-      return interaction.respond(config.closureReasons.filter(r => r.toLowerCase().includes(term)).slice(0,25)
-        .map(value => ({ name: value.slice(0,100), value: value.slice(0,100) })));
+      return interaction.respond(
+        config.closureReasons
+          .filter((r) => r.toLowerCase().includes(term))
+          .slice(0, 25)
+          .map((value) => ({ name: value.slice(0, 100), value: value.slice(0, 100) }))
+      );
     }
-    const focused = String(interaction.options.getFocused() || '').trim().toLowerCase();
+    const focused = String(interaction.options.getFocused() || '')
+      .trim()
+      .toLowerCase();
 
     const ticket = await Ticket.findOne({ channelId: interaction.channel.id }).lean();
     const isStaff = ticket
@@ -191,7 +216,9 @@ export default {
 
       const snippets = await snippetService.listSnippets(interaction.guild.id);
       const choices = snippets
-        .filter((s) => !focused || s.name.includes(focused) || (s.title || '').toLowerCase().includes(focused))
+        .filter(
+          (s) => !focused || s.name.includes(focused) || (s.title || '').toLowerCase().includes(focused)
+        )
         .slice(0, 25)
         .map((s) => {
           const label = s.title ? `${s.name} — ${s.title}` : s.name;
@@ -209,16 +236,15 @@ export default {
         return interaction.respond([]);
       }
 
-      const guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id }).select('categories').lean();
+      const guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id })
+        .select('categories')
+        .lean();
       const categories = Array.isArray(guildConfig?.categories) ? guildConfig.categories : [];
 
       const choices = categories
         .filter((c) => !ticket || c.id !== ticket.categoryId)
         .filter(
-          (c) =>
-            !focused ||
-            c.id.toLowerCase().includes(focused) ||
-            c.label.toLowerCase().includes(focused)
+          (c) => !focused || c.id.toLowerCase().includes(focused) || c.label.toLowerCase().includes(focused)
         )
         .slice(0, 25)
         .map((c) => ({
@@ -237,7 +263,9 @@ export default {
 
     if (!ticket) {
       return interaction.reply({
-        embeds: [embeds.error('Not a Ticket', 'This command can only be used inside an active ticket channel.')],
+        embeds: [
+          embeds.error('Not a Ticket', 'This command can only be used inside an active ticket channel.')
+        ],
         flags: [MessageFlags.Ephemeral]
       });
     }
@@ -250,18 +278,35 @@ export default {
 
     if (subcommand === 'feedback' && config.features.ratings.enabled) {
       const feedback = interaction.options.getString('comment').trim();
-      const saved = feedback && await Ticket.updateOne({
-        _id: ticket._id, userId: interaction.user.id, status: 'CLOSED', rating: { $gte: 1 }, feedback: null,
-        closedAt: { $gt: new Date(Date.now() - config.features.ratings.hours * 3600000) }
-      }, { feedback });
-      return interaction.reply({ content: saved?.modifiedCount ? 'Feedback saved for staff.' : 'Rate first. One comment per recent closure.',
-        flags: MessageFlags.Ephemeral });
+      const saved =
+        feedback &&
+        (await Ticket.updateOne(
+          {
+            _id: ticket._id,
+            userId: interaction.user.id,
+            status: 'CLOSED',
+            rating: { $gte: 1 },
+            feedback: null,
+            closedAt: { $gt: new Date(Date.now() - config.features.ratings.hours * 3600000) }
+          },
+          { feedback }
+        ));
+      return interaction.reply({
+        content: saved?.modifiedCount
+          ? 'Feedback saved for staff.'
+          : 'Rate first. One comment per recent closure.',
+        flags: MessageFlags.Ephemeral
+      });
     }
     if (subcommand === 'info' && ticket.status === 'CLOSED' && isStaff) {
-      return interaction.reply({ content: 'Rating ' + (ticket.rating || 'none') + ' • ' + (ticket.feedback || 'No feedback'),
-        flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+      return interaction.reply({
+        content: 'Rating ' + (ticket.rating || 'none') + ' • ' + (ticket.feedback || 'No feedback'),
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      });
     }
-    if (ticket.status === 'CLOSED') return interaction.reply({ content: 'This ticket is closed.', flags: MessageFlags.Ephemeral });
+    if (ticket.status === 'CLOSED')
+      return interaction.reply({ content: 'This ticket is closed.', flags: MessageFlags.Ephemeral });
     if (subcommand === 'close') {
       if (!isStaff && !isCreator) {
         return interaction.reply({
@@ -282,7 +327,12 @@ export default {
         });
 
         return interaction.editReply({
-          embeds: [embeds.success('Ticket Closed', 'Ticket closed. Check the closure message for transcript delivery.')]
+          embeds: [
+            embeds.success(
+              'Ticket Closed',
+              'Ticket closed. Check the closure message for transcript delivery.'
+            )
+          ]
         });
       } catch (error) {
         return interaction.editReply({
@@ -301,17 +351,26 @@ export default {
 
     if (subcommand === 'info') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
-      return respond([`Ticket #${ticket.ticketNumber} • ${ticket.categoryId}`,
-        `Owner <@${ticket.userId}> • ${ticket.priority} • ${ticket.workflow || 'Open'}`,
-        ticket.claimedBy ? `Assigned to <@${ticket.claimedBy}>` : 'Unassigned',
-        'Related ' + (ticket.related || []).slice(-10).map(id => '<#' + id + '>').join(' '),
-        `Guests ${ticket.addedUsers.length}`, `Opened ${ticket.createdAt?.toISOString() || 'unknown'}`].join('\n'));
+      const respond = (content) => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      return respond(
+        [
+          `Ticket #${ticket.ticketNumber} • ${ticket.categoryId}`,
+          `Owner <@${ticket.userId}> • ${ticket.priority} • ${ticket.workflow || 'Open'}`,
+          ticket.claimedBy ? `Assigned to <@${ticket.claimedBy}>` : 'Unassigned',
+          'Related ' +
+            (ticket.related || [])
+              .slice(-10)
+              .map((id) => '<#' + id + '>')
+              .join(' '),
+          `Guests ${ticket.addedUsers.length}`,
+          `Opened ${ticket.createdAt?.toISOString() || 'unknown'}`
+        ].join('\n')
+      );
     }
 
     if (interaction.options.getSubcommandGroup(false) === 'note') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const respond = (content) => interaction.editReply({ content, allowedMentions: { parse: [] } });
       const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
       const options = interaction.options;
       const action = options.getSubcommand();
@@ -321,10 +380,16 @@ export default {
       const notes = ticket.notes || [];
       if (action === 'list') {
         const offset = ((options.getInteger('page') || 1) - 1) * 3;
-        return respond(notes.slice().reverse().slice(offset, offset + 3).map(n =>
-          `${n.id} • <@${n.author}> • ${n.at.toISOString()}\n${n.text}`).join('\n\n') || 'No notes on this page.');
+        return respond(
+          notes
+            .slice()
+            .reverse()
+            .slice(offset, offset + 3)
+            .map((n) => `${n.id} • <@${n.author}> • ${n.at.toISOString()}\n${n.text}`)
+            .join('\n\n') || 'No notes on this page.'
+        );
       }
-      if (['add','edit'].includes(action) && !text) return respond('Enter a note.');
+      if (['add', 'edit'].includes(action) && !text) return respond('Enter a note.');
       let update;
       if (action === 'add') {
         filter['notes.99'] = { $exists: false };
@@ -332,18 +397,23 @@ export default {
       } else {
         if (!/^[a-f0-9]{24}$/.test(id)) return respond('Copy the ID from the list.');
         filter.notes = { $elemMatch: { _id: id, author } };
-        update = action === 'edit' ? { $set: { 'notes.$.text': text } } : { $pull: { notes: { _id: id, author } } };
+        update =
+          action === 'edit' ? { $set: { 'notes.$.text': text } } : { $pull: { notes: { _id: id, author } } };
       }
       const result = await Ticket.updateOne(filter, update);
-      return respond(result.matchedCount ? 'Notes updated.' : 'Check ownership, ticket state and the 100 note limit.');
+      return respond(
+        result.matchedCount ? 'Notes updated.' : 'Check ownership, ticket state and the 100 note limit.'
+      );
     }
 
     if (subcommand === 'status') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const respond = (content) => interaction.editReply({ content, allowedMentions: { parse: [] } });
       const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
       const workflow = interaction.options.getString('state');
-      const result = await Ticket.updateOne(filter, { $set: { workflow, lastActivityAt: new Date(), inactivityWarningSent: false } });
+      const result = await Ticket.updateOne(filter, {
+        $set: { workflow, lastActivityAt: new Date(), inactivityWarningSent: false }
+      });
       if (!result.matchedCount) return respond('Ticket already closed.');
       await interaction.channel.send({ content: 'Support status • ' + workflow });
       return respond('Status updated.');
@@ -351,48 +421,81 @@ export default {
 
     if (subcommand === 'timeline') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
-      return respond(ticket.timeline.slice(-8).reverse().map(e => e.at.toISOString() + ' ' + e.action).join('\n') || 'No changes recorded yet.');
+      const respond = (content) => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      return respond(
+        ticket.timeline
+          .slice(-8)
+          .reverse()
+          .map((e) => e.at.toISOString() + ' ' + e.action)
+          .join('\n') || 'No changes recorded yet.'
+      );
     }
 
     if (subcommand === 'remind') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const respond = (content) => interaction.editReply({ content, allowedMentions: { parse: [] } });
       const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
       const minutes = interaction.options.getInteger('minutes');
       const remindAt = minutes ? new Date(Date.now() + minutes * 60000) : null;
       const result = await Ticket.updateOne(filter, { remindAt, remindBy: interaction.user.id });
-      return respond(!result.matchedCount ? 'Ticket closed.' : remindAt ? 'Scheduled for ' + remindAt.toISOString() : 'Reminder cancelled.');
+      return respond(
+        !result.matchedCount
+          ? 'Ticket closed.'
+          : remindAt
+            ? 'Scheduled for ' + remindAt.toISOString()
+            : 'Reminder cancelled.'
+      );
     }
 
     if (subcommand === 'link') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const respond = (content) => interaction.editReply({ content, allowedMentions: { parse: [] } });
       const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
       const target = interaction.options.getChannel('target');
       if (target.id === ticket.channelId) return respond('Choose another ticket.');
-      const other = await Ticket.findOne({ guildId: interaction.guildId, channelId: target.id, status: filter.status });
-      if (!other || !await canManageTicket(interaction.member, other)) return respond('Choose an active ticket you support.');
+      const other = await Ticket.findOne({
+        guildId: interaction.guildId,
+        channelId: target.id,
+        status: filter.status
+      });
+      if (!other || !(await canManageTicket(interaction.member, other)))
+        return respond('Choose an active ticket you support.');
       const result = await Ticket.updateOne(filter, { $addToSet: { related: target.id } });
       return respond(result.matchedCount ? 'Reference saved.' : 'Ticket closed.');
     }
 
     if (subcommand === 'merge') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const respond = (content) => interaction.editReply({ content, allowedMentions: { parse: [] } });
       const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
       const target = interaction.options.getChannel('target');
       if (target.id === ticket.channelId) return respond('Choose another ticket.');
-      const other = await Ticket.findOne({ guildId: interaction.guildId, channelId: target.id, status: filter.status });
-      if (!other || !await canManageTicket(interaction.member, other)) return respond('Choose an active ticket you support.');
-      if (!interaction.options.getBoolean('confirm') || ticket.userId !== other.userId || ticket.categoryId !== other.categoryId
-        || [...ticket.addedUsers].sort().join() !== [...other.addedUsers].sort().join()) {
+      const other = await Ticket.findOne({
+        guildId: interaction.guildId,
+        channelId: target.id,
+        status: filter.status
+      });
+      if (!other || !(await canManageTicket(interaction.member, other)))
+        return respond('Choose an active ticket you support.');
+      if (
+        !interaction.options.getBoolean('confirm') ||
+        ticket.userId !== other.userId ||
+        ticket.categoryId !== other.categoryId ||
+        [...ticket.addedUsers].sort().join() !== [...other.addedUsers].sort().join()
+      ) {
         return respond('Confirm and select the same owner, category and guest list.');
       }
-      const result = await Ticket.updateOne({ _id: other._id, status: filter.status }, { $addToSet: { related: ticket.channelId } });
+      const result = await Ticket.updateOne(
+        { _id: other._id, status: filter.status },
+        { $addToSet: { related: ticket.channelId } }
+      );
       if (!result.matchedCount) return respond('Target has closed.');
-      await ticketService.closeTicket({ ticket, channel: interaction.channel, closedByUser: interaction.user,
-        reason: 'Duplicate. Continue in <#' + target.id + '>' });
+      await ticketService.closeTicket({
+        ticket,
+        channel: interaction.channel,
+        closedByUser: interaction.user,
+        reason: 'Duplicate. Continue in <#' + target.id + '>'
+      });
       return respond('Duplicate closed and linked.');
     }
 
@@ -547,13 +650,14 @@ export default {
       const snippet = await snippetService.getSnippet(interaction.guild.id, snippetName);
       if (!snippet) {
         return interaction.editReply({
-          embeds: [embeds.error('Snippet Not Found', `No snippet named \`${snippetName}\` exists in this server.`)]
+          embeds: [
+            embeds.error('Snippet Not Found', `No snippet named \`${snippetName}\` exists in this server.`)
+          ]
         });
       }
 
       const targetUser =
-        targetOption ||
-        (await interaction.client.users.fetch(ticket.userId).catch(() => null));
+        targetOption || (await interaction.client.users.fetch(ticket.userId).catch(() => null));
 
       const guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id }).lean();
       const category = guildConfig?.categories?.find((c) => c.id === ticket.categoryId) || null;
@@ -645,7 +749,9 @@ export default {
         });
 
         return interaction.editReply({
-          embeds: [embeds.success('Close Request Sent', 'Sent close confirmation buttons to the ticket creator.')]
+          embeds: [
+            embeds.success('Close Request Sent', 'Sent close confirmation buttons to the ticket creator.')
+          ]
         });
       } catch (error) {
         return interaction.editReply({
