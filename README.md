@@ -76,13 +76,13 @@ FizzyTickets replaces dozens of confusing commands with a single 3-step setup wi
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/YourUsername/FizzyTickets.git
+   git clone https://github.com/fczavian/FizzyTickets.git
    cd FizzyTickets
    ```
 
 2. **Install dependencies**:
    ```bash
-   npm install
+   npm ci
    ```
 
 3. **Configure your bot**:
