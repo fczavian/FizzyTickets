@@ -57,9 +57,10 @@ export async function processInactiveTickets(client) {
       const channel = await fetchTicketChannel(client, item.channelId);
       if (!channel) continue;
       const claimed = await Ticket.findOneAndUpdate({ _id: item._id, status: active, remindAt: item.remindAt },
-        { $unset: { remindAt: 1 } });
+        { remindAt: new Date(Date.now() + 600000) }, { new: true });
       if (!claimed) continue;
       await channel.send({ content: '<@' + item.remindBy + '> Follow up due.', allowedMentions: { users: [item.remindBy] } });
+      await Ticket.updateOne({ _id: item._id, remindAt: claimed.remindAt }, { $unset: { remindAt: 1 } });
     } catch (error) {
       logger.error('Follow up failed', error);
     }
