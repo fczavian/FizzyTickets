@@ -29,6 +29,7 @@ export default {
           closed: { $sum: { $cond: [{ $eq: ['$status','CLOSED'] }, 1, 0] } },
           response: { $avg: { $subtract: ['$firstStaffAt','$createdAt'] } },
           score: { $avg: { $cond: [{ $eq: ['$status','CLOSED'] }, '$rating', null] } },
+          late: { $sum: { $cond: ['$slaAlertAt',1,0] } },
           resolution: { $avg: { $cond: [{ $eq: ['$status','CLOSED'] }, { $subtract: ['$closedAt','$createdAt'] }, null] } }
         }}],
         categories: [{ $sortByCount: '$categoryId' }, { $limit: 10 }],
@@ -44,6 +45,7 @@ export default {
       { name: 'Closed', value: String(stats.closed || 0) },
       { name: 'Average first reply', value: minutes(stats.response) },
       { name: 'Average rating', value: stats.score?.toFixed(2) || 'No ratings' },
+      { name: 'SLA alerts', value: String(stats.late || 0) },
       { name: 'Average resolution', value: minutes(stats.resolution) },
       { name: 'Top categories', value: data.categories.map(c => c._id + ' • ' + c.count).join('\n').slice(0,1024) || 'No data' },
       { name: 'Assignments at closure', value: data.staff.map(s => '<@' + s._id + '> • ' + s.count).join('\n') || 'No data' }

@@ -34,3 +34,4 @@
 * **Aggregate ticket statistics**. Private /ticket-stats uses database aggregation. Only assignments count toward staff totals.
 * **Report average first reply**. Average first reply appears in /ticket-stats.
 * **Report average rating**. Average rating appears in /ticket-stats.
+* **Report sla alerts**. SLA alerts appears in /ticket-stats.
