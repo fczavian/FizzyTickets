@@ -766,12 +766,12 @@ export const ticketService = {
 
     ticket = await Ticket.findOneAndUpdate({
       _id: ticket._id, status: 'CLOSED', closedAt: ticket.closedAt, deletedAt: null
-    }, { status: 'REOPENED' }, { new: true });
+    }, {
+      status: ticket.claimedBy ? 'CLAIMED' : 'REOPENED',
+      reopenedAt: new Date(), reopenedBy: reopenedByUser.id,
+      lastActivityAt: new Date(), inactivityWarningSent: false
+    }, { new: true });
     if (!ticket) throw new Error('This closure is no longer current.');
-    ticket.reopenedAt = new Date();
-    ticket.reopenedBy = reopenedByUser.id;
-    ticket.lastActivityAt = new Date();
-    await ticket.save();
 
     // Restore member write permissions
     await channel.permissionOverwrites.edit(ticket.userId, {
