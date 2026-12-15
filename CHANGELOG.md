@@ -118,3 +118,4 @@
 * **Stop incomplete category moves**. Permission errors stop category reassignment before the service records a successful move. Verify Discord overwrites before retrying.
 * **Validate category parents**. Deleted category parents block creation until an administrator fixes the destination.
 * **Coordinate ticket reopening**. Within a process, reopening now shares locks with ticket creation and deletion.
+* **Coordinate guest changes**. Guest changes reload active state under the ticket lock before changing access.

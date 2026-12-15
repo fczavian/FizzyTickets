@@ -1,8 +1,21 @@
+import { Ticket } from '../models/Ticket.js';
+import { withLock } from '../utils/lock.js';
 import { config } from '../config/config.js';
 import { embeds } from '../utils/embedBuilder.js';
 
+async function manage(args, operation) {
+  return withLock('ticket_state_' + args.channel.id, async () => {
+    const ticket = await Ticket.findOne({ _id: args.ticket._id, channelId: args.channel.id,
+      guildId: args.channel.guild.id, status: { $in: ['OPEN','CLAIMED','REOPENED'] } });
+    if (!ticket) throw Error('Ticket no longer active.');
+    return operation({ ...args, ticket });
+  });
+}
+
 export const memberService = {
-  async addUser({ ticket, targetUser, channel, addedBy }) {
+  addUser(args) { return manage(args, this.addParticipant); },
+  removeUser(args) { return manage(args, this.removeParticipant); },
+  async addParticipant({ ticket, targetUser, channel, addedBy }) {
     if (!config.features.memberManagement.enabled) {
       throw new Error('Member management is disabled.');
     }
@@ -31,7 +44,7 @@ export const memberService = {
     await channel.send({ embeds: [successEmbed] });
   },
 
-  async removeUser({ ticket, targetUser, channel, removedBy }) {
+  async removeParticipant({ ticket, targetUser, channel, removedBy }) {
     if (!config.features.memberManagement.enabled) {
       throw new Error('Member management is disabled.');
     }
