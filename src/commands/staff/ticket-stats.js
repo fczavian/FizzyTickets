@@ -3,6 +3,8 @@ import { Ticket } from '../../models/Ticket.js';
 import { embeds } from '../../utils/embedBuilder.js';
 import { isTicketStaff } from '../../utils/permissionChecker.js';
 
+import { config } from '../../config/config.js';
+
 export default {
   data: new SlashCommandBuilder()
     .setName('ticket-stats')
@@ -21,6 +23,10 @@ export default {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const guildId = interaction.guild.id;
     const days = interaction.options.getInteger('days');
+    const target = { $switch: {
+      branches: Object.entries(config.features.sla.minutes).map(([priority,minutes]) =>
+        ({ case: { $eq: ['$priority',priority] }, then: minutes * 60000 })), default: 1800000
+    }};
     const [data] = await Ticket.aggregate([
       { $match: days ? { guildId, createdAt: { $gte: new Date(Date.now() - days * 86400000) } } : { guildId } },
       { $facet: {
@@ -31,6 +37,9 @@ export default {
           closed: { $sum: { $cond: [{ $eq: ['$status','CLOSED'] }, 1, 0] } },
           response: { $avg: { $subtract: ['$firstStaffAt','$createdAt'] } },
           score: { $avg: { $cond: [{ $eq: ['$status','CLOSED'] }, '$rating', null] } },
+          compliance: { $avg: { $cond: ['$firstStaffAt', { $cond: [
+            { $lte: [{ $subtract: ['$firstStaffAt','$createdAt'] }, target] }, 100, 0
+          ] }, null] } },
           late: { $sum: { $cond: ['$slaAlertAt',1,0] } },
           reopened: { $sum: { $cond: ['$reopenedAt',1,0] } },
           ai: { $sum: { $cond: ['$aiEscalated',1,0] } },
@@ -50,6 +59,7 @@ export default {
       { name: 'Closed', value: String(stats.closed || 0) },
       { name: 'Average first reply', value: minutes(stats.response) },
       { name: 'Average rating', value: stats.score?.toFixed(2) || 'No ratings' },
+      { name: 'First replies within current targets', value: stats.compliance == null ? 'No replies' : stats.compliance.toFixed(1) + '%' },
       { name: 'SLA alerts', value: String(stats.late || 0) },
       { name: 'Tickets ever reopened', value: stats.total ? stats.reopened + ' (' + (100 * stats.reopened / stats.total).toFixed(1) + '%)' : 'No data' },
       { name: 'AI escalations', value: String(stats.ai || 0) },
