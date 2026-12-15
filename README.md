@@ -30,7 +30,7 @@
 
 ---
 
-## Upgrade guide
+## Upgrade guide for the 2.0 release candidate
 
 Start with the [operator guide](docs/operations.md), [settings reference](docs/configuration.md), [staff workflows](docs/staff.md), [AI and privacy](docs/privacy.md) and [change history](CHANGELOG.md). Read the migration section before restarting a live bot.
 

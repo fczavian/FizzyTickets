@@ -1,4 +1,4 @@
-# Unreleased
+# FizzyTickets 2.0.0 release candidate 1
 * **Add test infrastructure**. Run npm test from the checkout.
 * **Lock dependencies**. Use npm ci for reproducible installs.
 * **Guard ticket deletion**. Deletion and reopening compete for the same closed record. Channel deletion retains the database record for statistics.
@@ -140,3 +140,4 @@
 * **Format updated modules**. Updated JavaScript files follow the shared Prettier settings.
 * **Reject empty intake answers**. Required questions reject whitespace. Deleted categories return guidance before the form opens.
 * **End intake on transfer**. Changing handler or category stops ongoing automatic intake. AI handoff roles respect the category roles switch.
+* **Prepare release candidate**. Validate this candidate in a dedicated test server before rolling it out to users.
