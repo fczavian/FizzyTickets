@@ -134,6 +134,8 @@ export default {
             .setRequired(false)
         )
     )
+    .addSubcommand(sub => sub.setName('feedback').setDescription('Leave a private comment after rating')
+      .addStringOption(o => o.setName('comment').setDescription('Comment for staff').setMaxLength(500).setRequired(true)))
     .addSubcommand(sub => sub.setName('info').setDescription('Inspect current ticket details'))
      .addSubcommandGroup(group => {
       group.setName('note').setDescription('Private staff notes');
@@ -241,6 +243,19 @@ export default {
     const isStaff = await canManageTicket(interaction.member, ticket);
     const isCreator = ticket.userId === interaction.user.id;
 
+    if (subcommand === 'feedback' && config.features.ratings.enabled) {
+      const feedback = interaction.options.getString('comment').trim();
+      const saved = feedback && await Ticket.updateOne({
+        _id: ticket._id, userId: interaction.user.id, status: 'CLOSED', rating: { $gte: 1 }, feedback: null,
+        closedAt: { $gt: new Date(Date.now() - config.features.ratings.hours * 3600000) }
+      }, { feedback });
+      return interaction.reply({ content: saved?.modifiedCount ? 'Feedback saved for staff.' : 'Rate first. One comment per recent closure.',
+        flags: MessageFlags.Ephemeral });
+    }
+    if (subcommand === 'info' && ticket.status === 'CLOSED' && isStaff) {
+      return interaction.reply({ content: 'Rating ' + (ticket.rating || 'none') + ' • ' + (ticket.feedback || 'No feedback'),
+        flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+    }
     if (ticket.status === 'CLOSED') return interaction.reply({ content: 'This ticket is closed.', flags: MessageFlags.Ephemeral });
     if (subcommand === 'close') {
       if (!isStaff && !isCreator) {

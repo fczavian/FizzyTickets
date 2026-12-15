@@ -31,6 +31,7 @@ const TicketSchema = new mongoose.Schema({
   lastCustomerAt: Date,
   remindAt: Date,
   remindBy: String,
+  feedback: String,
   rating: Number,
   ratedAt: Date,
   slaAlertAt: Date,

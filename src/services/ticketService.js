@@ -546,6 +546,7 @@ export const ticketService = {
     const aiPromptMsgId = freshTicket.aiLastPromptMessageId;
 
     freshTicket.status = 'CLOSED';
+    freshTicket.feedback = undefined;
     freshTicket.rating = undefined;
     freshTicket.ratedAt = undefined;
     freshTicket.remindAt = undefined;
