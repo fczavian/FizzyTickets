@@ -134,7 +134,20 @@ export default {
             .setRequired(false)
         )
     )
-    .addSubcommand(sub => sub.setName('info').setDescription('Inspect current ticket details')),
+    .addSubcommand(sub => sub.setName('info').setDescription('Inspect current ticket details'))
+     .addSubcommandGroup(group => {
+      group.setName('note').setDescription('Private staff notes');
+      for (const action of ['add', 'edit', 'remove', 'list']) {
+        group.addSubcommand(sub => {
+          sub.setName(action).setDescription(action + ' private notes');
+          if (['edit','remove'].includes(action)) sub.addStringOption(o => o.setName('id').setDescription('Note ID').setRequired(true));
+          if (['add','edit'].includes(action)) sub.addStringOption(o => o.setName('text').setDescription('Private note').setMaxLength(500).setRequired(true));
+          if (action === 'list') sub.addIntegerOption(o => o.setName('page').setDescription('Page').setMinValue(1).setMaxValue(34));
+          return sub;
+        });
+      }
+      return group;
+    }),
 
   async autocomplete(interaction) {
     if (!interaction.guild || !interaction.channel) {
@@ -263,6 +276,35 @@ export default {
         `Owner <@${ticket.userId}> • ${ticket.priority} • ${ticket.status}`,
         ticket.claimedBy ? `Assigned to <@${ticket.claimedBy}>` : 'Unassigned',
         `Guests ${ticket.addedUsers.length}`, `Opened ${ticket.createdAt?.toISOString() || 'unknown'}`].join('\n'));
+    }
+
+    if (interaction.options.getSubcommandGroup(false) === 'note') {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
+      const options = interaction.options;
+      const action = options.getSubcommand();
+      const text = options.getString('text')?.trim();
+      const id = options.getString('id');
+      const author = interaction.user.id;
+      const notes = ticket.notes || [];
+      if (action === 'list') {
+        const offset = ((options.getInteger('page') || 1) - 1) * 3;
+        return respond(notes.slice().reverse().slice(offset, offset + 3).map(n =>
+          `${n.id} • <@${n.author}> • ${n.at.toISOString()}\n${n.text}`).join('\n\n') || 'No notes on this page.');
+      }
+      if (['add','edit'].includes(action) && !text) return respond('Enter a note.');
+      let update;
+      if (action === 'add') {
+        filter['notes.99'] = { $exists: false };
+        update = { $push: { notes: { author, text, at: new Date() } } };
+      } else {
+        if (!/^[a-f0-9]{24}$/.test(id)) return respond('Copy the ID from the list.');
+        filter.notes = { $elemMatch: { _id: id, author } };
+        update = action === 'edit' ? { $set: { 'notes.$.text': text } } : { $pull: { notes: { _id: id, author } } };
+      }
+      const result = await Ticket.updateOne(filter, update);
+      return respond(result.matchedCount ? 'Notes updated.' : 'Check ownership, ticket state and the 100 note limit.');
     }
 
     if (subcommand === 'add') {

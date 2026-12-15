@@ -77,3 +77,14 @@ test('initial form redaction', () => {
   const text = aiService.buildInitialTicketUserText({subject:'Bearer example', answers:[{answer:'fz_live_example'}]});
   assert(!text.includes('example'));
 });
+
+import staff from '../src/commands/staff/ticket.js';
+test('private notes reject blank input without writing', async t => {
+  t.mock.method(Ticket,'findOne', () => ({ guildId:'g',status:'OPEN' }));
+  const output = await staff.execute({
+    member:{ id:'a',guild:{id:'g',ownerId:'a'} }, user:{id:'a'}, channel:{id:'c'},
+    options:{getSubcommand:()=> 'add',getSubcommandGroup:()=> 'note', getString:()=> ' '},
+    deferReply: async o => assert(o.flags),editReply: o => o.content
+  });
+  assert.equal(output,'Enter a note.');
+});

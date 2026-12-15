@@ -25,6 +25,7 @@ const TicketSchema = new mongoose.Schema({
     required: true,
     index: true
   },
+  notes: [{ author: String, text: String, at: Date }],
   addedUsers: {
     type: [String],
     default: []

@@ -22,3 +22,4 @@
 * **Control AI image uploads**. Set features.ai.allowImages to true to permit provider access. Disabled by default.
 * **Control AI text uploads**. Set features.ai.allowTextFiles to true to permit provider access. Disabled by default.
 * **Add ticket information**. Staff can run /ticket info inside an active ticket.
+* **Add private notes**. Use /ticket note add, list, edit or remove. Only authors can modify notes.
