@@ -2,21 +2,17 @@ import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, Messa
 import { GuildConfig } from '../../models/GuildConfig.js';
 import { config } from '../../config/config.js';
 import { ticketService } from '../../services/ticketService.js';
+import { aiService } from '../../services/aiService.js';
 import { embeds } from '../../utils/embedBuilder.js';
 
 export async function handleTicketDropdown(interaction, selectedCategoryId = interaction.values[0]) {
   if (!selectedCategoryId) return;
 
   const guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id }).lean();
-  const category = guildConfig?.categories?.find((c) => c.id === selectedCategoryId) || {
-    id: selectedCategoryId,
-    label: 'Support',
-    modalTitle: 'Open Support Ticket',
-    modalSubjectLabel: 'Subject / Issue Title',
-    modalDescriptionLabel: 'Describe your issue'
-  };
+  const category = guildConfig?.categories?.find(c => c.id === selectedCategoryId);
+  if (!category) return interaction.reply({ content: 'Category removed. Ask staff for the latest panel.', flags: MessageFlags.Ephemeral });
 
-  if (guildConfig?.aiSettings?.consent && category.ai !== false) {
+  if (aiService.isConfigured() && guildConfig?.aiSettings?.consent && category.ai !== false) {
     category.modalTitle = 'AI intake • Avoid secrets and personal data';
   }
   // If modals are enabled, present the modal form
@@ -67,9 +63,6 @@ export async function handleTicketDropdown(interaction, selectedCategoryId = int
     return;
   }
 
-  if (guildConfig?.aiSettings?.consent && category.ai !== false) {
-    category.modalTitle = 'AI intake • Avoid secrets and personal data';
-  }
   // If modals are disabled, create the channel directly
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 

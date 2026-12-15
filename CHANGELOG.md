@@ -138,3 +138,4 @@
 * **Test reminder concurrency**. Parallel MongoDB monitor scans must send a single unclaimed ticket notice.
 * **Clarify shutdown logs**. Intentional database shutdown no longer logs an automatic reconnection warning.
 * **Format updated modules**. Updated JavaScript files follow the shared Prettier settings.
+* **Reject empty intake answers**. Required questions reject whitespace. Deleted categories return guidance before the form opens.

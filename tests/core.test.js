@@ -199,3 +199,11 @@ test('permanent upload failures are not retried', async () => {
   );
   assert.equal(attempts, 1);
 });
+
+import { handleTicketCreateModal } from '../src/interactions/modals/ticketCreateModal.js';
+test('whitespace is not a required form answer',async t=>{
+  t.mock.method(GuildConfig,'findOne',()=>({lean:async()=>({categories:[{id:'help',questions:[{required:true}]}]})}));
+  const result = await handleTicketCreateModal({customId:'ticket_modal_help',guild:{id:'g'},
+    fields:{getTextInputValue:()=> '   '},reply:r=>r.content});
+  assert.match(result,/required/);
+});
