@@ -10,8 +10,7 @@ import { config } from '../../config/config.js';
 import { ticketService } from '../../services/ticketService.js';
 import { embeds } from '../../utils/embedBuilder.js';
 
-export async function handleTicketDropdown(interaction) {
-  const selectedCategoryId = interaction.values[0];
+export async function handleTicketDropdown(interaction, selectedCategoryId = interaction.values[0]) {
   if (!selectedCategoryId) return;
 
   const guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id }).lean();
