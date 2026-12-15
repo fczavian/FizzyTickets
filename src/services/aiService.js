@@ -231,7 +231,7 @@ export const aiService = {
     const maxTextBytes = config.features.ai.maxTextAttachmentBytes || 50 * 1024;
 
     for (const att of attachments) {
-      if (isImageAttachment(att)) {
+      if (config.features.ai.allowImages && isImageAttachment(att)) {
         if (!includeImages) {
           textParts.push(`[Screenshot attached: ${att.name || 'image'}]`);
           continue;

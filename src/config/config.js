@@ -116,6 +116,7 @@ export const config = {
     },
     ai: {
       enabled: rawConfig.features?.ai?.enabled ?? true,
+      allowImages: rawConfig.features?.ai?.allowImages === true,
       timeoutMs: rawConfig.features?.ai?.timeoutMs ?? 25000,
       maxIntakeTurns: rawConfig.features?.ai?.maxIntakeTurns ?? 8,
       maxHistoryMessages: rawConfig.features?.ai?.maxHistoryMessages ?? 16,

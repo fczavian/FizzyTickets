@@ -19,3 +19,4 @@
 * **Restrict message mentions**. Pings require explicit recipients. Ticket creation still honors configured staff mentions.
 * **Redact intake forms**. Initial ticket fields use the same redaction as chat. Do not submit credentials.
 * **Require AI consent**. Use /ai toggle to grant explicit server consent, including after upgrade. Placeholder keys disable intake.
+* **Control AI image uploads**. Set features.ai.allowImages to true to permit provider access. Disabled by default.
