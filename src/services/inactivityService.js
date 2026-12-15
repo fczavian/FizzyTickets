@@ -23,11 +23,17 @@ export function startInactivityMonitor(client) {
 
   logger.info(`Starting background ticket monitor cron (${cronPattern})...`);
 
+  if (cronJob) return;
+  let busy = false;
   cronJob = new CronJob(cronPattern, async () => {
+    if (busy) return;
+    busy = true;
     try {
       await processInactiveTickets(client);
     } catch (error) {
       logger.error('Error during inactivity check run:', error);
+    } finally {
+      busy = false;
     }
   });
 
@@ -37,6 +43,7 @@ export function startInactivityMonitor(client) {
 export function stopInactivityMonitor() {
   if (cronJob) {
     cronJob.stop();
+    cronJob = null;
     logger.info('Inactivity monitor stopped.');
   }
 }

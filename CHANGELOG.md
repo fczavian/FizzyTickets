@@ -9,3 +9,4 @@
 * **Reject outdated categories**. Removed categories no longer route to general support.
 * **Recover incomplete tickets**. Failed creation attempts clean up the new channel and record. Check logs if cleanup fails.
 * **Handle Discord outages**. Permission and network errors leave ticket state untouched for the next monitor run.
+* **Prevent overlapping monitors**. Each process waits for its previous scan to finish.
