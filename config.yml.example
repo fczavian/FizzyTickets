@@ -52,6 +52,7 @@ closureReasons: []
 welcome: ''
 
 features:
+  unclaimed: { enabled: false, minutes: 15 }
   reminders: { enabled: false, minutes: 30 }
   audit: { enabled: false }
   ratings: { enabled: false, hours: 48 }

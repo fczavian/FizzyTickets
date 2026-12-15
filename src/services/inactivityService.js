@@ -1,4 +1,5 @@
 import { CronJob } from 'cron';
+import { resolveStaffRoles } from '../utils/permissionChecker.js';
 import { GuildConfig } from '../models/GuildConfig.js';
 import { Ticket } from '../models/Ticket.js';
 import { config } from '../config/config.js';
@@ -68,6 +69,33 @@ export async function processInactiveTickets(client) {
       await Ticket.updateOne({ _id: item._id, remindAt: claimed.remindAt }, { $unset: { remindAt: 1 } });
     } catch (error) {
       logger.error('Follow up failed', error);
+    }
+  }
+  if (config.features.unclaimed.enabled) {
+    const due = {
+      status: { $in: ['OPEN','REOPENED'] }, claimedBy: null, unclaimedReminderAt: null, closeRequestedAt: null,
+      workflow: { $nin: ['On Hold','Resolved','Waiting for Customer'] },
+      createdAt: { $lte: new Date(Date.now() - config.features.unclaimed.minutes * 60000) }
+    };
+    for (const item of await Ticket.find(due).limit(100)) {
+      try {
+        const guild = await settings(item.guildId);
+        const category = guild?.categories.find(c => c.id === item.categoryId);
+        const channel = await fetchTicketChannel(client,item.channelId);
+        if (!channel) continue;
+        const roles = guild?.mentionStaff && category ? resolveStaffRoles(guild,category).supportRoleIds.filter(id =>
+          id !== item.guildId && channel.guild.roles.cache.has(id)) : [];
+        const reserved = await Ticket.findOneAndUpdate({ ...due, _id: item._id, categoryId: item.categoryId },
+          { unclaimedReminderAt: new Date() }, { new: true });
+        if (!reserved) continue;
+        try {
+          await channel.send({ content: roles.map(id => '<@&' + id + '>').join(' ') + ' This ticket still needs an assignee.',
+            allowedMentions: { roles } });
+        } catch (error) {
+          await Ticket.updateOne({ _id:item._id, unclaimedReminderAt:reserved.unclaimedReminderAt }, { unclaimedReminderAt:null });
+          throw error;
+        }
+      } catch (error) { logger.error('Unclaimed reminder failed',error); }
     }
   }
   if (config.features.reminders.enabled) {

@@ -74,6 +74,7 @@ export const config = {
       dmToUser: rawConfig.features?.transcripts?.dmToUser ?? true
     },
     ratings: { enabled: rawConfig.features?.ratings?.enabled === true, hours: rawConfig.features?.ratings?.hours ?? 48 },
+    unclaimed: { enabled: rawConfig.features?.unclaimed?.enabled === true, minutes: rawConfig.features?.unclaimed?.minutes ?? 15 },
     reminders: { enabled: rawConfig.features?.reminders?.enabled === true, minutes: rawConfig.features?.reminders?.minutes ?? 30 },
     sla: {
       enabled: rawConfig.features?.sla?.enabled === true,

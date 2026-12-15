@@ -53,6 +53,7 @@ All entries below start with `features.`. Each section has an `enabled` boolean.
 | memberLeaveHandling | true | notifyOnCreatorLeave, unclaimOnStaffLeave and cleanupAddedUserOnLeave all default true. Requires Server Members intent. |
 | inactivity | true | checkIntervalMinutes 10 controls all monitor scans. Use 1 through 59. warningHours 24 must precede autoCloseHours 48. Only Waiting for Customer and Resolved qualify. |
 | ratings | false | hours 48 limits the owner's star rating and optional comment after a manual closure. |
+| unclaimed | false | minutes 15 since creation. One notice per ticket, pinging current support roles if mentions are enabled. |
 | reminders | false | minutes 30 after the latest unanswered owner message. An assignment allows a direct ping. |
 | sla | false | minutes is a map with LOW 60, MEDIUM 30, HIGH 15 and URGENT 5. First reply targets use elapsed minutes since creation. |
 | audit | false | Stores interaction metadata for approximately 30 days. See [privacy](privacy.md). |
