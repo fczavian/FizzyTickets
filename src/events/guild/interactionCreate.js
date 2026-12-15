@@ -92,7 +92,7 @@ export default {
       // Anti-spam debounce protection for buttons and select menus
       if (interaction.isButton() && ['erase', 'keep'].includes(interaction.customId)) return;
       if ((interaction.isButton() || interaction.isStringSelectMenu()) && !interaction.customId.startsWith('wizard_')) {
-        if (rateLimiter.isSpamming(interaction.user.id, 800)) {
+        if (rateLimiter.isSpamming(interaction.guildId + ':' + interaction.user.id, 800)) {
           return await interaction.reply({
             embeds: [embeds.error('Slow Down', 'You are clicking buttons too fast. Please wait a moment.')],
             flags: [MessageFlags.Ephemeral]
@@ -102,6 +102,7 @@ export default {
 
       // 1. Slash Commands
       if (interaction.isChatInputCommand()) {
+        if (rateLimiter.isSpamming('slash:' + interaction.guildId + ':' + interaction.user.id, 600)) return deny();
         const command = interaction.client.commands.get(interaction.commandName);
         if (!command) {
           logger.warn(`No command matching ${interaction.commandName} was found.`);
