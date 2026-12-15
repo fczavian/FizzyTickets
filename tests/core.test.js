@@ -88,3 +88,11 @@ test('private notes reject blank input without writing', async t => {
   });
   assert.equal(output,'Enter a note.');
 });
+
+import { buildPanel } from '../src/interactions/selects/wizardSelects.js';
+test('panel boundaries', () => {
+  const guild = {name:'Demo', iconURL:()=> 'https://example.org/img'};
+  const categories = Array.from({length:25},(_,i)=>({id:String(i),label:'Test'}));
+  assert.equal(buildPanel({categories},guild).components.length,5);
+  assert.throws(()=>buildPanel({categories:[...categories,categories[0]]},guild));
+});

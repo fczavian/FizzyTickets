@@ -129,6 +129,45 @@ export async function handleWizardSelect(interaction) {
 
     await interaction.deferUpdate();
 
+    const { title, description, panelEmbed, components } = buildPanel(guildConfig, interaction.guild);
+
+    try {
+      const sentMessage = await targetChannel.send({
+        embeds: [panelEmbed],
+        components
+      });
+
+      await TicketPanel.create({
+        guildId: interaction.guild.id,
+        channelId: targetChannel.id,
+        messageId: sentMessage.id,
+        title,
+        description,
+        categoryIds: categories.map((c) => c.id),
+        placeholder: 'Select a ticket category...'
+      });
+
+      const successEmbed = embeds.success(
+        'Panel Deployed',
+        `Your ticket panel was sent to <#${targetChannel.id}> with **${categories.length} categories**.`
+      );
+
+      await interaction.followUp({
+        embeds: [successEmbed],
+        flags: [MessageFlags.Ephemeral]
+      });
+    } catch (err) {
+      await interaction.followUp({
+        embeds: [embeds.error('Failed to Deploy', err.message)],
+        flags: [MessageFlags.Ephemeral]
+      });
+    }
+  }
+}
+
+export function buildPanel(guildConfig, guild) {
+    const categories = guildConfig.categories;
+    if (!categories.length || categories.length > 25) throw Error('Choose 1 to 25 categories.');
     const title = guildConfig.panelSettings?.title || 'Support Ticket Center';
     const description = guildConfig.panelSettings?.description ||
       'Need assistance? Select an option or click a button below to create a support ticket.';
@@ -139,7 +178,7 @@ export async function handleWizardSelect(interaction) {
       .setColor(color)
       .setTitle(`🎫 ${title}`)
       .setDescription(description)
-      .setFooter({ text: interaction.guild.name, iconURL: interaction.guild.iconURL() || null })
+      .setFooter({ text: guild.name, iconURL: guild.iconURL() || null })
       .setTimestamp();
 
     let components = [];
@@ -201,36 +240,5 @@ export async function handleWizardSelect(interaction) {
       components = rows;
     }
 
-    try {
-      const sentMessage = await targetChannel.send({
-        embeds: [panelEmbed],
-        components
-      });
-
-      await TicketPanel.create({
-        guildId: interaction.guild.id,
-        channelId: targetChannel.id,
-        messageId: sentMessage.id,
-        title,
-        description,
-        categoryIds: categories.map((c) => c.id),
-        placeholder: 'Select a ticket category...'
-      });
-
-      const successEmbed = embeds.success(
-        'Panel Deployed',
-        `Your ticket panel was sent to <#${targetChannel.id}> with **${categories.length} categories**.`
-      );
-
-      await interaction.followUp({
-        embeds: [successEmbed],
-        flags: [MessageFlags.Ephemeral]
-      });
-    } catch (err) {
-      await interaction.followUp({
-        embeds: [embeds.error('Failed to Deploy', err.message)],
-        flags: [MessageFlags.Ephemeral]
-      });
-    }
-  }
+    return { title, description, panelEmbed, components };
 }
