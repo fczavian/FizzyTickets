@@ -100,3 +100,4 @@
 * **Report permission errors**. Closure identifies incomplete posting restrictions. Assignment and transfer errors include channel IDs in logs.
 * **Retry transcript uploads**. Transient server failures receive one additional delivery attempt. Permission and size errors do not retry.
 * **Recover failed reminders**. Follow ups use a ten minute retry lease. A newer scheduled reminder takes precedence.
+* **Retry missed escalations**. Failed escalations become eligible again. A successful alert respects intervening workflow changes.

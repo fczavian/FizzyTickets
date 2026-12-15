@@ -77,10 +77,17 @@ export async function processInactiveTickets(client) {
           const guild = await GuildConfig.findOne({ guildId: item.guildId }).lean();
           const role = guild?.escalationRole;
           const mention = role && role !== item.guildId && channel.guild.roles.cache.has(role) ? role : null;
-          const alert = await Ticket.findOneAndUpdate({ ...due, _id: item._id }, { slaAlertAt: new Date(), ...(mention && { workflow: 'Escalated' }) });
+          const alert = await Ticket.findOneAndUpdate({ ...due, _id: item._id }, { slaAlertAt: new Date() }, { new: true });
           if (!alert) continue;
-          await channel.send({ content: (mention ? '<@&' + mention + '> ' : '') + (alert.claimedBy ? '<@' + alert.claimedBy + '>' : 'Unclaimed ticket') +
+          try {
+            await channel.send({ content: (mention ? '<@&' + mention + '> ' : '') + (alert.claimedBy ? '<@' + alert.claimedBy + '>' : 'Unclaimed ticket') +
             ' • First staff response overdue (' + priority + ').', allowedMentions: { roles: mention ? [mention] : [], users: alert.claimedBy ? [alert.claimedBy] : [] } });
+          } catch (error) {
+            await Ticket.updateOne({ _id: item._id, slaAlertAt: alert.slaAlertAt }, { $unset: { slaAlertAt: 1 } });
+            throw error;
+          }
+          if (mention) await Ticket.updateOne({ _id: item._id, status: active, firstStaffAt: null, workflow: item.workflow },
+            { workflow: 'Escalated' });
         } catch (error) { logger.error('SLA notification failed', error); }
       }
     }
