@@ -2,3 +2,4 @@
 * **Add test infrastructure**. Run npm test from the checkout.
 * **Lock dependencies**. Use npm ci for reproducible installs.
 * **Guard ticket deletion**. Deletion and reopening compete for the same closed record. Channel deletion retains the database record for statistics.
+* **Confirm ticket deletion**. Staff must confirm deletion privately within 30 seconds. Cancel or wait to keep the channel.

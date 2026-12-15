@@ -1,4 +1,4 @@
-import { MessageFlags } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { Ticket } from '../../models/Ticket.js';
 import { ticketService } from '../../services/ticketService.js';
 import { embeds } from '../../utils/embedBuilder.js';
@@ -23,10 +23,22 @@ export async function handleTicketDeleteButton(interaction) {
     });
   }
 
-  await interaction.reply({
-    embeds: [embeds.warning('Deleting Ticket', 'Deleting closed ticket…')],
-    flags: [MessageFlags.Ephemeral]
+  const prompt = await interaction.reply({
+    content: 'Permanently delete this closed channel?',
+    flags: MessageFlags.Ephemeral,
+    components: [new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('erase').setLabel('Delete').setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId('keep').setLabel('Cancel').setStyle(ButtonStyle.Secondary)
+    )],
+    withResponse: true
   });
+  const choice = await prompt.resource.message.awaitMessageComponent({
+    time: 30000, filter: i => i.user.id === interaction.user.id
+  }).catch(() => null);
+  if (!choice) return interaction.editReply({ content: 'Confirmation expired.', components: [] });
+  await choice.deferUpdate();
+  await interaction.editReply({ content: 'Confirmation closed.', components: [] });
+  if (choice.customId !== 'erase' || !await canManageTicket(choice.member, ticket)) return;
 
   try {
     await ticketService.deleteTicket({

@@ -71,6 +71,7 @@ export default {
       }
 
       // Anti-spam debounce protection for buttons and select menus
+      if (interaction.isButton() && ['erase', 'keep'].includes(interaction.customId)) return;
       if ((interaction.isButton() || interaction.isStringSelectMenu()) && !interaction.customId.startsWith('wizard_')) {
         if (rateLimiter.isSpamming(interaction.user.id, 800)) {
           return await interaction.reply({
