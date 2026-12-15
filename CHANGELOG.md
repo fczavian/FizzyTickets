@@ -16,3 +16,4 @@
 * **Align category permissions**. Category roles replace global support roles for management just as they do for channel visibility.
 * **Validate interaction access**. Ticket controls require the original channel. Submissions recheck staff or creator access. Transcripts are private to staff and owners.
 * **Validate ticket guests**. Only server members can be added. Removal requires a guest entry and successful permission changes.
+* **Restrict message mentions**. Pings require explicit recipients. Ticket creation still honors configured staff mentions.

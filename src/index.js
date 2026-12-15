@@ -12,6 +12,7 @@ const __dirname = path.dirname(__filename);
 
 // Initialize Discord Client
 const client = new Client({
+  allowedMentions: { parse: [], repliedUser: false },
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,

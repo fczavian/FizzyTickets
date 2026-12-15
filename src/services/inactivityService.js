@@ -168,6 +168,7 @@ export async function processInactiveTickets(client) {
 
       await channel.send({
         content: `<@${ticket.userId}>`,
+        allowedMentions: { users: [ticket.userId] },
         embeds: [warningEmbed]
       });
 

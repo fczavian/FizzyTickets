@@ -198,6 +198,7 @@ export const ticketService = {
 
         const welcomeMessage = await channel.send({
           content: mentionContent,
+          allowedMentions: { users: [member.id], roles: shouldMentionStaff ? [...staffRoleIds] : [] },
           embeds: [welcomeEmbed],
           components: controlButtons
         });
@@ -655,6 +656,7 @@ export const ticketService = {
 
       const promptMessage = await channel.send({
         content: `<@${freshTicket.userId}>`,
+        allowedMentions: { users: [freshTicket.userId] },
         embeds: [requestEmbed],
         components: [actionRow],
         allowedMentions: { users: [freshTicket.userId], parse: [] }
