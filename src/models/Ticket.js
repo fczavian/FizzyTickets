@@ -31,6 +31,8 @@ const TicketSchema = new mongoose.Schema({
   lastCustomerAt: Date,
   remindAt: Date,
   remindBy: String,
+  rating: Number,
+  ratedAt: Date,
   slaAlertAt: Date,
   workflow: { type: String, default: 'Open' },
   notes: [{ author: String, text: String, at: Date }],

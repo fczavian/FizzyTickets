@@ -526,6 +526,8 @@ export const ticketService = {
     const aiPromptMsgId = freshTicket.aiLastPromptMessageId;
 
     freshTicket.status = 'CLOSED';
+    freshTicket.rating = undefined;
+    freshTicket.ratedAt = undefined;
     freshTicket.remindAt = undefined;
     freshTicket.closedAt = new Date();
     freshTicket.closedBy = closedByUser.id;
@@ -571,6 +573,10 @@ export const ticketService = {
 
     const closedButtons = embeds.closedControlButtons(freshTicket);
 
+    if (config.features.ratings.enabled && !closedByUser.bot) {
+      closedButtons.push(new ActionRowBuilder().addComponents(...[1,2,3,4,5].map(score =>
+        new ButtonBuilder().setCustomId('rate_' + score).setLabel(score + ' ★').setStyle(ButtonStyle.Secondary))));
+    }
     const controls = await channel.send({
       embeds: [closedEmbed],
       components: closedButtons

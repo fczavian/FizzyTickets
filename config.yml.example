@@ -27,6 +27,7 @@ ai:
 # ====================================================================
 
 features:
+  ratings: { enabled: false, hours: 48 }
   sla:
     enabled: false
     minutes: { LOW: 60, MEDIUM: 30, HIGH: 15, URGENT: 5 }

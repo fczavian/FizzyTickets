@@ -38,6 +38,7 @@ import { embeds } from '../../utils/embedBuilder.js';
 import { logger } from '../../utils/logger.js';
 import { rateLimiter } from '../../utils/rateLimiter.js';
 
+import { config } from '../../config/config.js';
 import { Ticket } from '../../models/Ticket.js';
 import { canManageTicket, isGuildAdmin } from '../../utils/permissionChecker.js';
 
@@ -51,6 +52,15 @@ export default {
         return;
       }
       const id = interaction.customId || '';
+      if (interaction.isButton() && /^rate_[1-5]$/.test(id) && config.features.ratings.enabled) {
+        const result = await Ticket.updateOne({
+          guildId: interaction.guildId, channelId: interaction.channelId, status: 'CLOSED',
+          userId: interaction.user.id, closureMessageId: interaction.message.id, rating: null,
+          closedAt: { $gt: new Date(Date.now() - config.features.ratings.hours * 3600000) }
+        }, { rating: Number(id.at(-1)), ratedAt: new Date() });
+        return interaction.reply({ content: result.modifiedCount ? 'Thank you for rating your support!' :
+          'Only the owner can rate a recent closure once.', flags: MessageFlags.Ephemeral });
+      }
       const deny = () => interaction.reply({ content: 'Action unavailable. Check your access and use current controls.', flags: MessageFlags.Ephemeral });
       if (id.startsWith('wizard_') && !await isGuildAdmin(interaction.member)) return deny();
       if (/^ticket_(?!panel_|open_btn_|modal_)/.test(id)) {

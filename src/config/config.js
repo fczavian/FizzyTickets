@@ -65,6 +65,7 @@ export const config = {
       saveToLogChannel: rawConfig.features?.transcripts?.saveToLogChannel ?? true,
       dmToUser: rawConfig.features?.transcripts?.dmToUser ?? true
     },
+    ratings: { enabled: rawConfig.features?.ratings?.enabled === true, hours: rawConfig.features?.ratings?.hours ?? 48 },
     sla: {
       enabled: rawConfig.features?.sla?.enabled === true,
       minutes: { LOW: 60, MEDIUM: 30, HIGH: 15, URGENT: 5, ...rawConfig.features?.sla?.minutes }

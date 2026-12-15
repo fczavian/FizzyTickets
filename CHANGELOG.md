@@ -29,3 +29,4 @@
 * **Protect waiting customers**. Automatic inactivity closure is restricted to Waiting for Customer and Resolved tickets. Owner replies cancel pending close requests.
 * **Schedule ticket reminders**. Use /ticket remind with 1 to 43200 minutes. Delivery occurs on the next monitor tick. A new timer replaces the previous one.
 * **Monitor response targets**. Enable features.sla for a single first response reminder per ticket. Held tickets skip alerts. Targets measure elapsed minutes since creation.
+* **Add ticket ratings**. Enable features.ratings for owner only stars after manual closure. Ratings expire in 48 hours by default. A new closure replaces the previous score.
