@@ -98,7 +98,7 @@ export const ticketService = {
       const channelName = (category.namingFormat || 'ticket-{counter}')
         .replace('{counter}', formattedCounter)
         .replace('{username}', member.user.username.toLowerCase().replace(/[^a-z0-9]/g, ''))
-        .replace('{category}', category.id);
+        .replace('{category}', category.id).slice(0, 100);
 
       // 7. Prepare channel permission overwrites
       const permissionOverwrites = [
