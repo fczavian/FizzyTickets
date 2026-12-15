@@ -139,3 +139,6 @@ test('reject unsafe inactivity and AI limits', () => {
   settings.features.ai.dailyLimit = -1;
   assert.throws(() => validate(settings), /dailyLimit/);
 });
+
+import { safe } from '../src/utils/logger.js';
+test('sanitize log output', () => assert.equal(safe('mongodb://localhost/db Bearer example'), '[database] [credential]'));

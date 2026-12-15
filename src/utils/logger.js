@@ -1,5 +1,11 @@
 import chalk from 'chalk';
 
+export function safe(value) {
+  return String(value?.stack || value)
+    .replace(/mongodb(?:\+srv)?:\/\/\S+/gi, '[database]')
+    .replace(/(?:Bot|Bearer)\s+\S+|fz_live_[\w-]+|[\w-]{24,}\.[\w-]{6}\.[\w-]{27,}/gi, '[credential]');
+}
+
 function getTimestamp() {
   return new Date().toISOString().replace('T', ' ').substring(0, 19);
 }
@@ -9,8 +15,8 @@ export const logger = {
     console.log(
       chalk.gray(`[${getTimestamp()}]`),
       chalk.blue.bold('[INFO]'),
-      message,
-      ...args
+      safe(message),
+      ...args.map(safe)
     );
   },
 
@@ -18,8 +24,8 @@ export const logger = {
     console.log(
       chalk.gray(`[${getTimestamp()}]`),
       chalk.green.bold('[SUCCESS]'),
-      message,
-      ...args
+      safe(message),
+      ...args.map(safe)
     );
   },
 
@@ -27,8 +33,8 @@ export const logger = {
     console.warn(
       chalk.gray(`[${getTimestamp()}]`),
       chalk.yellow.bold('[WARN]'),
-      message,
-      ...args
+      safe(message),
+      ...args.map(safe)
     );
   },
 
@@ -36,15 +42,9 @@ export const logger = {
     console.error(
       chalk.gray(`[${getTimestamp()}]`),
       chalk.red.bold('[ERROR]'),
-      message
+      safe(message)
     );
-    if (error) {
-      if (error.stack) {
-        console.error(chalk.red(error.stack));
-      } else {
-        console.error(chalk.red(error));
-      }
-    }
+    if (error) console.error(chalk.red(safe(error)));
   },
 
   debug(message, ...args) {
@@ -52,8 +52,8 @@ export const logger = {
       console.log(
         chalk.gray(`[${getTimestamp()}]`),
         chalk.magenta.bold('[DEBUG]'),
-        message,
-        ...args
+        safe(message),
+        ...args.map(safe)
       );
     }
   }

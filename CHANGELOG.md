@@ -86,3 +86,4 @@
 * **Validate startup commands**. Duplicate or invalid commands stop startup before registration. The ready event still deploys commands automatically. Placeholder client IDs use the bot ID.
 * **Improve shutdown handling**. A missing token now ends startup with exit code 1. Signals trigger shutdown once with a 15 second deadline.
 * **Validate startup settings**. Validation checks timing relationships, colors, MongoDB schemes, feature flags and AI limits without exposing YAML text.
+* **Redact sensitive logs**. Database connection strings and common authorization patterns are masked before logging.
