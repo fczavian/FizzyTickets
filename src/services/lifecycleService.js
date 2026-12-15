@@ -40,25 +40,22 @@ export const lifecycleService = {
     }
   },
 
-  async _closeTicketUnlocked({ freshTicket, channel, closedByUser, reason = 'Closed by user/staff' }) {
+  async _closeTicketUnlocked({ freshTicket, channel, closedByUser, reason = 'Closed by user/staff', condition = {} }) {
     const pendingMsgId = freshTicket.closeRequestMessageId;
     const aiPromptMsgId = freshTicket.aiLastPromptMessageId;
 
-    freshTicket.status = 'CLOSED';
-    freshTicket.feedback = undefined;
-    freshTicket.rating = undefined;
-    freshTicket.ratedAt = undefined;
-    freshTicket.remindAt = undefined;
-    freshTicket.closedAt = new Date();
-    freshTicket.closedBy = closedByUser.id;
-    freshTicket.closeReason = reason;
-    freshTicket.closeRequestedAt = null;
-    freshTicket.closeRequestedBy = null;
-    freshTicket.closeRequestReason = null;
-    freshTicket.closeRequestMessageId = null;
-    freshTicket.closeRequestAutoCloseAt = null;
-    freshTicket.aiIntakeActive = false;
-    await freshTicket.save();
+    freshTicket = await Ticket.findOneAndUpdate({
+      _id: freshTicket._id, status: { $in: ['OPEN','CLAIMED','REOPENED'] }, ...condition
+    }, {
+      $set: {
+        status: 'CLOSED', closedAt: new Date(), closedBy: closedByUser.id,
+        closeReason: reason, aiIntakeActive: false, closeRequestedAt: null,
+        closeRequestedBy: null, closeRequestReason: null, closeRequestMessageId: null,
+        closeRequestAutoCloseAt: null
+      },
+      $unset: { remindAt: 1, feedback: 1, rating: 1, ratedAt: 1 }
+    }, { new: true });
+    if (!freshTicket) throw Error('Ticket changed or already closed. Check the current controls.');
 
     if (pendingMsgId) {
       await this.disableCloseRequestMessage(channel, pendingMsgId, `Ticket closed by ${closedByUser.tag || closedByUser.id}`);
@@ -116,20 +113,7 @@ export const lifecycleService = {
     const lockKey = `ticket_state_${ticket.channelId}`;
 
     return await withLock(lockKey, async () => {
-      const freshTicket = await Ticket.findOneAndUpdate({
-        channelId: ticket.channelId, status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] }, ...condition
-      }, { status: 'CLOSED', closedAt: new Date(), closedBy: closedByUser.id, closeReason: reason }, { new: true });
-      if (!freshTicket) {
-        throw new Error('Ticket record no longer exists.');
-      }
-
-
-      return await this._closeTicketUnlocked({
-        freshTicket,
-        channel,
-        closedByUser,
-        reason
-      });
+      return this._closeTicketUnlocked({ freshTicket: ticket, channel, closedByUser, condition, reason });
     });
   },
 
@@ -232,6 +216,7 @@ export const lifecycleService = {
       return await this._closeTicketUnlocked({
         freshTicket,
         channel,
+        condition: { closeRequestMessageId: ticket.closeRequestMessageId, closeRequestedAt: ticket.closeRequestedAt },
         closedByUser: acceptedByUser,
         reason
       });
@@ -262,14 +247,14 @@ export const lifecycleService = {
       }
 
       const promptMsgId = freshTicket.closeRequestMessageId;
-      freshTicket.closeRequestedAt = null;
-      freshTicket.closeRequestedBy = null;
-      freshTicket.closeRequestReason = null;
-      freshTicket.closeRequestMessageId = null;
-      freshTicket.closeRequestAutoCloseAt = null;
-      freshTicket.lastActivityAt = new Date();
-      freshTicket.inactivityWarningSent = false;
-      await freshTicket.save();
+      const result = await Ticket.updateOne({
+        _id: ticket._id, closeRequestMessageId: ticket.closeRequestMessageId,
+        closeRequestedAt: ticket.closeRequestedAt, status: freshTicket.status
+      }, { $set: {
+        closeRequestedAt: null, closeRequestedBy: null, closeRequestReason: null, closeRequestMessageId: null,
+        closeRequestAutoCloseAt: null, lastActivityAt: new Date(), inactivityWarningSent: false
+      } });
+      if (!result.modifiedCount) throw Error('Request changed. Check the latest message.');
 
       if (promptMsgId) {
         await this.disableCloseRequestMessage(channel, promptMsgId, `Declined by ${declinedByUser.tag || declinedByUser.id}`);
