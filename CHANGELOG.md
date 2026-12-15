@@ -60,3 +60,4 @@
 * **Customize channel names**. Set /category format using {counter} and optionally {username} and {category}.
 * **Control category AI**. Use /category ai:False to exclude a category even when AI is enabled on the server.
 * **Order ticket categories**. Set /category position separately from edits. Use /panel refresh to apply the order.
+* **Add AI knowledge**. Use /ai knowledge add, edit, list and remove. Up to 20 public references of 500 characters are included in intake.

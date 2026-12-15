@@ -18,6 +18,18 @@ export default {
     .setName('ai')
     .setDescription('Configure FizzyAI ticket intake and system prompt')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommandGroup(group => {
+      group.setName('knowledge').setDescription('Server reference material');
+      for (const name of ['add','edit','remove','list']) {
+        group.addSubcommand(sub => {
+          sub.setName(name).setDescription(name + ' AI reference');
+          if (['edit','remove'].includes(name)) sub.addStringOption(o => o.setName('id').setDescription('Reference ID').setRequired(true));
+          if (['add','edit'].includes(name)) sub.addStringOption(o => o.setName('text').setDescription('Public information only').setRequired(true).setMaxLength(500));
+          return sub;
+        });
+      }
+      return group;
+    })
     .addSubcommand((sub) =>
       sub
         .setName('system-prompt')
@@ -67,6 +79,29 @@ export default {
     }
 
     const subcommand = interaction.options.getSubcommand();
+
+    if (interaction.options.getSubcommandGroup(false) === 'knowledge') {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const filter = { guildId: interaction.guildId };
+      const id = interaction.options.getString('id');
+      const text = interaction.options.getString('text')?.trim();
+      if (subcommand === 'list') {
+        const guild = await GuildConfig.findOne(filter);
+        return interaction.editReply(guild?.knowledge.map(k => k.id + ' • ' + k.text.slice(0,60)).join('\n') || 'No entries.');
+      }
+      if (subcommand !== 'remove' && !text) return interaction.editReply('Enter public reference text.');
+      let update;
+      if (subcommand === 'add') {
+        filter['knowledge.19'] = { $exists: false };
+        update = { $push: { knowledge: { text } } };
+      } else {
+        if (!/^[a-f0-9]{24}$/.test(id)) return interaction.editReply('Invalid entry ID.');
+        filter['knowledge._id'] = id;
+        update = subcommand === 'edit' ? { $set: { 'knowledge.$.text': text } } : { $pull: { knowledge: { _id: id } } };
+      }
+      const result = await GuildConfig.updateOne(filter,update);
+      return interaction.editReply(result.matchedCount ? 'Saved.' : 'Check setup, entry ID and 20 entry limit.');
+    }
 
     if (subcommand === 'system-prompt') {
       const inlinePrompt = interaction.options.getString('prompt');

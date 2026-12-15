@@ -103,3 +103,9 @@ test('concurrent transcript requests share a render', async t => {
   await Promise.all([1,2].map(() => transcriptService.generateTranscript({id:'c'})));
   assert.equal(render.mock.callCount(),1);
 });
+
+test('knowledge stays scoped to the selected server', () => {
+  const a = aiService.buildSystemPrompt({knowledge:[{text:'public policy A'}]});
+  assert(a.includes('public policy A'));
+  assert(!aiService.buildSystemPrompt({}).includes('public policy A'));
+});

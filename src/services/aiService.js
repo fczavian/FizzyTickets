@@ -184,6 +184,7 @@ export const aiService = {
       coreRules.push('', '=== SERVER ADMIN INSTRUCTIONS ===', customPrompt);
     }
 
+    if (guildConfig?.knowledge?.length) coreRules.push('Public server reference', ...guildConfig.knowledge.map(k => redactSecrets(k.text)));
     return coreRules.join('\n');
   },
 

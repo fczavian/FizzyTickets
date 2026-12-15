@@ -183,6 +183,7 @@ const GuildConfigSchema = new mongoose.Schema({
     type: [SnippetSchema],
     default: []
   },
+  knowledge: [{ text: String }],
   aiSettings: {
     consent: { type: Boolean, default: false },
     enabled: {
