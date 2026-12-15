@@ -5,8 +5,8 @@
 
 **A modern, multi-guild Discord ticket system powered by Discord.js v14 and MongoDB.**
 
-[![Node.js](https://img.shields.io/badge/Node.js-v18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Discord.js](https://img.shields.io/badge/Discord.js-v14.17-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.js.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-v24-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Discord.js](https://img.shields.io/badge/Discord.js-v14-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.js.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%20v8-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://mongoosejs.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Powered by](https://img.shields.io/badge/Powered%20By-FizzyStudio-blueviolet?style=for-the-badge)](https://github.com/)
@@ -30,6 +30,12 @@
 
 ---
 
+## Upgrade guide
+
+Start with the [operator guide](docs/operations.md), [settings reference](docs/configuration.md), [staff workflows](docs/staff.md), [AI and privacy](docs/privacy.md) and [change history](CHANGELOG.md). Read the migration section before restarting a live bot.
+
+**Automatic slash command registration stays on every startup.** Staff should explicitly choose Waiting for Customer or Resolved before expecting inactivity closure. Administrators must opt in to AI again after upgrading.
+
 ## 🌟 Key Features
 
 | Feature | Description |
@@ -40,7 +46,7 @@
 | **Concurrency & Anti-Spam** | Per-user mutex locks (`withLock`), atomic `$inc` counters, and an 800ms double-click debounce prevent race conditions. |
 | **Per-Category Roles** | Assign dedicated support roles and parent Discord categories to each ticket option. |
 | **Claim & Priority System** | Staff claim tickets with atomic locking, and adjust ticket urgency (`Low`, `Medium`, `High`, `Urgent`). |
-| **Inactivity Monitor** | Automatic cron job sends inactivity warnings at 24 hours and closes tickets at 48 hours. |
+| **Inactivity monitor** | Warn at 24 hours and close after 48 hours in Waiting for Customer or Resolved. Explicit closure requests follow their own timer. |
 | **Granular Feature Toggles** | Turn claiming, transcripts, reopening, priorities, or limits on and off inside `config.yml`. |
 
 ---
@@ -68,7 +74,7 @@ FizzyTickets replaces dozens of confusing commands with a single 3-step setup wi
 ## 🚀 Quick Start
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) v18.0.0 or higher
+- [Node.js](https://nodejs.org/) 24 for development and deployment
 - [MongoDB](https://www.mongodb.com/) (Local instance or MongoDB Atlas URI)
 - A Discord Bot Application with **Server Members Intent** and **Message Content Intent** enabled in the [Discord Developer Portal](https://discord.com/developers/applications).
 
@@ -86,7 +92,7 @@ FizzyTickets replaces dozens of confusing commands with a single 3-step setup wi
    ```
 
 3. **Configure your bot**:
-   Open `config.yml` and add your bot token, client ID, and MongoDB connection string:
+   Copy `config.yml.example` to `config.yml` if you do not already have a configuration. Prefer injecting `DISCORD_TOKEN` at runtime. Set `DEV_GUILD_ID` for a test server. Without it, startup replaces global commands for the application.
    ```yaml
    bot:
      token: "YOUR_DISCORD_BOT_TOKEN"
@@ -112,6 +118,10 @@ FizzyTickets replaces dozens of confusing commands with a single 3-step setup wi
 ### Administrator Commands
 | Command | Description | Permission |
 | :--- | :--- | :--- |
+| `/category` | List category IDs or set order, naming, priority, greetings, AI and limits. | Administrator |
+| `/panel preview`, `edit`, `refresh`, `remove` | Maintain individual published panels. | Administrator |
+| `/settings check`, `export`, `import` | Check channel permissions and transfer panel preferences. | Administrator |
+| `/ai knowledge`, `/ai usage` | Maintain public reference material and review daily usage. | Administrator |
 | `/setup` | Launch the visual 3-step setup wizard (settings, categories, questions, panel deployment). | Administrator |
 | `/ai system-prompt [prompt]` | Set the server's FizzyAI system prompt (inline up to 6000 chars or 4000-char modal). | Administrator |
 | `/ai <view\|clear-prompt\|toggle\|status>` | Inspect prompt, toggle FizzyAI per server, or check FizzyAI connectivity. | Administrator |
@@ -123,14 +133,19 @@ FizzyTickets replaces dozens of confusing commands with a single 3-step setup wi
 ### Staff Commands (Inside Ticket Channels)
 | Command | Description | Permission |
 | :--- | :--- | :--- |
+| `/ticket info`, `status`, `timeline` | Inspect the ticket or change its progress. | Support Staff |
+| `/ticket note add`, `list`, `edit`, `remove` | Manage private notes. | Support Staff |
+| `/ticket remind`, `link`, `merge` | Schedule a follow up or consolidate duplicates. | Support Staff |
+| `/ai summarize`, `suggest`, `classify`, `rewrite` | Get a private draft in an opted in category. | Support Staff |
+| `/ticket feedback` | Leave one comment after rating a closure. | Ticket owner |
 | `/ticket claim` | Claim the current ticket for yourself. | Support Staff |
 | `/ticket unclaim` | Release your claim so other staff can assist. | Support Staff |
 | `/ticket transfer <staff>` | Transfer ticket ownership/claim to another staff member. | Staff / Admin |
 | `/ticket move <category>` | Move the ticket to another category and update role permissions. | Support Staff |
 | `/ticket snippet <name> [target]` | Send a saved canned response macro with variable substitution. | Support Staff |
 | `/ticket priority <level>` | Change priority urgency (`Low`, `Medium`, `High`, `Urgent`). | Support Staff |
-| `/ticket add <user>` | Add an extra user to the ticket channel. | Staff / Creator |
-| `/ticket remove <user>` | Remove a user from the ticket channel. | Staff / Creator |
+| `/ticket add <user>` | Add an extra user to the ticket channel. | Support Staff |
+| `/ticket remove <user>` | Remove a user from the ticket channel. | Support Staff |
 | `/ticket rename <name>` | Rename the ticket channel. | Support Staff |
 | `/ticket close-request [reason]` | Ask the ticket creator to confirm closing (with optional auto-close). | Support Staff |
 | `/ticket close [reason]` | Close the ticket and generate an interactive HTML transcript. | Staff / Creator |
@@ -144,109 +159,13 @@ FizzyTickets replaces dozens of confusing commands with a single 3-step setup wi
 
 ---
 
-## ⚙️ Configuration (`config.yml`)
+## ⚙️ Configuration
 
-Every feature is toggleable directly through `config.yml`:
+Start from [config.yml.example](config.yml.example). See the [settings reference](docs/configuration.md) for defaults and overrides. Set secrets through the process environment. Never commit local configuration.
 
-```yaml
-# Bot Core Credentials
-bot:
-  token: "YOUR_DISCORD_BOT_TOKEN"
-  clientId: "YOUR_CLIENT_ID"
-  mongoUri: "mongodb://127.0.0.1:27017/fizzytickets"
-  embedColor: "#5865F2"
+## Reliability and privacy
 
-# Feature Toggles
-features:
-  claiming:
-    enabled: true
-    allowStaffUnclaim: true
-    restrictToClaimerOnly: false
-
-  priority:
-    enabled: true
-    defaultPriority: "MEDIUM"
-
-  modals:
-    enabled: true
-    requireSubject: true
-    requireDescription: true
-
-  transcripts:
-    enabled: true
-    saveToLogChannel: true
-    dmToUser: true
-
-  inactivity:
-    enabled: true
-    checkIntervalMinutes: 10
-    warningHours: 24
-    autoCloseHours: 48
-
-  memberManagement:
-    enabled: true
-
-  reopen:
-    enabled: true
-    reopenWindowMinutes: 60
-
-  ticketLimits:
-    enabled: true
-    maxOpenTicketsPerUser: 3
-
-  blacklist:
-    enabled: true
-
-  cooldowns:
-    enabled: true
-    defaultCooldownSeconds: 15
-
-  snippets:
-    enabled: true
-    maxPerGuild: 50
-
-  transfer:
-    enabled: true
-    allowUnclaimedTransfer: true
-    allowAnyStaffTransfer: false
-
-  categoryMove:
-    enabled: true
-    renameChannelOnMove: false
-    pingNewCategoryRoles: true
-
-  closeRequest:
-    enabled: true
-    autoCloseHours: 24
-    allowStaffCancel: true
-
-  memberLeaveHandling:
-    enabled: true
-    notifyOnCreatorLeave: true
-    unclaimOnStaffLeave: true
-    cleanupAddedUserOnLeave: true
-
-  ai:
-    enabled: true
-    timeoutMs: 25000
-    maxIntakeTurns: 8
-    maxHistoryMessages: 16
-    debounceMs: 1200
-    maxImageAttachments: 3
-    maxImageBytes: 5242880
-    maxTextAttachmentBytes: 51200
-```
-
----
-
-## 🔒 Security & Concurrency
-
-- **Race Condition Prevention**: In-memory mutex locks (`withLock`) guarantee that ticket creation, claims, close actions, and deletes execute in isolation.
-- **Atomic Counter**: Ticket numbers use MongoDB `$inc` operations, ensuring no duplicate numbers during simultaneous creation.
-- **Anti-Spam Debounce**: Fast double-clicks and button spam are filtered with an 800ms debounce and a 15-second creation cooldown.
-- **Permission Checking**: Every interaction checks guild roles dynamically before granting access.
-
----
+Run a single bot process per application. Ticket claims, closure decisions and rating submissions use conditional MongoDB writes. Cooldowns, wizard drafts and some locks are local to the process. Discord and MongoDB updates cannot share a transaction. Check channel permissions after errors and confirm transcript delivery before deletion.
 
 ## 👥 Credits
 
@@ -261,7 +180,3 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 ## Development
 
 Run `npm test` for regressions or `npm run check` for syntax and tests. See the [changelog](CHANGELOG.md) for upgrade notes.
-
-**AI migration** Existing servers must run `/ai toggle enabled:True` to opt in again. The provider receives form text and recent customer messages. Never share credentials.
-
-See the [staff guide](docs/staff.md) for ticket operations.

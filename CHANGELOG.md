@@ -127,3 +127,4 @@
 * **Focus analytics reports**. Select an optional view on /ticket-stats to focus on staff, categories, ratings, performance, SLA or AI.
 * **Expand transcript metadata**. The staff receipt includes the channel name, last support status and reopen indicator.
 * **Respect zero cooldown**. Global cooldown defaults to 15 seconds. Set zero to disable it independently of category cooldowns.
+* **Document deployment and migration**. README and operator instructions cover automatic registration, installation, permissions, setup, staging and rollback.
