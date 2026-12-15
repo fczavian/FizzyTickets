@@ -26,6 +26,9 @@ const TicketSchema = new mongoose.Schema({
     index: true
   },
   timeline: [{ action: String, at: Date, actor: String }],
+  firstStaffAt: Date,
+  lastStaffAt: Date,
+  lastCustomerAt: Date,
   workflow: { type: String, default: 'Open' },
   notes: [{ author: String, text: String, at: Date }],
   addedUsers: {

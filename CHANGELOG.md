@@ -25,3 +25,4 @@
 * **Add private notes**. Use /ticket note add, list, edit or remove. Only authors can modify notes.
 * **Add support statuses**. Use /ticket status to set progress. Reopening resets progress. Closing remains a separate operation.
 * **Add ticket timeline**. Use /ticket timeline to inspect recent changes. Each ticket keeps up to 100 entries.
+* **Track human responses**. First and last human staff replies and the latest owner message are tracked separately. Bots are excluded.

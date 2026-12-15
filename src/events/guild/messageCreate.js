@@ -10,24 +10,20 @@ export default {
     if (message.author.bot || !message.guild) return;
 
     try {
-      // Reset inactivity timer and fetch active ticket state if this is a ticket channel
-      const ticket = await Ticket.findOneAndUpdate(
-        {
-          channelId: message.channel.id,
-          status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] }
-        },
-        {
-          $set: {
-            lastActivityAt: new Date(),
-            inactivityWarningSent: false
-          }
-        },
-        { new: true }
-      );
-
-      if (!ticket || ticket.aiEscalated || !ticket.aiIntakeActive) {
-        return;
-      }
+      const filter = { channelId: message.channel.id, status: { $in: ['OPEN','CLAIMED','REOPENED'] } };
+      const current = await Ticket.findOne(filter).lean();
+      if (!current) return;
+      const creator = message.author.id === current.userId;
+      const staff = !creator && message.member && await canManageTicket(message.member, current);
+      const at = message.createdAt || new Date();
+      const timestamps = { lastActivityAt: at };
+      const changes = { inactivityWarningSent: false };
+      if (creator) timestamps.lastCustomerAt = at;
+      if (staff) timestamps.lastStaffAt = at;
+      const update = { $max: timestamps, $set: changes };
+      if (staff) update.$min = { firstStaffAt: at };
+      const ticket = await Ticket.findOneAndUpdate(filter, update, { new: true });
+      if (!ticket || ticket.aiEscalated || !ticket.aiIntakeActive) return;
 
       // If the ticket creator sent a message or screenshot, queue a debounced AI intake turn
       if (message.author.id === ticket.userId) {
@@ -36,7 +32,7 @@ export default {
       }
 
       // If human staff stepped in before escalation, permanently stop AI in this ticket
-      if (message.member && (await canManageTicket(message.member, ticket))) {
+      if (staff) {
         await aiService.stopIntakeOnStaffIntervention({
           ticket,
           staffMember: message.member,
