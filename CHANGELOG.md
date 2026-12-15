@@ -14,3 +14,4 @@
 * **Retire stale controls**. Reopening removes old actions. Newer closure and request messages supersede previous controls.
 * **Unify ticket forms**. Buttons and dropdowns use the same intake form and field limits.
 * **Align category permissions**. Category roles replace global support roles for management just as they do for channel visibility.
+* **Validate interaction access**. Ticket controls require the original channel. Submissions recheck staff or creator access. Transcripts are private to staff and owners.

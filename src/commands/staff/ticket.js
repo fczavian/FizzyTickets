@@ -216,6 +216,7 @@ export default {
     const isStaff = await canManageTicket(interaction.member, ticket);
     const isCreator = ticket.userId === interaction.user.id;
 
+    if (ticket.status === 'CLOSED') return interaction.reply({ content: 'This ticket is closed.', flags: MessageFlags.Ephemeral });
     if (subcommand === 'close') {
       if (!isStaff && !isCreator) {
         return interaction.reply({

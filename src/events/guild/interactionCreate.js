@@ -38,10 +38,29 @@ import { embeds } from '../../utils/embedBuilder.js';
 import { logger } from '../../utils/logger.js';
 import { rateLimiter } from '../../utils/rateLimiter.js';
 
+import { Ticket } from '../../models/Ticket.js';
+import { canManageTicket, isGuildAdmin } from '../../utils/permissionChecker.js';
+
 export default {
   name: Events.InteractionCreate,
   async execute(interaction) {
     try {
+      if (!interaction.inGuild()) {
+        if (interaction.isAutocomplete()) return interaction.respond([]);
+        if (interaction.isRepliable()) return interaction.reply({ content: 'Use this in a server.', flags: MessageFlags.Ephemeral });
+        return;
+      }
+      const id = interaction.customId || '';
+      const deny = () => interaction.reply({ content: 'Action unavailable. Check your access and use current controls.', flags: MessageFlags.Ephemeral });
+      if (id.startsWith('wizard_') && !await isGuildAdmin(interaction.member)) return deny();
+      if (/^ticket_(?!panel_|open_btn_|modal_)/.test(id)) {
+        if (!id.endsWith('_' + interaction.channelId)) return deny();
+        const ticket = await Ticket.findOne({ channelId: interaction.channelId, guildId: interaction.guildId }).lean();
+        if (!ticket) return deny();
+        if (ticket.status === 'CLOSED' && !/^ticket_(delete|reopen|transcript_btn)_/.test(id)) return deny();
+        if (/^ticket_(close_|members_|add_user_|remove_user_|transcript_btn_)/.test(id)
+          && ticket.userId !== interaction.user.id && !await canManageTicket(interaction.member, ticket)) return deny();
+      }
       // 0. Autocomplete (bypass button/select spam debounce)
       if (interaction.isAutocomplete()) {
         const command = interaction.client.commands.get(interaction.commandName);
@@ -221,6 +240,10 @@ export default {
       }
     } catch (err) {
       logger.error('Unhandled interaction error:', err);
+      if (interaction.isRepliable()) {
+        const reply = interaction.deferred || interaction.replied ? 'followUp' : 'reply';
+        await interaction[reply]({ content: 'This action failed. Check ticket state before retrying.', flags: MessageFlags.Ephemeral }).catch(() => {});
+      }
     }
   }
 };
