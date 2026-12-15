@@ -18,7 +18,7 @@ bot:
 
 # FizzyAI Intake & Escalation Credentials
 ai:
-  baseUrl: "http://localhost:3000/v1"
+  baseUrl: "https://ai.fizzystudio.xyz/v1"
   apiKey: "YOUR_FIZZYAI_API_KEY"
   model: "fizzy-ai"
 
