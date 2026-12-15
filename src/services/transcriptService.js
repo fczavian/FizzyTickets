@@ -18,10 +18,12 @@ export const transcriptService = {
 
   async render(channel) {
     try {
+      const filename = config.features.transcripts.filename.replaceAll('{channel}', channel.name)
+        .replaceAll('{id}',channel.id).replace(/[^a-zA-Z0-9_.-]/g,'_').replace(/\.html$/i,'').slice(0,90) + '.html';
       let attachment = await discordTranscripts.createTranscript(channel, {
         limit: -1,
         returnType: 'buffer',
-        filename: `transcript-${channel.name}.html`,
+        filename: filename,
         saveImages: config.features.transcripts.saveImages,
         poweredBy: false,
         hydrate: true
@@ -33,7 +35,7 @@ export const transcriptService = {
         });
       }
       if (attachment.length > config.features.transcripts.maxBytes) throw Error('Transcript exceeds configured byte limit');
-      return new AttachmentBuilder(attachment, { name: `transcript-${channel.name}.html` });
+      return new AttachmentBuilder(attachment, { name: filename });
     } catch (error) {
       logger.error(`Failed to generate HTML transcript for channel ${channel.id}:`, error);
       return null;

@@ -48,3 +48,4 @@
 * **Control transcript images**. Set features.transcripts.saveImages to embed images. Linked images can expire.
 * **Limit transcript size**. Oversized HTML retries without embedded images. Check features.transcripts.maxBytes before increasing the 8 MiB ceiling.
 * **Queue transcript generation**. One HTML render runs at a time. Concurrent requests for the same channel share a result.
+* **Customize transcript filenames**. Use {channel} and {id} in features.transcripts.filename. Unsafe characters are replaced.
