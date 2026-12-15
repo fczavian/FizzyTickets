@@ -12,10 +12,17 @@ export default {
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand(s => s.setName('import').setDescription('Apply portable settings')
       .addStringOption(o => o.setName('json').setDescription('Paste settings.json').setMaxLength(4000).setRequired(true)))
+    .addSubcommand(s => s.setName('check').setDescription('Check bot permissions here'))
     .addSubcommand(s => s.setName('export').setDescription('Export panel preferences and ticket limits')),
   async execute(i) {
     await i.deferReply({ flags: MessageFlags.Ephemeral });
     if (!await isGuildAdmin(i.member)) return i.editReply('Administrators only.');
+    if (i.options.getSubcommand() === 'check') {
+      const permissions = i.channel.permissionsFor(i.guild.members.me);
+      const missing = ['ViewChannel','SendMessages','ManageChannels','ManageRoles','AttachFiles','EmbedLinks','ReadMessageHistory']
+        .filter(name => !permissions.has(PermissionFlagsBits[name]));
+      return i.editReply(missing.length ? 'Missing here • ' + missing.join(', ') : 'Channel permissions present. Check role hierarchy separately.');
+    }
     const settings = await GuildConfig.findOne({guildId:i.guildId});
     if (!settings) return i.editReply('Run /setup first.');
     if (i.options.getSubcommand() === 'import') {
