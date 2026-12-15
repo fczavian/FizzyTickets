@@ -88,3 +88,4 @@
 * **Validate startup settings**. Validation checks timing relationships, colors, MongoDB schemes, feature flags and AI limits without exposing YAML text.
 * **Redact sensitive logs**. Database connection strings and common authorization patterns are masked before logging.
 * **Extract ticket creation**. Ticket creation logic lives in src/services/creationService.js behind the existing ticketService API.
+* **Extract ticket assignment**. Ticket assignment logic lives in src/services/assignmentService.js behind the existing ticketService API.
