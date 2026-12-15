@@ -147,7 +147,10 @@ export default {
         });
       }
       return group;
-    }),
+    })
+    .addSubcommand(sub => sub.setName('status').setDescription('Set support progress independently of assignment')
+      .addStringOption(o => o.setName('state').setDescription('Progress').setRequired(true)
+        .addChoices(...['Open','In Progress','Waiting for Customer','On Hold','Escalated','Resolved'].map(name => ({name,value:name}))))),
 
   async autocomplete(interaction) {
     if (!interaction.guild || !interaction.channel) {
@@ -273,7 +276,7 @@ export default {
       const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
       const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
       return respond([`Ticket #${ticket.ticketNumber} • ${ticket.categoryId}`,
-        `Owner <@${ticket.userId}> • ${ticket.priority} • ${ticket.status}`,
+        `Owner <@${ticket.userId}> • ${ticket.priority} • ${ticket.workflow || 'Open'}`,
         ticket.claimedBy ? `Assigned to <@${ticket.claimedBy}>` : 'Unassigned',
         `Guests ${ticket.addedUsers.length}`, `Opened ${ticket.createdAt?.toISOString() || 'unknown'}`].join('\n'));
     }
@@ -305,6 +308,17 @@ export default {
       }
       const result = await Ticket.updateOne(filter, update);
       return respond(result.matchedCount ? 'Notes updated.' : 'Check ownership, ticket state and the 100 note limit.');
+    }
+
+    if (subcommand === 'status') {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
+      const workflow = interaction.options.getString('state');
+      const result = await Ticket.updateOne(filter, { $set: { workflow, lastActivityAt: new Date(), inactivityWarningSent: false } });
+      if (!result.matchedCount) return respond('Ticket already closed.');
+      await interaction.channel.send({ content: 'Support status • ' + workflow });
+      return respond('Status updated.');
     }
 
     if (subcommand === 'add') {

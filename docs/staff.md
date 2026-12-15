@@ -10,3 +10,7 @@ Inspect current ticket details.
 
 Manage private staff notes.
 Use add, list, edit and remove. Only authors may change their own notes. List shows three newest first per page. Up to 100 notes of 500 characters stay in MongoDB, including after channel deletion. Notes are never posted to the channel or included in AI context or transcripts.
+
+### `/ticket status`
+
+Set support progress independently of assignment.

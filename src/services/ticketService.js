@@ -776,7 +776,7 @@ export const ticketService = {
     ticket = await Ticket.findOneAndUpdate({
       _id: ticket._id, status: 'CLOSED', closedAt: ticket.closedAt, deletedAt: null
     }, {
-      status: ticket.claimedBy ? 'CLAIMED' : 'REOPENED',
+      workflow: 'Open', status: ticket.claimedBy ? 'CLAIMED' : 'REOPENED',
       reopenedAt: new Date(), reopenedBy: reopenedByUser.id,
       lastActivityAt: new Date(), inactivityWarningSent: false
     }, { new: true });
