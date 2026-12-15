@@ -80,7 +80,7 @@ export async function handleTicketDropdown(interaction, selectedCategoryId = int
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
   try {
-    const { ticket, channel } = await ticketService.createTicket({
+    const { channel } = await ticketService.createTicket({
       guild: interaction.guild,
       member: interaction.member,
       categoryId: selectedCategoryId,

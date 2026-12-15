@@ -297,7 +297,6 @@ export default {
     if (subcommand === 'info') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
-      const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
       return respond([`Ticket #${ticket.ticketNumber} • ${ticket.categoryId}`,
         `Owner <@${ticket.userId}> • ${ticket.priority} • ${ticket.workflow || 'Open'}`,
         ticket.claimedBy ? `Assigned to <@${ticket.claimedBy}>` : 'Unassigned',
@@ -348,7 +347,6 @@ export default {
     if (subcommand === 'timeline') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
-      const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
       return respond(ticket.timeline.slice(-8).reverse().map(e => e.at.toISOString() + ' ' + e.action).join('\n') || 'No changes recorded yet.');
     }
 

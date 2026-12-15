@@ -11,7 +11,9 @@
     "check": "node --check index.js && find src -name \"*.js\" -print0 | xargs -0 -n1 node --check && npm test",
     "test:integration": "node --test tests/integration/*.js",
     "test:unit": "npm test",
-    "test:coverage": "node --experimental-test-coverage --test tests/*.test.js"
+    "test:coverage": "node --experimental-test-coverage --test tests/*.test.js",
+    "lint": "eslint src tests",
+    "format": "prettier --write src tests"
   },
   "keywords": [
     "discord",
@@ -30,5 +32,9 @@
     "discord.js": "^14.17.3",
     "mongoose": "^8.9.5",
     "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3"
   }
 }
