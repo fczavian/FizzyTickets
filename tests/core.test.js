@@ -24,3 +24,16 @@ test('locks reject concurrent work and release on failure', async () => {
   }), /failed/);
   assert.equal(await withLock('a', () => 1), 1);
 });
+
+import { ticketService } from '../src/services/ticketService.js';
+import { Ticket } from '../src/models/Ticket.js';
+test('deletion requires a current closed record', async t => {
+  t.mock.method(Ticket, 'findOneAndUpdate', filter => {
+    assert.equal(filter.status, 'CLOSED');
+    assert.equal(filter.deletedAt, null);
+    return null;
+  });
+  await assert.rejects(ticketService.deleteTicket({
+    ticket: { channelId: '1' }, channel: { id: '1', guild: { id: '2' } }
+  }), /no longer current/);
+});

@@ -764,7 +764,10 @@ export const ticketService = {
       }
     }
 
-    ticket.status = 'REOPENED';
+    ticket = await Ticket.findOneAndUpdate({
+      _id: ticket._id, status: 'CLOSED', closedAt: ticket.closedAt, deletedAt: null
+    }, { status: 'REOPENED' }, { new: true });
+    if (!ticket) throw new Error('This closure is no longer current.');
     ticket.reopenedAt = new Date();
     ticket.reopenedBy = reopenedByUser.id;
     ticket.lastActivityAt = new Date();
@@ -1085,21 +1088,19 @@ export const ticketService = {
     const lockKey = `ticket_state_${ticket.channelId}`;
 
     return await withLock(lockKey, async () => {
-      const deleteEmbed = embeds.warning(
-        'Ticket Deleting',
-        `This ticket will be deleted in 5 seconds by <@${deletedByUser.id}>.`
-      );
-      await channel.send({ embeds: [deleteEmbed] }).catch(() => {});
-
-      setTimeout(async () => {
-        try {
-          await channel.delete(`Ticket deleted by ${deletedByUser.tag}`);
-          await Ticket.deleteOne({ channelId: ticket.channelId });
-          logger.info(`Deleted ticket #${ticket.ticketNumber} (${ticket.channelId})`);
-        } catch (error) {
-          logger.error(`Failed to delete channel ${ticket.channelId}:`, error);
+      const deleted = await Ticket.findOneAndUpdate({
+        _id: ticket._id, channelId: channel.id, guildId: channel.guild.id,
+        status: 'CLOSED', closedAt: ticket.closedAt, deletedAt: null
+      }, { deletedAt: new Date() });
+      if (!deleted) throw new Error('This closure is no longer current.');
+      try {
+        await channel.delete('Ticket deleted by ' + deletedByUser.tag);
+      } catch (error) {
+        if (error.code !== 10003) {
+          await Ticket.updateOne({ _id: deleted._id }, { deletedAt: null });
+          throw error;
         }
-      }, 5000);
+      }
     });
   },
 
