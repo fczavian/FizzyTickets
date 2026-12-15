@@ -10,6 +10,8 @@ import { rateLimiter } from '../utils/rateLimiter.js';
 import { logger } from '../utils/logger.js';
 import { markTicket } from '../events/guild/messageCreate.js';
 
+import { resolveStaffRoles } from '../utils/permissionChecker.js';
+
 export const creationService = {
   async createTicket({ guild, member, categoryId, subject, description, answers = [] }) {
     const lockKey = `create_ticket_${guild.id}_${member.id}`;
@@ -117,20 +119,8 @@ export const creationService = {
         }
       ];
 
-      // Staff roles permission determination
-      const staffRoleIds = new Set();
-
-      // Add admin roles
-      if (Array.isArray(guildConfig.adminRoleIds)) {
-        guildConfig.adminRoleIds.forEach((id) => staffRoleIds.add(id));
-      }
-
-      // Add category roles or global roles
-      if (config.features.perCategoryRoles.enabled && Array.isArray(category.supportRoleIds) && category.supportRoleIds.length > 0) {
-        category.supportRoleIds.forEach((id) => staffRoleIds.add(id));
-      } else if (Array.isArray(guildConfig.supportRoleIds)) {
-        guildConfig.supportRoleIds.forEach((id) => staffRoleIds.add(id));
-      }
+      const staffRoleIds = new Set(resolveStaffRoles(guildConfig, category).allStaffRoleIds);
+      if (staffRoleIds.has(guild.id)) throw Error('Remove @everyone from support roles before creating tickets.');
 
       for (const roleId of staffRoleIds) {
         permissionOverwrites.push({

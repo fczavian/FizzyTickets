@@ -108,3 +108,4 @@
 * **Suggest closure reasons**. Add up to 100 characters per entry in closureReasons. /ticket close suggests matching reasons and accepts free text.
 * **Customize welcome text**. Set welcome to a message of up to 140 characters with an optional {user} mention.
 * **Edit individual panels**. Use /panel edit with a message ID to customize the title, description and category list. Enter * to restore defaults. Overrides survive refresh.
+* **Centralize staff access**. Channel creation uses the same role resolution as management. Role menus reject everyone. Each staff check shares one configuration read.

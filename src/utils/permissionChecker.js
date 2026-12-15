@@ -2,13 +2,13 @@ import { PermissionFlagsBits } from 'discord.js';
 import { GuildConfig } from '../models/GuildConfig.js';
 import { config } from '../config/config.js';
 
-export async function isGuildAdmin(member) {
+export async function isGuildAdmin(member, settings) {
   if (!member) return false;
   if (member.id === member.guild.ownerId) return true;
   if (member.permissions.has(PermissionFlagsBits.Administrator)) return true;
   if (member.permissions.has(PermissionFlagsBits.ManageGuild)) return true;
 
-  const guildConfig = await GuildConfig.findOne({ guildId: member.guild.id }).lean();
+  const guildConfig = settings || await GuildConfig.findOne({ guildId: member.guild.id }).lean();
   if (!guildConfig) return false;
 
   const adminRoles = guildConfig.adminRoleIds || [];
@@ -17,9 +17,10 @@ export async function isGuildAdmin(member) {
 
 export async function isTicketStaff(member, categoryId = null) {
   if (!member) return false;
-  if (await isGuildAdmin(member)) return true;
-
+  if (member.id === member.guild.ownerId || member.permissions.has(PermissionFlagsBits.Administrator)
+      || member.permissions.has(PermissionFlagsBits.ManageGuild)) return true;
   const guildConfig = await GuildConfig.findOne({ guildId: member.guild.id }).lean();
+  if (guildConfig && await isGuildAdmin(member, guildConfig)) return true;
   if (!guildConfig) return false;
 
   const category = guildConfig.categories?.find(c => c.id === categoryId);

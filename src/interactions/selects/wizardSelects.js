@@ -15,6 +15,9 @@ import { config } from '../../config/config.js';
 
 export async function handleWizardSelect(interaction) {
   const customId = interaction.customId;
+  if (interaction.isRoleSelectMenu() && interaction.values.includes(interaction.guild.id)) {
+    return interaction.reply({ content: 'Choose dedicated staff roles instead of everyone.', flags: MessageFlags.Ephemeral });
+  }
 
   let guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id });
   if (!guildConfig) {
