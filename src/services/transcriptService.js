@@ -4,6 +4,16 @@ import { GuildConfig } from '../models/GuildConfig.js';
 import { config } from '../config/config.js';
 import { logger } from '../utils/logger.js';
 
+export async function deliver(recipient, payload) {
+  try {
+    return await recipient.send(payload);
+  } catch (error) {
+    if (!(error.status >= 500 && error.status < 600)) throw error;
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    return recipient.send(payload);
+  }
+}
+
 let queue = Promise.resolve();
 const pending = new Map();
 
@@ -81,7 +91,7 @@ export const transcriptService = {
       try {
         const logChannel = await guild.channels.fetch(guildConfig.logChannelId).catch(() => null);
         if (logChannel && logChannel.isTextBased()) {
-          await logChannel.send({
+          await deliver(logChannel, {
             embeds: [logEmbed],
             files: [transcriptAttachment]
           });
@@ -113,7 +123,7 @@ export const transcriptService = {
             .setFooter({ text: 'Thank you for contacting support.' })
             .setTimestamp();
 
-          await creator.send({
+          await deliver(creator, {
             embeds: [userDmEmbed],
             files: [transcriptAttachment]
           });

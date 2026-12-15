@@ -142,3 +142,10 @@ test('reject unsafe inactivity and AI limits', () => {
 
 import { safe } from '../src/utils/logger.js';
 test('sanitize log output', () => assert.equal(safe('mongodb://localhost/db Bearer example'), '[database] [credential]'));
+
+import { deliver } from '../src/services/transcriptService.js';
+test('permanent upload failures are not retried', async () => {
+  let attempts = 0;
+  await assert.rejects(deliver({send:async()=>{ attempts++; throw Object.assign(Error('blocked'),{status:403}); }},{}));
+  assert.equal(attempts,1);
+});
