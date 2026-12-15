@@ -1,4 +1,5 @@
 import { SlashCommandBuilder, MessageFlags } from 'discord.js';
+import { Ticket } from '../../models/Ticket.js';
 import { embeds } from '../../utils/embedBuilder.js';
 import { isGuildAdmin, isTicketStaff } from '../../utils/permissionChecker.js';
 
@@ -9,7 +10,8 @@ export default {
 
   async execute(interaction) {
     const isAdmin = await isGuildAdmin(interaction.member);
-    const isStaff = await isTicketStaff(interaction.member);
+    const ticket = await Ticket.findOne({channelId:interaction.channelId}).select('categoryId').lean();
+    const isStaff = await isTicketStaff(interaction.member, ticket?.categoryId);
 
     const embed = embeds.primary(
       'FizzyTickets | Command Guide',
@@ -20,7 +22,7 @@ export default {
       name: '🌐 General Commands',
       value:
         '`/ping` - Check bot latency and heartbeat\n' +
-        '`/help` - View this help guide',
+        '`/help` - View this help guide\n`/ticket feedback` - Leave feedback after rating when enabled',
       inline: false
     });
 
@@ -44,10 +46,17 @@ export default {
       });
     }
 
+    if (isStaff || isAdmin) embed.addFields({
+      name: 'Staff tools',
+      value: '`/ticket info` • `/ticket status` • `/ticket timeline` • `/ticket note` • `/ticket remind` • `/ticket link` • `/ticket merge`\n' +
+        'Private AI tools when enabled • `/ai summarize`, `/ai suggest`, `/ai classify`, `/ai rewrite`'
+    });
+
     if (isAdmin) {
       embed.addFields({
         name: '👑 Administrator Commands',
         value:
+          '`/settings` • `/category` • `/panel` • `/ai knowledge` • `/ai usage`\n' +
           '`/setup` - Interactive 3-step setup wizard (settings, categories, panel)\n' +
           '`/ai <system-prompt|view|clear-prompt|toggle|status>` - Configure FizzyAI ticket intake\n' +
           '`/snippet <add|edit|remove|list|preview>` - Manage canned response snippets\n' +
