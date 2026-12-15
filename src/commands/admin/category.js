@@ -11,6 +11,7 @@ export default {
     .addStringOption(o => o.setName('priority').setDescription('Initial priority').addChoices(...['LOW','MEDIUM','HIGH','URGENT'].map(name => ({name,value:name}))))
     .addStringOption(o => o.setName('format').setDescription('Channel format with {counter}, {username} or {category}').setMaxLength(60))
     .addBooleanOption(o => o.setName('ai').setDescription('Permit intake when this server has opted in'))
+    .addIntegerOption(o => o.setName('position').setDescription('Move this category to a position').setMinValue(1).setMaxValue(25))
     .addStringOption(o => o.setName('id').setDescription('Category ID, omit to list').setMaxLength(60)),
   async execute(i) {
     await i.deferReply({ flags: MessageFlags.Ephemeral });
@@ -21,6 +22,15 @@ export default {
     if (!id) return i.editReply(guild.categories.map(c => c.id).join('\n').slice(0,1900));
     const category = guild.categories.find(c => c.id === id);
     if (!category) return i.editReply('Unknown category.');
+    const position = i.options.getInteger('position');
+    if (position) {
+      if (i.options.data.length > 2) return i.editReply('Reorder separately from edits.');
+      const sorted = guild.categories.filter(c => c.id !== id);
+      sorted.splice(position - 1, 0, category);
+      guild.categories = sorted;
+      await guild.save();
+      return i.editReply('Order saved. Refresh the panel.');
+    }
     const values = {};
     for (const option of i.options.data) {
       if (option.name === 'id') continue;

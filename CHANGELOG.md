@@ -59,3 +59,4 @@
 * **Set category priority**. Use /category priority to choose the starting priority.
 * **Customize channel names**. Set /category format using {counter} and optionally {username} and {category}.
 * **Control category AI**. Use /category ai:False to exclude a category even when AI is enabled on the server.
+* **Order ticket categories**. Set /category position separately from edits. Use /panel refresh to apply the order.
