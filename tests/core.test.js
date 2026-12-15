@@ -64,3 +64,10 @@ test('only Discord Unknown Channel confirms deletion', async () => {
   assert.equal(await fetchTicketChannel(client(10003), 'a'), null);
   for (const code of [403, 50001, 503]) await assert.rejects(fetchTicketChannel(client(code), 'a'));
 });
+
+import { resolveStaffRoles, canManageTicket } from '../src/utils/permissionChecker.js';
+test('restricted categories override global roles', async () => {
+  const roles = resolveStaffRoles({ supportRoleIds: ['a'], adminRoleIds: ['b'] }, { supportRoleIds: ['c'] }, true);
+  assert.deepEqual(roles.allStaffRoleIds, ['b', 'c']);
+  assert.equal(await canManageTicket({ guild: { id: 'a' } }, { guildId: 'b' }), false);
+});

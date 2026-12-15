@@ -22,26 +22,13 @@ export async function isTicketStaff(member, categoryId = null) {
   const guildConfig = await GuildConfig.findOne({ guildId: member.guild.id }).lean();
   if (!guildConfig) return false;
 
-  const globalSupportRoles = guildConfig.supportRoleIds || [];
-  const hasGlobalRole = globalSupportRoles.some((roleId) => member.roles.cache.has(roleId));
-  if (hasGlobalRole) return true;
-
-  // Check per-category roles if enabled
-  if (config.features.perCategoryRoles.enabled && categoryId) {
-    const category = guildConfig.categories?.find((c) => c.id === categoryId);
-    if (category && Array.isArray(category.supportRoleIds)) {
-      const hasCategoryRole = category.supportRoleIds.some((roleId) => member.roles.cache.has(roleId));
-      if (hasCategoryRole) return true;
-    }
-  }
-
-  return false;
+  const category = guildConfig.categories?.find(c => c.id === categoryId);
+  return resolveStaffRoles(guildConfig, category).supportRoleIds.some(id => member.roles.cache.has(id));
 }
 
 export async function canManageTicket(member, ticket) {
-  if (!member || !ticket) return false;
-  if (await isGuildAdmin(member)) return true;
-  return await isTicketStaff(member, ticket.categoryId);
+  if (!member || !ticket || (ticket.guildId && member.guild.id !== ticket.guildId)) return false;
+  return isTicketStaff(member, ticket.categoryId);
 }
 
 export function resolveStaffRoles(guildConfig, category = null, perCategoryEnabled = config.features.perCategoryRoles.enabled) {
