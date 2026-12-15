@@ -793,6 +793,18 @@ export const ticketService = {
       throw new Error('Only closed tickets can be reopened.');
     }
 
+    if (config.features.blacklist.enabled && await Blacklist.exists({ guildId: ticket.guildId, userId: ticket.userId })) {
+      throw Error('Remove the blacklist entry before reopening.');
+    }
+    if (config.features.ticketLimits.enabled) {
+      const settings = await GuildConfig.findOne({ guildId: ticket.guildId }).lean();
+      const active = { guildId: ticket.guildId, userId: ticket.userId, status: { $in: ['OPEN','REOPENED','CLAIMED'] } };
+      const category = settings?.categories?.find(c => c.id === ticket.categoryId);
+      if (await Ticket.countDocuments(active) >= (settings?.ticketLimit || config.features.ticketLimits.maxOpenTicketsPerUser)
+        || (category?.limit && await Ticket.countDocuments({ ...active, categoryId: ticket.categoryId }) >= category.limit)) {
+        throw Error('Open ticket limit reached.');
+      }
+    }
     // Check reopen time window
     const reopenWindowMinutes = config.features.reopen.reopenWindowMinutes || 60;
     if (ticket.closedAt) {

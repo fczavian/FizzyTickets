@@ -39,6 +39,9 @@ test('deletion requires a current closed record', async t => {
 });
 
 test('reopen restores all participants and assignment', async t => {
+  t.mock.method(Blacklist, 'exists', async () => false);
+  t.mock.method(GuildConfig, 'findOne', () => ({ lean: async () => null }));
+  t.mock.method(Ticket, 'countDocuments', async () => 0);
   const ticket = { status: 'CLOSED', claimedBy: 'staff', userId: 'owner', addedUsers: ['guest'] };
   t.mock.method(Ticket, 'findOneAndUpdate', (_, change) => Object.assign(ticket, change));
   const ids = [];
@@ -109,3 +112,6 @@ test('knowledge stays scoped to the selected server', () => {
   assert(a.includes('public policy A'));
   assert(!aiService.buildSystemPrompt({}).includes('public policy A'));
 });
+
+import { Blacklist } from '../src/models/Blacklist.js';
+import { GuildConfig } from '../src/models/GuildConfig.js';
