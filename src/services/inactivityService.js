@@ -1,4 +1,5 @@
 import { CronJob } from 'cron';
+import { GuildConfig } from '../models/GuildConfig.js';
 import { Ticket } from '../models/Ticket.js';
 import { config } from '../config/config.js';
 import { embeds } from '../utils/embedBuilder.js';
@@ -72,10 +73,13 @@ export async function processInactiveTickets(client) {
         try {
           const channel = await fetchTicketChannel(client, item.channelId);
           if (!channel) continue;
-          const alert = await Ticket.findOneAndUpdate({ ...due, _id: item._id }, { slaAlertAt: new Date() });
+          const guild = await GuildConfig.findOne({ guildId: item.guildId }).lean();
+          const role = guild?.escalationRole;
+          const mention = role && role !== item.guildId && channel.guild.roles.cache.has(role) ? role : null;
+          const alert = await Ticket.findOneAndUpdate({ ...due, _id: item._id }, { slaAlertAt: new Date(), ...(mention && { workflow: 'Escalated' }) });
           if (!alert) continue;
-          await channel.send({ content: (alert.claimedBy ? '<@' + alert.claimedBy + '>' : 'Unclaimed ticket') +
-            ' • First staff response overdue (' + priority + ').', allowedMentions: { users: alert.claimedBy ? [alert.claimedBy] : [] } });
+          await channel.send({ content: (mention ? '<@&' + mention + '> ' : '') + (alert.claimedBy ? '<@' + alert.claimedBy + '>' : 'Unclaimed ticket') +
+            ' • First staff response overdue (' + priority + ').', allowedMentions: { roles: mention ? [mention] : [], users: alert.claimedBy ? [alert.claimedBy] : [] } });
         } catch (error) { logger.error('SLA notification failed', error); }
       }
     }

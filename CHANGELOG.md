@@ -74,3 +74,4 @@
 * **Link related tickets**. /ticket link stores a one way staff reference in /ticket info. It grants no channel access.
 * **Consolidate duplicate tickets**. /ticket merge closes the duplicate and links it from the destination. Requires matching owner, category and guests. Conversations stay separate.
 * **Collect private feedback**. After rating, the owner may use /ticket feedback once. Staff can see feedback via /ticket info while closed.
+* **Escalate overdue tickets**. Choose /setup escalation with SLA enabled. Grant that role channel access separately. A missed first response alerts the role and sets Escalated.
