@@ -358,6 +358,8 @@ export const ticketService = {
       // Refresh Welcome Message Embed
       await this.refreshWelcomeMessage(updatedTicket, channel);
 
+      await channel.send({ content: '<@' + updatedTicket.userId + '> Your ticket has been assigned to <@' + member.id + '>.',
+        allowedMentions: { users: [updatedTicket.userId] } }).catch(error => logger.warn('Claim notice failed', error.message));
       return updatedTicket;
     });
   },

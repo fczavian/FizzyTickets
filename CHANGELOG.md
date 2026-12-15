@@ -70,3 +70,4 @@
 * **Guard claim release**. A competing assignment or closure invalidates unclaim requests. Only the current handler or an administrator may release a claim.
 * **Respect reopening restrictions**. Reopening observes blacklist and active ticket limits.
 * **Notify transferred staff**. The new handler receives a direct mention on transfer.
+* **Notify ticket owners**. The owner receives a mention when staff claim their ticket.
