@@ -57,3 +57,10 @@ test('five long responses fit one Discord embed', () => {
   assert(embed.length <= 6000);
   assert.equal(embed.data.fields.filter(f => f.value.length === 1000).length, 5);
 });
+
+import { fetchTicketChannel } from '../src/services/inactivityService.js';
+test('only Discord Unknown Channel confirms deletion', async () => {
+  const client = code => ({ channels: { fetch: async () => { throw Object.assign(Error('lookup'), { code }); } } });
+  assert.equal(await fetchTicketChannel(client(10003), 'a'), null);
+  for (const code of [403, 50001, 503]) await assert.rejects(fetchTicketChannel(client(code), 'a'));
+});

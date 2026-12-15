@@ -41,7 +41,18 @@ export function stopInactivityMonitor() {
   }
 }
 
-async function processInactiveTickets(client) {
+export async function fetchTicketChannel(client, id) {
+  try {
+    const channel = await client.channels.fetch(id);
+    if (!channel) throw Error('Channel lookup returned no result');
+    return channel;
+  } catch (error) {
+    if (error.code === 10003) return null;
+    throw error;
+  }
+}
+
+export async function processInactiveTickets(client) {
   // 0. Process expired pending close requests first
   if (config.features.closeRequest?.enabled) {
     const expiredCloseRequests = await Ticket.find({
@@ -51,7 +62,7 @@ async function processInactiveTickets(client) {
 
     for (const ticket of expiredCloseRequests) {
       try {
-        const channel = await client.channels.fetch(ticket.channelId).catch(() => null);
+        const channel = await fetchTicketChannel(client, ticket.channelId);
         if (!channel) {
           ticket.status = 'CLOSED';
           ticket.closedAt = new Date();
@@ -103,7 +114,7 @@ async function processInactiveTickets(client) {
 
   for (const ticket of ticketsToClose) {
     try {
-      const channel = await client.channels.fetch(ticket.channelId).catch(() => null);
+      const channel = await fetchTicketChannel(client, ticket.channelId);
       if (!channel) {
         // Channel was deleted externally, mark closed
         ticket.status = 'CLOSED';
@@ -136,7 +147,7 @@ async function processInactiveTickets(client) {
 
   for (const ticket of ticketsToWarn) {
     try {
-      const channel = await client.channels.fetch(ticket.channelId).catch(() => null);
+      const channel = await fetchTicketChannel(client, ticket.channelId);
       if (!channel) continue;
 
       const remainingHours = Math.max(1, autoCloseHours - warningHours);
