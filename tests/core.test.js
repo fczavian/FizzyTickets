@@ -96,3 +96,10 @@ test('panel boundaries', () => {
   assert.equal(buildPanel({categories},guild).components.length,5);
   assert.throws(()=>buildPanel({categories:[...categories,categories[0]]},guild));
 });
+
+import { transcriptService } from '../src/services/transcriptService.js';
+test('concurrent transcript requests share a render', async t => {
+  const render = t.mock.method(transcriptService, 'render', async () => null);
+  await Promise.all([1,2].map(() => transcriptService.generateTranscript({id:'c'})));
+  assert.equal(render.mock.callCount(),1);
+});

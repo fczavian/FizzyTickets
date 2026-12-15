@@ -4,8 +4,19 @@ import { GuildConfig } from '../models/GuildConfig.js';
 import { config } from '../config/config.js';
 import { logger } from '../utils/logger.js';
 
+let queue = Promise.resolve();
+const pending = new Map();
+
 export const transcriptService = {
-  async generateTranscript(channel) {
+  generateTranscript(channel) {
+    if (pending.has(channel.id)) return pending.get(channel.id);
+    const job = queue.then(() => this.render(channel)).finally(() => pending.delete(channel.id));
+    pending.set(channel.id, job);
+    queue = job.catch(() => null);
+    return job;
+  },
+
+  async render(channel) {
     try {
       let attachment = await discordTranscripts.createTranscript(channel, {
         limit: -1,
