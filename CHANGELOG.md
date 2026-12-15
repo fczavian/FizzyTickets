@@ -51,3 +51,4 @@
 * **Customize transcript filenames**. Use {channel} and {id} in features.transcripts.filename. Unsafe characters are replaced.
 * **Disclose AI intake**. Enabled servers display AI intake notices in the form and welcome message.
 * **Offer human support**. Use Talk to a human immediately. Manual escalation skips a new provider summary request.
+* **Bound AI requests**. Timeouts also cover reading response bodies. Provider errors omit raw response text.

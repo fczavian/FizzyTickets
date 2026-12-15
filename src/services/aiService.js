@@ -109,14 +109,7 @@ function isTextAttachment(att) {
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  timer.unref?.();
-  try {
-    return await fetch(url, { ...options, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
+  return fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
 }
 
 export const aiService = {
@@ -362,8 +355,8 @@ export const aiService = {
       );
 
       if (!res.ok) {
-        const errText = await res.text().catch(() => '');
-        const error = new Error(`FizzyAI HTTP ${res.status}: ${truncateText(errText, 200)}`);
+        await res.body?.cancel();
+        const error = new Error(`FizzyAI HTTP ${res.status}`);
         error.status = res.status;
         throw error;
       }
