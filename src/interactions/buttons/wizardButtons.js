@@ -219,6 +219,9 @@ export async function handleWizardButton(interaction) {
 
     const slug = temp.id || temp.label.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || `cat-${Date.now()}`;
 
+    if (!temp.id && (guildConfig.categories.length >= 25 || guildConfig.categories.some(c => c.id === slug))) {
+      return interaction.reply({ content: 'Use a unique name and no more than 25 categories.', flags: MessageFlags.Ephemeral });
+    }
     const finalQuestions = (temp.questions && temp.questions.length > 0)
       ? temp.questions
       : [

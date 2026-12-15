@@ -40,3 +40,4 @@
 * **Filter reporting periods**. Use /ticket-stats days:1 for the past day or days:30 for a rolling month. Filters use creation dates.
 * **Expire wizard drafts**. Unused category drafts expire after 15 minutes.
 * **Expand category roles**. Select up to five support roles for each category or leave empty to use global roles.
+* **Validate category limits**. Avoid duplicate slugs and more than 25 choices on one panel.
