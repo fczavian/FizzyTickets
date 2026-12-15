@@ -102,3 +102,4 @@
 * **Recover failed reminders**. Follow ups use a ten minute retry lease. A newer scheduled reminder takes precedence.
 * **Retry missed escalations**. Failed escalations become eligible again. A successful alert respects intervening workflow changes.
 * **Correct AI escalation counts**. Claims count as AI handoffs only when intake was active.
+* **Recheck AI consent**. Each completion attempt checks the server and category again. Authentication or quota failures no longer trigger image retries.

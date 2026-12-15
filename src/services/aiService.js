@@ -133,7 +133,7 @@ export const aiService = {
           forceEscalate: false
         });
 
-        const rawReply = await this.requestChatCompletion(channel.guild.id, messages);
+        const rawReply = await this.requestChatCompletion(fresh, messages);
         const decision = parseAiDecision(rawReply, { forceEscalate: false });
 
         // Re-check DB state in case staff claimed/replied/closed while AI was generating
@@ -252,7 +252,7 @@ export const aiService = {
           forceEscalate
         });
 
-        const rawReply = await this.requestChatCompletion(channel.guild.id, messages);
+        const rawReply = await this.requestChatCompletion(ticket, messages);
         const decision = parseAiDecision(rawReply, { forceEscalate });
 
         // Re-check DB state in case staff claimed/replied/closed during the HTTP call
@@ -376,7 +376,7 @@ export const aiService = {
             category,
             forceEscalate: true
           });
-          const raw = await this.requestChatCompletion(channel.guild.id, messages, 10000);
+          const raw = await this.requestChatCompletion(freshTicket, messages, 10000);
           const decision = parseAiDecision(raw, { forceEscalate: true });
           finalSummary = decision.summary;
         } catch {

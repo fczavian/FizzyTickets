@@ -1,4 +1,5 @@
 import { logger } from "../utils/logger.js";
+import { GuildConfig } from '../models/GuildConfig.js';
 import { config } from '../config/config.js';
 import { consume } from '../models/AiUsage.js';
 
@@ -51,14 +52,19 @@ export const aiClient = {
     }
   },
 
-  async requestChatCompletion(guildId, messages, timeoutMs = config.features.ai.timeoutMs || 25000) {
+  async requestChatCompletion(ticket, messages, timeoutMs = config.features.ai.timeoutMs || 25000) {
     if (!this.isConfigured()) {
       throw new Error('FizzyAI is not configured.');
     }
 
     const endpoint = `${config.ai.baseUrl}/chat/completions`;
     const callApi = async (payloadMessages) => {
-      await consume(guildId, config.features.ai.dailyLimit);
+      const permitted = await GuildConfig.exists({
+        guildId: ticket.guildId, 'aiSettings.consent': true,
+        categories: { $elemMatch: { id: ticket.categoryId, ai: { $ne: false } } }
+      });
+      if (!permitted) throw Error('AI disabled for this category');
+      await consume(ticket.guildId, config.features.ai.dailyLimit);
       const res = await fetchWithTimeout(
         endpoint,
         {
@@ -96,7 +102,7 @@ export const aiClient = {
     } catch (error) {
       // If multimodal image_url caused a 4xx, retry once with text-only fallback
       const hasMultimodal = messages.some((m) => Array.isArray(m.content));
-      if (hasMultimodal && error.status >= 400 && error.status < 500) {
+      if (hasMultimodal && [400, 415, 422].includes(error.status)) {
         logger.warn(`FizzyAI rejected multimodal payload (${error.message}); retrying text-only.`);
         const textOnlyMessages = messages.map((m) => {
           if (!Array.isArray(m.content)) return m;
