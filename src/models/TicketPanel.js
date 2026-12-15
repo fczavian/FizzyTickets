@@ -15,6 +15,9 @@ const TicketPanelSchema = new mongoose.Schema({
     required: true,
     unique: true
   },
+  overrides: {
+    title: String, description: String, ids: { type: [String], default: undefined }
+  },
   title: {
     type: String,
     default: 'Support Ticket System'
