@@ -9,6 +9,8 @@ export default {
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand(s => s.setName('refresh').setDescription('refresh a deployed panel')
       .addStringOption(o => o.setName('message').setDescription('Panel message ID').setRequired(true)))
+    .addSubcommand(s => s.setName('remove').setDescription('remove a deployed panel')
+      .addStringOption(o => o.setName('message').setDescription('Panel message ID').setRequired(true)))
     .addSubcommand(s => s.setName('preview').setDescription('Preview current settings')),
   async execute(i) {
     await i.deferReply({ flags: MessageFlags.Ephemeral });
@@ -21,6 +23,12 @@ export default {
       record = await TicketPanel.findOne({ guildId, messageId: i.options.getString('message') });
       if (!record) return i.editReply('Unknown panel. Copy the panel message ID.');
       channel = await i.guild.channels.fetch(record.channelId);
+    }
+    if (action === 'remove') {
+      try { await channel.messages.delete(record.messageId); }
+      catch (error) { if (error.code !== 10008) throw error; }
+      await record.deleteOne();
+      return i.editReply('Panel removed.');
     }
     if (!settings?.categories?.length) return i.editReply('Add categories with /setup first.');
     const { title, description, panelEmbed, components } = buildPanel(settings, i.guild);

@@ -43,3 +43,4 @@
 * **Validate category limits**. Avoid duplicate slugs and more than 25 choices on one panel.
 * **Preview ticket panels**. Admins can inspect a disabled private panel with /panel preview.
 * **Refresh ticket panels**. Use /panel refresh with the message ID of a panel deployed in this server.
+* **Remove ticket panels**. Use /panel remove with the message ID of a panel deployed in this server.
