@@ -50,7 +50,7 @@ export default {
       { name: 'Average first reply', value: minutes(stats.response) },
       { name: 'Average rating', value: stats.score?.toFixed(2) || 'No ratings' },
       { name: 'SLA alerts', value: String(stats.late || 0) },
-      { name: 'Tickets ever reopened', value: String(stats.reopened || 0) },
+      { name: 'Tickets ever reopened', value: stats.total ? stats.reopened + ' (' + (100 * stats.reopened / stats.total).toFixed(1) + '%)' : 'No data' },
       { name: 'AI escalations', value: String(stats.ai || 0) },
       { name: 'Average resolution', value: minutes(stats.resolution) },
       { name: 'Top categories', value: data.categories.map(c => c._id + ' • ' + c.count).join('\n').slice(0,1024) || 'No data' },

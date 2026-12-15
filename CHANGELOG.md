@@ -120,3 +120,4 @@
 * **Coordinate ticket reopening**. Within a process, reopening now shares locks with ticket creation and deletion.
 * **Coordinate guest changes**. Guest changes reload active state under the ticket lock before changing access.
 * **Reject stale AI controls**. Manual handoff only applies to active intake sessions.
+* **Measure reopening rate**. The report shows the percentage of selected tickets that reopened at least once.
