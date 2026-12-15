@@ -84,7 +84,7 @@ export const transferService = {
       const formattedCounter = String(freshTicket.ticketNumber).padStart(4, '0');
       await channel.setTopic(
         `Ticket #${formattedCounter} | Claimed by: ${targetMember.user.tag}`
-      ).catch(() => {});
+      ).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
 
       await this.refreshWelcomeMessage(freshTicket, channel);
 
@@ -178,7 +178,7 @@ export const transferService = {
       );
 
       for (const roleId of rolesToRemove) {
-        await channel.permissionOverwrites.delete(roleId).catch(() => {});
+        await channel.permissionOverwrites.delete(roleId).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
       }
 
       const restrictOtherStaff = Boolean(config.features.claiming.restrictToClaimerOnly && freshTicket.claimedBy);
@@ -193,7 +193,7 @@ export const transferService = {
           AttachFiles: true,
           EmbedLinks: true,
           ManageMessages: true
-        }).catch(() => {});
+        }).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
       }
 
       // Re-assert creator and addedUsers access defensively
@@ -205,7 +205,7 @@ export const transferService = {
           ReadMessageHistory: true,
           AttachFiles: true,
           EmbedLinks: true
-        }).catch(() => {});
+        }).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
       }
 
       // 3. Cross-department claimer check: unclaim if claimer cannot manage the new category
@@ -263,7 +263,7 @@ export const transferService = {
         const claimerUser = await channel.client.users.fetch(freshTicket.claimedBy).catch(() => null);
         if (claimerUser) topicParts.push(`Claimed by: ${claimerUser.tag}`);
       }
-      await channel.setTopic(topicParts.join(' | ')).catch(() => {});
+      await channel.setTopic(topicParts.join(' | ')).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
 
       await this.refreshWelcomeMessage(freshTicket, channel);
 

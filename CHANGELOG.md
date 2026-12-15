@@ -97,3 +97,4 @@
 * **Fix AI fallback logging**. Image rejection can retry as text with a diagnostic log.
 * **Exercise server commands**. Integration checks cover setup preferences, partial creation failure, ticket operations, AI budgets and reporting.
 * **Serialize closure decisions**. Confirmation, expiration and refusal compete for the same request. Closure state and timer cleanup are saved together.
+* **Report permission errors**. Closure identifies incomplete posting restrictions. Assignment and transfer errors include channel IDs in logs.

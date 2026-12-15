@@ -18,7 +18,7 @@ export const assignmentService = {
       if (newClaimerId) {
         for (const roleId of allSupportIds) {
           if (channel.permissionOverwrites.cache.has(roleId)) {
-            await channel.permissionOverwrites.edit(roleId, { SendMessages: false }).catch(() => {});
+            await channel.permissionOverwrites.edit(roleId, { SendMessages: false }).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
           }
         }
         await channel.permissionOverwrites.edit(newClaimerId, {
@@ -28,11 +28,11 @@ export const assignmentService = {
           AttachFiles: true,
           EmbedLinks: true,
           ManageMessages: true
-        }).catch(() => {});
+        }).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
       } else {
         for (const roleId of allSupportIds) {
           if (channel.permissionOverwrites.cache.has(roleId)) {
-            await channel.permissionOverwrites.edit(roleId, { SendMessages: true }).catch(() => {});
+            await channel.permissionOverwrites.edit(roleId, { SendMessages: true }).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
           }
         }
       }
@@ -44,7 +44,7 @@ export const assignmentService = {
       oldClaimerId !== ticket.userId &&
       !(ticket.addedUsers || []).includes(oldClaimerId)
     ) {
-      await channel.permissionOverwrites.delete(oldClaimerId).catch(() => {});
+      await channel.permissionOverwrites.delete(oldClaimerId).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
     }
   },
 
@@ -104,7 +104,7 @@ export const assignmentService = {
       // Update Channel Topic
       await channel.setTopic(
         `Ticket #${String(updatedTicket.ticketNumber).padStart(4, '0')} | Claimed by: ${member.user.tag}`
-      ).catch(() => {});
+      ).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
 
       // Refresh Welcome Message Embed
       await this.refreshWelcomeMessage(updatedTicket, channel);
@@ -163,7 +163,7 @@ export const assignmentService = {
       // Update Channel Topic
       await channel.setTopic(
         `Ticket #${String(updatedTicket.ticketNumber).padStart(4, '0')} | Unclaimed`
-      ).catch(() => {});
+      ).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
 
       // Refresh Welcome Message Embed
       await this.refreshWelcomeMessage(updatedTicket, channel);

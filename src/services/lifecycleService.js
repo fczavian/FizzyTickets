@@ -64,15 +64,14 @@ export const lifecycleService = {
       await aiService.disableLastIntakePrompt(channel, aiPromptMsgId);
     }
 
-    // Revoke ticket creator write permissions
-    await channel.permissionOverwrites.edit(freshTicket.userId, {
-      SendMessages: false
-    }).catch(() => {});
-
-    for (const addedId of freshTicket.addedUsers) {
-      await channel.permissionOverwrites.edit(addedId, {
-        SendMessages: false
-      }).catch(() => {});
+    const failed = [];
+    for (const id of new Set([freshTicket.userId, ...freshTicket.addedUsers])) {
+      try {
+        await channel.permissionOverwrites.edit(id, { SendMessages: false });
+      } catch (error) {
+        failed.push(id);
+        logger.error('Cannot revoke posting permission in ' + channel.id, error);
+      }
     }
 
     // Generate HTML Transcript and dispatch to log channel and DM
@@ -86,7 +85,7 @@ export const lifecycleService = {
     const closedEmbed = new EmbedBuilder()
       .setColor('#ED4245')
       .setTitle('🔒 Ticket Closed')
-      .setFooter({ text: 'Transcript • ' + delivery })
+      .setFooter({ text: 'Transcript • ' + delivery + (failed.length ? ' • Check posting permissions for ' + failed.length + ' participants' : '') })
       .setDescription(
         `This ticket was closed by <@${closedByUser.id}>.\n` +
         `**Reason:** ${reason}`
