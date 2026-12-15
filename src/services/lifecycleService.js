@@ -270,7 +270,12 @@ export const lifecycleService = {
     });
   },
 
-  async reopenTicket({ ticket, channel, reopenedByUser }) {
+  async reopenTicket(args) {
+    return withLock('create_ticket_' + args.ticket.guildId + '_' + args.ticket.userId,
+      () => withLock('ticket_state_' + args.ticket.channelId, () => this.reopenUnderLock(args)));
+  },
+
+  async reopenUnderLock({ ticket, channel, reopenedByUser }) {
     if (!config.features.reopen.enabled) {
       throw new Error('Ticket reopening is disabled.');
     }
