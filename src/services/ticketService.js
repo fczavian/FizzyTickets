@@ -80,6 +80,10 @@ export const ticketService = {
         guildId: guild.id, userId: member.id, categoryId, status: { $in: ['OPEN','CLAIMED','REOPENED'] }
       }) >= category.limit) throw Error('Category ticket limit reached.');
 
+      if (config.features.cooldowns.enabled && category.cooldown && await Ticket.exists({
+        guildId: guild.id, userId: member.id, categoryId, createdAt: { $gt: new Date(Date.now() - category.cooldown * 1000) }
+      })) throw Error('Please wait before opening another ticket in this category.');
+
       // 5. Increment counter atomically
       const updatedConfig = await GuildConfig.findOneAndUpdate(
         { guildId: guild.id },

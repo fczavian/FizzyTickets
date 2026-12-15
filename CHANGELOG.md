@@ -54,3 +54,4 @@
 * **Bound AI requests**. Timeouts also cover reading response bodies. Provider errors omit raw response text.
 * **Preserve category identity**. Renaming keeps IDs stable. New names must produce a unique ID and long previews are clipped.
 * **Add category limits**. Run /category to list IDs. Set limit with /category id and limit. Server limits still apply.
+* **Add category cooldowns**. Set /category cooldown in seconds. It applies alongside the server cooldown.

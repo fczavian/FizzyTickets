@@ -6,6 +6,7 @@ export default {
   data: new SlashCommandBuilder().setName('category').setDescription('Adjust a support category')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addIntegerOption(o => o.setName('limit').setDescription('Maximum simultaneous tickets per user, 0 disables').setMinValue(0).setMaxValue(20))
+    .addIntegerOption(o => o.setName('cooldown').setDescription('Additional cooldown in seconds').setMinValue(0).setMaxValue(3600))
     .addStringOption(o => o.setName('id').setDescription('Category ID, omit to list').setMaxLength(60)),
   async execute(i) {
     await i.deferReply({ flags: MessageFlags.Ephemeral });

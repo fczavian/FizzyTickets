@@ -25,6 +25,7 @@ const QuestionSchema = new mongoose.Schema({
 }, { _id: false });
 
 const CategorySchema = new mongoose.Schema({
+  cooldown: Number,
   limit: Number,
   id: {
     type: String,
