@@ -125,6 +125,7 @@ features:
 
   # FizzyAI Ticket Intake & Escalation
   ai:
+    dailyLimit: 100
     allowTextFiles: false
     allowImages: false
     enabled: true

@@ -12,6 +12,8 @@ import { withLock } from '../utils/lock.js';
 import { canManageTicket } from '../utils/permissionChecker.js';
 import { logger } from '../utils/logger.js';
 
+import { consume } from '../models/AiUsage.js';
+
 const pendingTimers = new Map();
 const IMAGE_EXT_REGEX = /\.(png|jpe?g|webp|gif)$/i;
 const TEXT_EXT_REGEX = /\.(txt|log|json|ya?ml|csv|md|err|stacktrace)$/i;
@@ -331,13 +333,14 @@ export const aiService = {
     return messages;
   },
 
-  async requestChatCompletion(messages, timeoutMs = config.features.ai.timeoutMs || 25000) {
+  async requestChatCompletion(guildId, messages, timeoutMs = config.features.ai.timeoutMs || 25000) {
     if (!this.isConfigured()) {
       throw new Error('FizzyAI is not configured.');
     }
 
     const endpoint = `${config.ai.baseUrl}/chat/completions`;
     const callApi = async (payloadMessages) => {
+      await consume(guildId, config.features.ai.dailyLimit);
       const res = await fetchWithTimeout(
         endpoint,
         {
@@ -437,7 +440,7 @@ export const aiService = {
           forceEscalate: false
         });
 
-        const rawReply = await this.requestChatCompletion(messages);
+        const rawReply = await this.requestChatCompletion(channel.guild.id, messages);
         const decision = parseAiDecision(rawReply, { forceEscalate: false });
 
         // Re-check DB state in case staff claimed/replied/closed while AI was generating
@@ -556,7 +559,7 @@ export const aiService = {
           forceEscalate
         });
 
-        const rawReply = await this.requestChatCompletion(messages);
+        const rawReply = await this.requestChatCompletion(channel.guild.id, messages);
         const decision = parseAiDecision(rawReply, { forceEscalate });
 
         // Re-check DB state in case staff claimed/replied/closed during the HTTP call
@@ -680,7 +683,7 @@ export const aiService = {
             category,
             forceEscalate: true
           });
-          const raw = await this.requestChatCompletion(messages, 10000);
+          const raw = await this.requestChatCompletion(channel.guild.id, messages, 10000);
           const decision = parseAiDecision(raw, { forceEscalate: true });
           finalSummary = decision.summary;
         } catch {

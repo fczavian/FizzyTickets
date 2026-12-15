@@ -125,6 +125,7 @@ export const config = {
     ai: {
       enabled: rawConfig.features?.ai?.enabled ?? true,
       allowImages: rawConfig.features?.ai?.allowImages === true,
+      dailyLimit: rawConfig.features?.ai?.dailyLimit ?? 100,
       allowTextFiles: rawConfig.features?.ai?.allowTextFiles === true,
       timeoutMs: rawConfig.features?.ai?.timeoutMs ?? 25000,
       maxIntakeTurns: rawConfig.features?.ai?.maxIntakeTurns ?? 8,

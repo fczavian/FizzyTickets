@@ -65,3 +65,4 @@
 * **Add AI suggest**. Use /ai suggest for a private suggestion. Staff review output before sharing.
 * **Add AI classify**. Use /ai classify for a private suggestion. Staff review output before sharing.
 * **Add AI rewrite**. Use /ai rewrite for a private suggestion. Staff review output before sharing.
+* **Limit AI requests**. features.ai.dailyLimit caps completion attempts per server each UTC day. Retries consume budget.
