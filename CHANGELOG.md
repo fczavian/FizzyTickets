@@ -128,3 +128,4 @@
 * **Expand transcript metadata**. The staff receipt includes the channel name, last support status and reopen indicator.
 * **Respect zero cooldown**. Global cooldown defaults to 15 seconds. Set zero to disable it independently of category cooldowns.
 * **Document deployment and migration**. README and operator instructions cover automatic registration, installation, permissions, setup, staging and rollback.
+* **Document configuration options**. See docs/configuration.md for examples, defaults, dependencies and units.
