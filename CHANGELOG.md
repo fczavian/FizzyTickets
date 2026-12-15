@@ -37,3 +37,4 @@
 * **Report sla alerts**. SLA alerts appears in /ticket-stats.
 * **Report tickets ever reopened**. Tickets ever reopened appears in /ticket-stats.
 * **Report ai escalations**. AI escalations appears in /ticket-stats.
+* **Filter reporting periods**. Use /ticket-stats days:1 for the past day or days:30 for a rolling month. Filters use creation dates.

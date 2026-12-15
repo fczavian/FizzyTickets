@@ -6,7 +6,8 @@ import { isTicketStaff } from '../../utils/permissionChecker.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('ticket-stats')
-    .setDescription('View server ticket statistics and performance metrics'),
+    .setDescription('View server ticket statistics and performance metrics')
+    .addIntegerOption(o => o.setName('days').setDescription('Filter by creation date, trailing days').setMinValue(1).setMaxValue(3650)),
 
   async execute(interaction) {
     const isStaff = await isTicketStaff(interaction.member);
@@ -19,8 +20,9 @@ export default {
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const guildId = interaction.guild.id;
+    const days = interaction.options.getInteger('days');
     const [data] = await Ticket.aggregate([
-      { $match: { guildId } },
+      { $match: days ? { guildId, createdAt: { $gte: new Date(Date.now() - days * 86400000) } } : { guildId } },
       { $facet: {
         totals: [{ $group: {
           _id: null, total: { $sum: 1 },
