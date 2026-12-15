@@ -169,6 +169,7 @@ export default {
         {
           $set: {
             'aiSettings.enabled': enabled,
+            'aiSettings.consent': enabled,
             'aiSettings.updatedBy': interaction.user.id,
             'aiSettings.updatedAt': new Date()
           }
@@ -190,7 +191,7 @@ export default {
       await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
       const guildConfig = await GuildConfig.findOne({ guildId: interaction.guild.id }).select('aiSettings').lean();
-      const guildEnabled = guildConfig?.aiSettings?.enabled !== false;
+      const guildEnabled = guildConfig?.aiSettings?.consent === true;
       const prompt = guildConfig?.aiSettings?.systemPrompt || '';
 
       const statusText = [

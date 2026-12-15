@@ -261,3 +261,5 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 ## Development
 
 Run `npm test` for regressions or `npm run check` for syntax and tests. See the [changelog](CHANGELOG.md) for upgrade notes.
+
+**AI migration** Existing servers must run `/ai toggle enabled:True` to opt in again. The provider receives form text and recent customer messages. Never share credentials.

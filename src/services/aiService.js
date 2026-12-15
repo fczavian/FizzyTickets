@@ -121,7 +121,7 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
 
 export const aiService = {
   isConfigured() {
-    return Boolean(config.features.ai.enabled && config.ai.baseUrl && config.ai.apiKey);
+    return Boolean(config.features.ai.enabled && config.ai.baseUrl && config.ai.apiKey && !config.ai.apiKey.startsWith('YOUR_'));
   },
 
   async checkHealth() {
@@ -417,7 +417,7 @@ export const aiService = {
   },
 
   async handleInitialIntake({ ticket, channel, guildConfig, category }) {
-    if (!this.isConfigured() || guildConfig?.aiSettings?.enabled === false) {
+    if (!this.isConfigured() || guildConfig?.aiSettings?.consent !== true) {
       return;
     }
 
@@ -543,7 +543,7 @@ export const aiService = {
         if (ticket.status === 'CLOSED' || ticket.status === 'CLOSING') return;
 
         const guildConfig = await GuildConfig.findOne({ guildId: channel.guild.id }).lean();
-        if (guildConfig?.aiSettings?.enabled === false) return;
+        if (guildConfig?.aiSettings?.consent !== true) return;
 
         const category = guildConfig?.categories?.find((c) => c.id === ticket.categoryId) || null;
         const maxTurns = config.features.ai.maxIntakeTurns || 6;
@@ -676,7 +676,7 @@ export const aiService = {
       const category = guildConfig?.categories?.find((c) => c.id === freshTicket.categoryId) || null;
 
       let finalSummary = String(summary || '').trim();
-      if (!finalSummary && this.isConfigured() && guildConfig?.aiSettings?.enabled !== false) {
+      if (!finalSummary && this.isConfigured() && guildConfig?.aiSettings?.consent === true) {
         try {
           const messages = await this.buildConversationMessages({
             ticket: freshTicket,

@@ -180,6 +180,7 @@ const GuildConfigSchema = new mongoose.Schema({
     default: []
   },
   aiSettings: {
+    consent: { type: Boolean, default: false },
     enabled: {
       type: Boolean,
       default: true

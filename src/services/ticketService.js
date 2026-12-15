@@ -206,7 +206,7 @@ export const ticketService = {
         ticketDoc.welcomeMessageId = welcomeMessage.id;
 
         // Enable FizzyAI intake if configured and enabled for this server
-        const aiActive = aiService.isConfigured() && guildConfig.aiSettings?.enabled !== false;
+        const aiActive = aiService.isConfigured() && guildConfig.aiSettings?.consent === true;
         if (aiActive) {
           ticketDoc.aiIntakeActive = true;
           ticketDoc.aiEscalated = false;
