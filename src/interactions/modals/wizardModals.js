@@ -43,7 +43,7 @@ export async function handleWizardModal(interaction) {
       draft.tempCategory = { questions: [] };
     }
 
-    draft.tempCategory.id = slug;
+    if (!draft.tempCategory.editing) draft.tempCategory.id = slug;
     draft.tempCategory.label = name;
     draft.tempCategory.emoji = emoji;
     draft.tempCategory.description = description;

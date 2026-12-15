@@ -89,6 +89,7 @@ export async function handleWizardSelect(interaction) {
       emoji: category.emoji || '🎫',
       description: category.description || '',
       questions: category.questions ? JSON.parse(JSON.stringify(category.questions)) : [],
+      editing: true,
       supportRoleIds: category.supportRoleIds || [],
       channelCategoryId: category.channelCategoryId || null
     };

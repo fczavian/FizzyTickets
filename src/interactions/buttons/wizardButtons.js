@@ -219,7 +219,7 @@ export async function handleWizardButton(interaction) {
 
     const slug = temp.id || temp.label.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || `cat-${Date.now()}`;
 
-    if (!temp.id && (guildConfig.categories.length >= 25 || guildConfig.categories.some(c => c.id === slug))) {
+    if (!temp.editing && (guildConfig.categories.length >= 25 || guildConfig.categories.some(c => c.id === slug))) {
       return interaction.reply({ content: 'Use a unique name and no more than 25 categories.', flags: MessageFlags.Ephemeral });
     }
     const finalQuestions = (temp.questions && temp.questions.length > 0)
@@ -233,7 +233,10 @@ export async function handleWizardButton(interaction) {
           }
         ];
 
+    const previous = guildConfig.categories.find(c => c.id === slug);
+    if (temp.editing && !previous) return interaction.reply({ content: 'Category removed. Restart /setup.', flags: MessageFlags.Ephemeral });
     const newCategory = {
+      ...previous?.toObject(),
       id: slug,
       label: temp.label.trim(),
       emoji: temp.emoji || '🎫',
@@ -243,8 +246,8 @@ export async function handleWizardButton(interaction) {
       modalDescriptionLabel: finalQuestions[1]?.label || 'Detailed Description',
       supportRoleIds: temp.supportRoleIds || [],
       channelCategoryId: temp.channelCategoryId || null,
-      namingFormat: `${slug}-{counter}`,
-      defaultPriority: 'MEDIUM'
+      namingFormat: previous?.namingFormat || `${slug}-{counter}`,
+      defaultPriority: previous?.defaultPriority || 'MEDIUM'
     };
 
     // Remove any existing category with same id

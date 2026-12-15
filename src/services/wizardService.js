@@ -141,7 +141,7 @@ export const wizardService = {
         'Manage the buttons and categories that appear on your ticket panel.\n' +
         'Click **Add Category** to create a new one, or select a category below to **Edit** or **Delete**.'
       )
-      .addFields({ name: 'Active Categories', value: categoryList, inline: false })
+      .addFields({ name: 'Active Categories', value: categoryList.slice(0,1024), inline: false })
       .setFooter({ text: 'Step 2/3: Ticket Categories' });
 
     const buttonRow = new ActionRowBuilder().addComponents(

@@ -52,3 +52,4 @@
 * **Disclose AI intake**. Enabled servers display AI intake notices in the form and welcome message.
 * **Offer human support**. Use Talk to a human immediately. Manual escalation skips a new provider summary request.
 * **Bound AI requests**. Timeouts also cover reading response bodies. Provider errors omit raw response text.
+* **Preserve category identity**. Renaming keeps IDs stable. New names must produce a unique ID and long previews are clipped.
