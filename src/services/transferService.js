@@ -63,6 +63,7 @@ export const transferService = {
       }
 
       const oldClaimerId = freshTicket.claimedBy;
+      freshTicket.aiIntakeActive = false;
       freshTicket.claimedBy = targetMember.id;
       freshTicket.status = 'CLAIMED';
       freshTicket.lastActivityAt = new Date();
@@ -274,6 +275,7 @@ export const transferService = {
       }
 
       // 5. Persist DB state & refresh UI
+      freshTicket.aiIntakeActive = false;
       freshTicket.categoryId = newCategory.id;
       freshTicket.lastActivityAt = new Date();
       freshTicket.inactivityWarningSent = false;

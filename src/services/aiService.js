@@ -75,7 +75,7 @@ export function parseAiDecision(rawText, { forceEscalate = false } = {}) {
 }
 
 export function resolveEscalationRoles(guildConfig, category) {
-  if (Array.isArray(category?.supportRoleIds) && category.supportRoleIds.length > 0) {
+  if (config.features.perCategoryRoles.enabled && Array.isArray(category?.supportRoleIds) && category.supportRoleIds.length > 0) {
     return [...new Set(category.supportRoleIds)];
   }
   if (Array.isArray(guildConfig?.supportRoleIds) && guildConfig.supportRoleIds.length > 0) {
@@ -178,7 +178,7 @@ export const aiService = {
     } catch (error) {
       logger.warn(`FizzyAI initial intake failed for ticket #${ticket.ticketNumber}: ${error.message}`);
       const latest = await Ticket.findOne({ channelId: channel.id }).catch(() => null);
-      if (latest && !latest.aiEscalated && latest.status !== 'CLOSED' && latest.status !== 'CLOSING') {
+      if (latest && latest.aiIntakeActive && !latest.aiEscalated && latest.status !== 'CLOSED' && latest.status !== 'CLOSING') {
         await this.escalateTicket({
           ticket: latest,
           channel,

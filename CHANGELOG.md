@@ -139,3 +139,4 @@
 * **Clarify shutdown logs**. Intentional database shutdown no longer logs an automatic reconnection warning.
 * **Format updated modules**. Updated JavaScript files follow the shared Prettier settings.
 * **Reject empty intake answers**. Required questions reject whitespace. Deleted categories return guidance before the form opens.
+* **End intake on transfer**. Changing handler or category stops ongoing automatic intake. AI handoff roles respect the category roles switch.
