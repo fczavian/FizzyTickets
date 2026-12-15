@@ -28,3 +28,4 @@
 * **Track human responses**. First and last human staff replies and the latest owner message are tracked separately. Bots are excluded.
 * **Protect waiting customers**. Automatic inactivity closure is restricted to Waiting for Customer and Resolved tickets. Owner replies cancel pending close requests.
 * **Schedule ticket reminders**. Use /ticket remind with 1 to 43200 minutes. Delivery occurs on the next monitor tick. A new timer replaces the previous one.
+* **Monitor response targets**. Enable features.sla for a single first response reminder per ticket. Held tickets skip alerts. Targets measure elapsed minutes since creation.

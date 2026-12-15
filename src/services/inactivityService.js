@@ -63,6 +63,23 @@ export async function processInactiveTickets(client) {
       logger.error('Follow up failed', error);
     }
   }
+  if (config.features.sla.enabled) {
+    const pending = { status: active, workflow: { $nin: ['On Hold','Resolved','Waiting for Customer'] },
+      slaAlertAt: null, firstStaffAt: null, closeRequestedAt: null };
+    for (const [priority, minutes] of Object.entries(config.features.sla.minutes)) {
+      const due = { ...pending, priority, createdAt: { $lte: new Date(Date.now() - minutes * 60000) } };
+      for (const item of await Ticket.find(due).limit(100)) {
+        try {
+          const channel = await fetchTicketChannel(client, item.channelId);
+          if (!channel) continue;
+          const alert = await Ticket.findOneAndUpdate({ ...due, _id: item._id }, { slaAlertAt: new Date() });
+          if (!alert) continue;
+          await channel.send({ content: (alert.claimedBy ? '<@' + alert.claimedBy + '>' : 'Unclaimed ticket') +
+            ' • First staff response overdue (' + priority + ').', allowedMentions: { users: alert.claimedBy ? [alert.claimedBy] : [] } });
+        } catch (error) { logger.error('SLA notification failed', error); }
+      }
+    }
+  }
   // 0. Process expired pending close requests first
   if (config.features.closeRequest?.enabled) {
     const expiredCloseRequests = await Ticket.find({

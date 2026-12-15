@@ -65,6 +65,10 @@ export const config = {
       saveToLogChannel: rawConfig.features?.transcripts?.saveToLogChannel ?? true,
       dmToUser: rawConfig.features?.transcripts?.dmToUser ?? true
     },
+    sla: {
+      enabled: rawConfig.features?.sla?.enabled === true,
+      minutes: { LOW: 60, MEDIUM: 30, HIGH: 15, URGENT: 5, ...rawConfig.features?.sla?.minutes }
+    },
     inactivity: {
       enabled: rawConfig.features?.inactivity?.enabled ?? true,
       checkIntervalMinutes: rawConfig.features?.inactivity?.checkIntervalMinutes || 10,
