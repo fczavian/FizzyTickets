@@ -168,67 +168,77 @@ export const ticketService = {
 
       const channel = await guild.channels.create(channelOptions);
 
-      // 9. Save Ticket document in MongoDB
-      const initialPriority = category.defaultPriority || config.features.priority.defaultPriority || 'MEDIUM';
-      const ticketDoc = await Ticket.create({
-        guildId: guild.id,
-        channelId: channel.id,
-        ticketNumber,
-        categoryId: category.id,
-        userId: member.id,
-        priority: initialPriority,
-        subject: subject || 'No subject provided',
-        description: description || 'No description provided',
-        answers: answers || [],
-        status: 'OPEN',
-        lastActivityAt: new Date()
-      });
+      try {
+        // 9. Save Ticket document in MongoDB
+        const initialPriority = category.defaultPriority || config.features.priority.defaultPriority || 'MEDIUM';
+        const ticketDoc = await Ticket.create({
+          guildId: guild.id,
+          channelId: channel.id,
+          ticketNumber,
+          categoryId: category.id,
+          userId: member.id,
+          priority: initialPriority,
+          subject: subject || 'No subject provided',
+          description: description || 'No description provided',
+          answers: answers || [],
+          status: 'OPEN',
+          lastActivityAt: new Date()
+        });
 
-      // 10. Send Welcome Embed with Action Buttons
-      const welcomeEmbed = embeds.ticketWelcome(ticketDoc, category, member.user);
-      const controlButtons = embeds.ticketControlButtons(ticketDoc);
+        // 10. Send Welcome Embed with Action Buttons
+        const welcomeEmbed = embeds.ticketWelcome(ticketDoc, category, member.user);
+        const controlButtons = embeds.ticketControlButtons(ticketDoc);
 
-      // Build staff mention list for initial alert (respecting mentionStaff toggle)
-      const shouldMentionStaff = guildConfig.mentionStaff !== false;
-      const staffPings = shouldMentionStaff
-        ? Array.from(staffRoleIds).map((id) => `<@&${id}>`).join(' ')
-        : '';
-      const mentionContent = staffPings ? `<@${member.id}> ${staffPings}` : `<@${member.id}>`;
+        // Build staff mention list for initial alert (respecting mentionStaff toggle)
+        const shouldMentionStaff = guildConfig.mentionStaff !== false;
+        const staffPings = shouldMentionStaff
+          ? Array.from(staffRoleIds).map((id) => `<@&${id}>`).join(' ')
+          : '';
+        const mentionContent = staffPings ? `<@${member.id}> ${staffPings}` : `<@${member.id}>`;
 
-      const welcomeMessage = await channel.send({
-        content: mentionContent,
-        embeds: [welcomeEmbed],
-        components: controlButtons
-      });
+        const welcomeMessage = await channel.send({
+          content: mentionContent,
+          embeds: [welcomeEmbed],
+          components: controlButtons
+        });
 
-      ticketDoc.welcomeMessageId = welcomeMessage.id;
+        ticketDoc.welcomeMessageId = welcomeMessage.id;
 
-      // Enable FizzyAI intake if configured and enabled for this server
-      const aiActive = aiService.isConfigured() && guildConfig.aiSettings?.enabled !== false;
-      if (aiActive) {
-        ticketDoc.aiIntakeActive = true;
-        ticketDoc.aiEscalated = false;
+        // Enable FizzyAI intake if configured and enabled for this server
+        const aiActive = aiService.isConfigured() && guildConfig.aiSettings?.enabled !== false;
+        if (aiActive) {
+          ticketDoc.aiIntakeActive = true;
+          ticketDoc.aiEscalated = false;
+        }
+
+        await ticketDoc.save();
+
+        // Record creation for cooldown tracking
+        rateLimiter.recordTicketCreation(guild.id, member.id);
+
+        if (aiActive) {
+          // Run async so ticket creation never hits Discord's 3-second interaction limit
+          void aiService
+            .handleInitialIntake({
+              ticket: ticketDoc,
+              channel,
+              guildConfig,
+              category
+            })
+            .catch((err) => logger.error(`Initial FizzyAI intake failed for #${formattedCounter}:`, err));
+        }
+
+        logger.info(`Created ticket #${formattedCounter} in channel #${channel.name} (${channel.id}) for ${member.user.tag}`);
+        return { ticket: ticketDoc, channel };
+      } catch (error) {
+        try {
+          await channel.delete('Ticket setup failed');
+          await Ticket.deleteOne({ channelId: channel.id });
+        } catch (cleanupError) {
+          logger.error('Review incomplete ticket ' + channel.id, cleanupError);
+        }
+        throw error;
       }
-
-      await ticketDoc.save();
-
-      // Record creation for cooldown tracking
-      rateLimiter.recordTicketCreation(guild.id, member.id);
-
-      if (aiActive) {
-        // Run async so ticket creation never hits Discord's 3-second interaction limit
-        void aiService
-          .handleInitialIntake({
-            ticket: ticketDoc,
-            channel,
-            guildConfig,
-            category
-          })
-          .catch((err) => logger.error(`Initial FizzyAI intake failed for #${formattedCounter}:`, err));
-      }
-
-      logger.info(`Created ticket #${formattedCounter} in channel #${channel.name} (${channel.id}) for ${member.user.tag}`);
-      return { ticket: ticketDoc, channel };
     });
   },
 
