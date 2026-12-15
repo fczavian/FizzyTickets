@@ -14,3 +14,7 @@ Use add, list, edit and remove. Only authors may change their own notes. List sh
 ### `/ticket status`
 
 Set support progress independently of assignment.
+
+### `/ticket timeline`
+
+Show the latest eight lifecycle changes.

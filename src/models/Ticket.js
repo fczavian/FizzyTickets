@@ -25,6 +25,7 @@ const TicketSchema = new mongoose.Schema({
     required: true,
     index: true
   },
+  timeline: [{ action: String, at: Date, actor: String }],
   workflow: { type: String, default: 'Open' },
   notes: [{ author: String, text: String, at: Date }],
   addedUsers: {
@@ -158,5 +159,24 @@ const TicketSchema = new mongoose.Schema({
 });
 
 TicketSchema.index({ guildId: 1, userId: 1, status: 1 });
+
+TicketSchema.pre('save', function () {
+  const fields = ['status','categoryId','priority','claimedBy','addedUsers','workflow','aiEscalated'];
+  const changes = fields.filter(key => this.isModified(key));
+  if (this.isNew || changes.length) {
+    this.timeline.push({ action: this.isNew ? 'Created' : changes.map(k => k + '=' + this.get(k)).join(', ').slice(0,200), at: new Date() });
+    if (this.timeline.length > 100) this.timeline.splice(0, this.timeline.length - 100);
+  }
+});
+TicketSchema.pre(['findOneAndUpdate', 'updateOne'], function () {
+  const update = this.getUpdate();
+  const fields = update.$set || {};
+  const action = ['status','workflow','claimedBy'].filter(key => key in fields || key in update)
+    .map(key => key + '=' + (fields[key] ?? update[key] ?? 'none')).join(', ');
+  if (action) {
+    update.$push ||= {};
+    update.$push.timeline = { $each: [{ action, at: new Date() }], $slice: -100 };
+  }
+});
 
 export const Ticket = mongoose.model('Ticket', TicketSchema);

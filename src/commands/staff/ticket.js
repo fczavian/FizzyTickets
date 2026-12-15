@@ -150,7 +150,8 @@ export default {
     })
     .addSubcommand(sub => sub.setName('status').setDescription('Set support progress independently of assignment')
       .addStringOption(o => o.setName('state').setDescription('Progress').setRequired(true)
-        .addChoices(...['Open','In Progress','Waiting for Customer','On Hold','Escalated','Resolved'].map(name => ({name,value:name}))))),
+        .addChoices(...['Open','In Progress','Waiting for Customer','On Hold','Escalated','Resolved'].map(name => ({name,value:name})))))
+    .addSubcommand(sub => sub.setName('timeline').setDescription('Show the latest eight lifecycle changes')),
 
   async autocomplete(interaction) {
     if (!interaction.guild || !interaction.channel) {
@@ -319,6 +320,13 @@ export default {
       if (!result.matchedCount) return respond('Ticket already closed.');
       await interaction.channel.send({ content: 'Support status • ' + workflow });
       return respond('Status updated.');
+    }
+
+    if (subcommand === 'timeline') {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const respond = content => interaction.editReply({ content, allowedMentions: { parse: [] } });
+      const filter = { _id: ticket._id, status: { $in: ['OPEN', 'REOPENED', 'CLAIMED'] } };
+      return respond(ticket.timeline.slice(-8).reverse().map(e => e.at.toISOString() + ' ' + e.action).join('\n') || 'No changes recorded yet.');
     }
 
     if (subcommand === 'add') {

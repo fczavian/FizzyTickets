@@ -24,3 +24,4 @@
 * **Add ticket information**. Staff can run /ticket info inside an active ticket.
 * **Add private notes**. Use /ticket note add, list, edit or remove. Only authors can modify notes.
 * **Add support statuses**. Use /ticket status to set progress. Reopening resets progress. Closing remains a separate operation.
+* **Add ticket timeline**. Use /ticket timeline to inspect recent changes. Each ticket keeps up to 100 entries.
