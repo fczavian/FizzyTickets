@@ -943,7 +943,7 @@ export const ticketService = {
         'Ticket Transferred',
         `<@${callerMember.id}> transferred this ticket to <@${targetMember.id}>.${previousNote}`
       );
-      await channel.send({ embeds: [transferEmbed] });
+      await channel.send({ content: '<@' + targetMember.id + '>', allowedMentions: { users: [targetMember.id] }, embeds: [transferEmbed] });
 
       logger.info(`Transferred ticket #${formattedCounter} to ${targetMember.user.tag} by ${callerMember.user.tag}`);
       return freshTicket;
