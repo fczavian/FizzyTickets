@@ -76,6 +76,10 @@ export const ticketService = {
       const category = guildConfig.categories?.find(c => c.id === categoryId);
       if (!category) throw new Error('Category removed. Please use the latest panel.');
 
+      if (config.features.ticketLimits.enabled && category.limit && await Ticket.countDocuments({
+        guildId: guild.id, userId: member.id, categoryId, status: { $in: ['OPEN','CLAIMED','REOPENED'] }
+      }) >= category.limit) throw Error('Category ticket limit reached.');
+
       // 5. Increment counter atomically
       const updatedConfig = await GuildConfig.findOneAndUpdate(
         { guildId: guild.id },

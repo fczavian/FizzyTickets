@@ -1,0 +1,30 @@
+import { SlashCommandBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { GuildConfig } from '../../models/GuildConfig.js';
+import { isGuildAdmin } from '../../utils/permissionChecker.js';
+
+export default {
+  data: new SlashCommandBuilder().setName('category').setDescription('Adjust a support category')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addIntegerOption(o => o.setName('limit').setDescription('Maximum simultaneous tickets per user, 0 disables').setMinValue(0).setMaxValue(20))
+    .addStringOption(o => o.setName('id').setDescription('Category ID, omit to list').setMaxLength(60)),
+  async execute(i) {
+    await i.deferReply({ flags: MessageFlags.Ephemeral });
+    if (!await isGuildAdmin(i.member)) return i.editReply('Administrator access required.');
+    const guild = await GuildConfig.findOne({ guildId: i.guildId });
+    if (!guild?.categories.length) return i.editReply('Create categories with /setup first.');
+    const id = i.options.getString('id');
+    if (!id) return i.editReply(guild.categories.map(c => c.id).join('\n').slice(0,1900));
+    const category = guild.categories.find(c => c.id === id);
+    if (!category) return i.editReply('Unknown category.');
+    const values = {};
+    for (const option of i.options.data) {
+      if (option.name === 'id') continue;
+      const value = typeof option.value === 'string' ? option.value.trim() : option.value;
+      if (value === '') return i.editReply('Enter a nonempty value.');
+      values['categories.$.' + option.name] = value;
+    }
+    if (!Object.keys(values).length) return i.editReply('Choose at least one setting.');
+    const result = await GuildConfig.updateOne({ _id: guild._id, 'categories.id': id }, { $set: values }, { runValidators: true });
+    return i.editReply(result.matchedCount ? 'Category saved. Refresh deployed panels if needed.' : 'Category removed.');
+  }
+};

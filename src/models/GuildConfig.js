@@ -25,6 +25,7 @@ const QuestionSchema = new mongoose.Schema({
 }, { _id: false });
 
 const CategorySchema = new mongoose.Schema({
+  limit: Number,
   id: {
     type: String,
     required: true,
