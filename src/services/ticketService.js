@@ -210,7 +210,7 @@ export const ticketService = {
         const mentionContent = staffPings ? `<@${member.id}> ${staffPings}` : `<@${member.id}>`;
 
         const welcomeMessage = await channel.send({
-          content: mentionContent + (aiActive ? '\nAI intake is enabled. Form answers and customer messages may reach the AI provider. Never share secrets.' : ''),
+          content: mentionContent + (category.greeting ? "\n" + category.greeting : "") + (aiActive ? '\nAI intake is enabled. Form answers and customer messages may reach the AI provider. Never share secrets.' : ''),
           allowedMentions: { users: [member.id], roles: shouldMentionStaff ? [...staffRoleIds] : [] },
           embeds: [welcomeEmbed],
           components: controlButtons
