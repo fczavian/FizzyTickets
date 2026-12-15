@@ -26,6 +26,16 @@ ai:
 # System Feature Toggles & Options
 # ====================================================================
 
+labels:
+  close: "Close"
+  unclaim: "Unclaim"
+  claim: "Claim"
+  priority: "Priority"
+  members: "Members"
+  transcript: "Transcript"
+  reopen: "Reopen"
+  delete: "Delete"
+
 features:
   ratings: { enabled: false, hours: 48 }
   sla:

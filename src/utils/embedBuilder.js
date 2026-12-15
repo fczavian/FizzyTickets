@@ -136,8 +136,8 @@ export const embeds = {
     mainRow.addComponents(
       new ButtonBuilder()
         .setCustomId(`ticket_close_${ticket.channelId}`)
-        .setLabel('Close')
-        .setEmoji('🔒')
+        .setLabel(config.labels.close || 'Close')
+            .setEmoji('🔒')
         .setStyle(ButtonStyle.Danger)
     );
 
@@ -147,7 +147,7 @@ export const embeds = {
         mainRow.addComponents(
           new ButtonBuilder()
             .setCustomId(`ticket_unclaim_${ticket.channelId}`)
-            .setLabel('Unclaim')
+            .setLabel(config.labels.unclaim || 'Unclaim')
             .setEmoji('🔓')
             .setStyle(ButtonStyle.Secondary)
         );
@@ -155,7 +155,7 @@ export const embeds = {
         mainRow.addComponents(
           new ButtonBuilder()
             .setCustomId(`ticket_claim_${ticket.channelId}`)
-            .setLabel('Claim')
+            .setLabel(config.labels.claim || 'Claim')
             .setEmoji('🙋')
             .setStyle(ButtonStyle.Primary)
         );
@@ -167,8 +167,8 @@ export const embeds = {
       mainRow.addComponents(
         new ButtonBuilder()
           .setCustomId(`ticket_priority_btn_${ticket.channelId}`)
-          .setLabel('Priority')
-          .setEmoji('⚡')
+          .setLabel(config.labels.priority || 'Priority')
+            .setEmoji('⚡')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -178,8 +178,8 @@ export const embeds = {
       mainRow.addComponents(
         new ButtonBuilder()
           .setCustomId(`ticket_members_btn_${ticket.channelId}`)
-          .setLabel('Members')
-          .setEmoji('👥')
+          .setLabel(config.labels.members || 'Members')
+            .setEmoji('👥')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -193,8 +193,8 @@ export const embeds = {
       secondaryRow.addComponents(
         new ButtonBuilder()
           .setCustomId(`ticket_transcript_btn_${ticket.channelId}`)
-          .setLabel('Transcript')
-          .setEmoji('📄')
+          .setLabel(config.labels.transcript || 'Transcript')
+            .setEmoji('📄')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -213,8 +213,8 @@ export const embeds = {
       row.addComponents(
         new ButtonBuilder()
           .setCustomId(`ticket_reopen_${ticket.channelId}`)
-          .setLabel('Reopen')
-          .setEmoji('🔄')
+          .setLabel(config.labels.reopen || 'Reopen')
+            .setEmoji('🔄')
           .setStyle(ButtonStyle.Success)
       );
     }
@@ -223,8 +223,8 @@ export const embeds = {
       row.addComponents(
         new ButtonBuilder()
           .setCustomId(`ticket_transcript_btn_${ticket.channelId}`)
-          .setLabel('Transcript')
-          .setEmoji('📄')
+          .setLabel(config.labels.transcript || 'Transcript')
+            .setEmoji('📄')
           .setStyle(ButtonStyle.Secondary)
       );
     }
@@ -232,8 +232,8 @@ export const embeds = {
     row.addComponents(
       new ButtonBuilder()
         .setCustomId(`ticket_delete_${ticket.channelId}`)
-        .setLabel('Delete')
-        .setEmoji('🗑️')
+        .setLabel(config.labels.delete || 'Delete')
+            .setEmoji('🗑️')
         .setStyle(ButtonStyle.Danger)
     );
 
