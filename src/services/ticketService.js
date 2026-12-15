@@ -431,6 +431,7 @@ export const ticketService = {
       throw new Error('Member management is disabled.');
     }
 
+    if (targetUser.bot || !await channel.guild.members.fetch(targetUser.id)) throw Error('Select a server member.');
     if (ticket.userId === targetUser.id || ticket.addedUsers.includes(targetUser.id)) {
       throw new Error('This user is already part of this ticket.');
     }
@@ -463,7 +464,8 @@ export const ticketService = {
       throw new Error('You cannot remove the ticket creator from their own ticket.');
     }
 
-    await channel.permissionOverwrites.delete(targetUser.id).catch(() => {});
+    if (!ticket.addedUsers.includes(targetUser.id)) throw Error('This member was not added.');
+    await channel.permissionOverwrites.delete(targetUser.id);
 
     ticket.addedUsers = ticket.addedUsers.filter((id) => id !== targetUser.id);
     ticket.lastActivityAt = new Date();

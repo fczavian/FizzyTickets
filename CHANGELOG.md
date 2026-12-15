@@ -15,3 +15,4 @@
 * **Unify ticket forms**. Buttons and dropdowns use the same intake form and field limits.
 * **Align category permissions**. Category roles replace global support roles for management just as they do for channel visibility.
 * **Validate interaction access**. Ticket controls require the original channel. Submissions recheck staff or creator access. Transcripts are private to staff and owners.
+* **Validate ticket guests**. Only server members can be added. Removal requires a guest entry and successful permission changes.
