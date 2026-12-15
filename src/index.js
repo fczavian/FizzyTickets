@@ -40,8 +40,12 @@ async function loadCommands(dir) {
       const commandModule = await import(fileUrl);
       const command = commandModule.default || commandModule;
       if (command && command.data && command.execute) {
+        if (client.commands.has(command.data.name)) throw Error('Duplicate command ' + command.data.name);
+        command.data.toJSON();
         client.commands.set(command.data.name, command);
         logger.debug(`Loaded command: /${command.data.name}`);
+      } else {
+        throw Error('Invalid command module ' + entry.name);
       }
     }
   }
@@ -101,17 +105,17 @@ async function bootstrap() {
   try {
     await client.login(config.bot.token);
   } catch (error) {
-    logger.error('Failed to log in to Discord:', error);
+    throw new Error("Discord login failed", { cause: error });
   }
 }
 
 // Graceful Shutdown Handlers
-async function shutdown(signal) {
+async function shutdown(signal, exitCode = 0) {
   logger.info(`Received ${signal}. Shutting down gracefully...`);
   stopInactivityMonitor();
   await disconnectDatabase();
   client.destroy();
-  process.exit(0);
+  process.exit(exitCode);
 }
 
 process.on('SIGINT', () => shutdown('SIGINT'));
@@ -126,4 +130,7 @@ process.on('uncaughtException', (error) => {
 });
 
 // Boot the application
-bootstrap();
+bootstrap().catch(error => {
+  logger.error('Startup failed', error);
+  shutdown('startup failure', 1);
+});

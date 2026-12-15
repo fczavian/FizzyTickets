@@ -32,7 +32,7 @@ export function normalizeAiBaseUrl(rawUrl) {
 export const config = {
   bot: {
     token: process.env.DISCORD_TOKEN || rawConfig.bot?.token || '',
-    clientId: process.env.CLIENT_ID || rawConfig.bot?.clientId || '',
+    clientId: process.env.CLIENT_ID || (rawConfig.bot?.clientId === 'YOUR_CLIENT_ID' ? '' : rawConfig.bot?.clientId) || '',
     mongoUri: process.env.MONGODB_URI || rawConfig.bot?.mongoUri || 'mongodb://127.0.0.1:27017/fizzytickets',
     embedColor: rawConfig.bot?.embedColor || '#5865F2',
     devGuildId: process.env.DEV_GUILD_ID || rawConfig.bot?.devGuildId || ''

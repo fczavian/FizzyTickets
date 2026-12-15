@@ -83,3 +83,4 @@
 * **Cache ordinary channels**. Non ticket channels skip repeat database checks for 30 seconds. Creation and reopening invalidate the local entry.
 * **Queue AI conversations**. Rapid replies wait for the previous AI turn instead of causing a lock error and early escalation.
 * **Scope command cooldowns**. Rapid slash commands are debounced for 600 ms per user and server. Components use an independent 800 ms window.
+* **Validate startup commands**. Duplicate or invalid commands stop startup before registration. The ready event still deploys commands automatically. Placeholder client IDs use the bot ID.
