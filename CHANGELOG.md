@@ -129,3 +129,4 @@
 * **Respect zero cooldown**. Global cooldown defaults to 15 seconds. Set zero to disable it independently of category cooldowns.
 * **Document deployment and migration**. README and operator instructions cover automatic registration, installation, permissions, setup, staging and rollback.
 * **Document configuration options**. See docs/configuration.md for examples, defaults, dependencies and units.
+* **Document AI privacy**. Review the privacy guide before enabling provider access or audit recording.
