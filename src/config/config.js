@@ -101,7 +101,7 @@ export const config = {
     },
     cooldowns: {
       enabled: rawConfig.features?.cooldowns?.enabled ?? true,
-      defaultCooldownSeconds: rawConfig.features?.cooldowns?.defaultCooldownSeconds || 30
+      defaultCooldownSeconds: rawConfig.features?.cooldowns?.defaultCooldownSeconds ?? 15
     },
     snippets: {
       enabled: rawConfig.features?.snippets?.enabled ?? true,
@@ -163,6 +163,7 @@ export function validate(settings) {
       if (typeof value === 'number' && (!Number.isSafeInteger(value) || value < 0)) throw Error('Invalid ' + name + '.' + key);
     }
   }
+  if (features.cooldowns.defaultCooldownSeconds > 3600) throw Error('Cooldown exceeds one hour');
   if (features.inactivity.enabled && features.inactivity.warningHours >= features.inactivity.autoCloseHours)
     throw Error('Inactivity warning must precede closure');
   if (!Number.isInteger(features.ai.dailyLimit) || !Number.isInteger(features.ai.timeoutMs) || features.ai.timeoutMs < 1

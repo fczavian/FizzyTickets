@@ -30,7 +30,7 @@ export const creationService = {
       }
 
       // 2. Cooldown check (anti-spam protection)
-      const cooldownSec = config.features.cooldowns?.defaultCooldownSeconds || 15;
+      const cooldownSec = config.features.cooldowns?.defaultCooldownSeconds ?? 15;
       if (config.features.cooldowns?.enabled) {
         const { onCooldown, secondsLeft } = rateLimiter.checkTicketCooldown(guild.id, member.id, cooldownSec);
         if (onCooldown) {
