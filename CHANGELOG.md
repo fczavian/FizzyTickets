@@ -33,3 +33,4 @@
 * **Test ticket lifecycle**. Run npm run test:integration with local MongoDB. The test creates and drops its own random database.
 * **Aggregate ticket statistics**. Private /ticket-stats uses database aggregation. Only assignments count toward staff totals.
 * **Report average first reply**. Average first reply appears in /ticket-stats.
+* **Report average rating**. Average rating appears in /ticket-stats.
