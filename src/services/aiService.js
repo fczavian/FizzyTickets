@@ -212,7 +212,7 @@ export const aiService = {
       lines.push(`Description: ${ticket.description || 'No description provided'}`);
     }
 
-    return lines.join('\n');
+    return redactSecrets(lines.join('\n'));
   },
 
   async buildMessageContentParts(discordMessage, { includeImages = true } = {}) {

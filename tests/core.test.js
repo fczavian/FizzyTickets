@@ -71,3 +71,9 @@ test('restricted categories override global roles', async () => {
   assert.deepEqual(roles.allStaffRoleIds, ['b', 'c']);
   assert.equal(await canManageTicket({ guild: { id: 'a' } }, { guildId: 'b' }), false);
 });
+
+import { aiService } from '../src/services/aiService.js';
+test('initial form redaction', () => {
+  const text = aiService.buildInitialTicketUserText({subject:'Bearer example', answers:[{answer:'fz_live_example'}]});
+  assert(!text.includes('example'));
+});
