@@ -18,3 +18,5 @@ Set support progress independently of assignment.
 ### `/ticket timeline`
 
 Show the latest eight lifecycle changes.
+
+Set Waiting for Customer or Resolved to enable inactivity reminders and closure. The creator replying returns these states to Open and cancels a pending closure request. Explicit close requests have a separate deadline.

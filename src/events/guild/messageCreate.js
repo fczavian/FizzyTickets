@@ -18,7 +18,12 @@ export default {
       const at = message.createdAt || new Date();
       const timestamps = { lastActivityAt: at };
       const changes = { inactivityWarningSent: false };
-      if (creator) timestamps.lastCustomerAt = at;
+      if (creator) {
+        timestamps.lastCustomerAt = at;
+        Object.assign(changes, { closeRequestedAt: null, closeRequestedBy: null, closeRequestAutoCloseAt: null,
+          closeRequestReason: null, closeRequestMessageId: null });
+        if (['Waiting for Customer', 'Resolved'].includes(current.workflow)) changes.workflow = 'Open';
+      }
       if (staff) timestamps.lastStaffAt = at;
       const update = { $max: timestamps, $set: changes };
       if (staff) update.$min = { firstStaffAt: at };

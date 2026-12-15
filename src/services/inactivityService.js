@@ -91,7 +91,7 @@ export async function processInactiveTickets(client) {
         await ticketService.closeTicket({
           ticket,
           channel,
-          condition: { closeRequestAutoCloseAt: ticket.closeRequestAutoCloseAt, closeRequestMessageId: ticket.closeRequestMessageId },
+          condition: { lastActivityAt: ticket.lastActivityAt, closeRequestAutoCloseAt: ticket.closeRequestAutoCloseAt, closeRequestMessageId: ticket.closeRequestMessageId },
           closedByUser: client.user,
           reason
         });
@@ -116,6 +116,7 @@ export async function processInactiveTickets(client) {
   // 1. Process tickets ready for auto-closure (skip tickets with active close requests)
   const ticketsToClose = await Ticket.find({
     status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] },
+    workflow: { $in: ['Waiting for Customer', 'Resolved'] },
     closeRequestedAt: null,
     lastActivityAt: { $lte: closeThreshold }
   });
@@ -136,7 +137,7 @@ export async function processInactiveTickets(client) {
         ticket,
         channel,
         closedByUser: client.user,
-        condition: { lastActivityAt: ticket.lastActivityAt, closeRequestedAt: null },
+        condition: { workflow: ticket.workflow, lastActivityAt: ticket.lastActivityAt, closeRequestedAt: null },
         reason: `Auto-closed after ${autoCloseHours} hours of inactivity`
       });
 
@@ -149,6 +150,7 @@ export async function processInactiveTickets(client) {
   // 2. Process tickets needing inactivity warning
   const ticketsToWarn = await Ticket.find({
     status: { $in: ['OPEN', 'CLAIMED', 'REOPENED'] },
+    workflow: { $in: ['Waiting for Customer', 'Resolved'] },
     closeRequestedAt: null,
     inactivityWarningSent: false,
     lastActivityAt: { $lte: warningThreshold, $gt: closeThreshold }
