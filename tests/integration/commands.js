@@ -4,6 +4,8 @@ import mongoose from 'mongoose';
 import { GuildConfig } from '../../src/models/GuildConfig.js';
 import { Ticket } from '../../src/models/Ticket.js';
 import { ticketService } from '../../src/services/ticketService.js';
+import { config } from '../../src/config/config.js';
+import { aiClient } from '../../src/services/aiClient.js';
 import { consume } from '../../src/models/AiUsage.js';
 import category from '../../src/commands/admin/category.js';
 import settings from '../../src/commands/admin/settings.js';
@@ -56,10 +58,28 @@ test('server commands against MongoDB', async t => {
     await stats.execute({...i(null,{days:30}), editReply: async data => {output = data;}});
     assert.equal(output.embeds[0].toJSON().fields[0].value,'1');
   });
+  await t.test('AI blocks missing consent and retries unsupported images as text', async context => {
+    config.ai.apiKey = 'test';
+    config.features.ai.enabled = true;
+    const calls = [];
+    context.mock.method(globalThis, 'fetch', async (_,request) => {
+      calls.push(JSON.parse(request.body));
+      return calls.length === 1 ? {ok:false,status:415} : {ok:true,json:async()=>({choices:[{message:{content:'done'}}]})};
+    });
+    const ask = () => aiClient.requestChatCompletion(ticket,[{role:'user',content:[{type:'text',text:'hello'}]}]);
+    await assert.rejects(ask(), /disabled/);
+    assert.equal(calls.length, 0);
+    await GuildConfig.updateOne({guildId:guild.id},{'aiSettings.consent':true});
+    assert.equal(await ask(),'done');
+    assert.equal(typeof calls[1].messages[0].content,'string');
+    await GuildConfig.updateOne({guildId:guild.id},{'categories.0.ai':false});
+    await assert.rejects(ask(), /disabled/);
+    assert.equal(calls.length,2);
+  });
   await t.test('knowledge and budget enforcement',async()=>{
     await ai.execute(i('add',{text:'policy'},'knowledge'));
     assert.match(await ai.execute(i('list',{},'knowledge')),/policy/);
-    await consume(guild.id,1);
-    await assert.rejects(consume(guild.id,1),/exhausted/);
+    await consume('separate',1);
+    await assert.rejects(consume('separate',1),/exhausted/);
   });
 });
