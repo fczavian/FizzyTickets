@@ -63,3 +63,4 @@
 * **Add AI knowledge**. Use /ai knowledge add, edit, list and remove. Up to 20 public references of 500 characters are included in intake.
 * **Summarize tickets privately**. Staff can use /ai summarize inside an opted in ticket. Administrative operations retain their runtime checks.
 * **Add AI suggest**. Use /ai suggest for a private suggestion. Staff review output before sharing.
+* **Add AI classify**. Use /ai classify for a private suggestion. Staff review output before sharing.

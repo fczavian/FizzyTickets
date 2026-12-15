@@ -15,6 +15,7 @@ import { Ticket } from '../../models/Ticket.js';
 import { canManageTicket, isGuildAdmin } from '../../utils/permissionChecker.js';
 
 const tools = new Map([
+  ['classify','Suggest category and urgency without taking action'],
   ['suggest','Suggest a helpful reply'],
   ['summarize','Summarize the problem and any missing details']
 ]);
@@ -24,6 +25,7 @@ export default {
     .setName('ai')
     .setDescription('Configure FizzyAI ticket intake and system prompt')
     .addSubcommand(s => s.setName('suggest').setDescription('Suggest a helpful reply privately'))
+    .addSubcommand(s => s.setName('classify').setDescription('Suggest category and urgency without taking action privately'))
     .addSubcommand(s => s.setName('summarize').setDescription('Private ticket summary'))
     .addSubcommandGroup(group => {
       group.setName('knowledge').setDescription('Server reference material');
