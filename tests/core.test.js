@@ -37,3 +37,14 @@ test('deletion requires a current closed record', async t => {
     ticket: { channelId: '1' }, channel: { id: '1', guild: { id: '2' } }
   }), /no longer current/);
 });
+
+test('reopen restores all participants and assignment', async t => {
+  const ticket = { status: 'CLOSED', claimedBy: 'staff', userId: 'owner', addedUsers: ['guest'] };
+  t.mock.method(Ticket, 'findOneAndUpdate', (_, change) => Object.assign(ticket, change));
+  const ids = [];
+  await ticketService.reopenTicket({ ticket, reopenedByUser: { id: 'owner' },
+    channel: { permissionOverwrites: { edit: id => ids.push(id) }, send: async () => {} }
+  });
+  assert.deepEqual(ids, ['owner', 'guest']);
+  assert.equal(ticket.status, 'CLAIMED');
+});

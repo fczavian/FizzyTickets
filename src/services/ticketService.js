@@ -773,14 +773,22 @@ export const ticketService = {
     }, { new: true });
     if (!ticket) throw new Error('This closure is no longer current.');
 
-    // Restore member write permissions
-    await channel.permissionOverwrites.edit(ticket.userId, {
-      ViewChannel: true,
-      SendMessages: true,
-      ReadMessageHistory: true,
-      AttachFiles: true,
-      EmbedLinks: true
-    }).catch(() => {});
+    const failures = [];
+    for (const id of new Set([ticket.userId, ...ticket.addedUsers])) {
+      try {
+        await channel.permissionOverwrites.edit(id, {
+          ViewChannel: true, SendMessages: true, ReadMessageHistory: true,
+          AttachFiles: true, EmbedLinks: true
+        });
+      } catch (err) {
+        failures.push(id);
+        logger.error('Failed to restore member ' + id, err);
+      }
+    }
+    if (failures.length) await channel.send({
+      content: 'Reopened with permission errors. Staff should check members ' + failures.join(', '),
+      allowedMentions: { parse: [] }
+    });
 
     await this.refreshWelcomeMessage(ticket, channel);
 

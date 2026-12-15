@@ -4,3 +4,4 @@
 * **Guard ticket deletion**. Deletion and reopening compete for the same closed record. Channel deletion retains the database record for statistics.
 * **Confirm ticket deletion**. Staff must confirm deletion privately within 30 seconds. Cancel or wait to keep the channel.
 * **Restore reopened claims**. Reopened assignments retain claimed status and reset inactivity warnings.
+* **Restore ticket members**. Reopening restores guest access and reports failed permission changes.
