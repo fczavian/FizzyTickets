@@ -177,8 +177,9 @@ export const transferService = {
         newCategory
       );
 
+      if (rolesToEnsure.includes(channel.guild.id)) throw Error('Invalid staff role.');
       for (const roleId of rolesToRemove) {
-        await channel.permissionOverwrites.delete(roleId).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+        await channel.permissionOverwrites.delete(roleId);
       }
 
       const restrictOtherStaff = Boolean(config.features.claiming.restrictToClaimerOnly && freshTicket.claimedBy);
@@ -193,7 +194,7 @@ export const transferService = {
           AttachFiles: true,
           EmbedLinks: true,
           ManageMessages: true
-        }).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+        });
       }
 
       // Re-assert creator and addedUsers access defensively
@@ -205,7 +206,7 @@ export const transferService = {
           ReadMessageHistory: true,
           AttachFiles: true,
           EmbedLinks: true
-        }).catch(error => logger.error('Discord synchronization failed in ' + channel.id, error));
+        });
       }
 
       // 3. Cross-department claimer check: unclaim if claimer cannot manage the new category
