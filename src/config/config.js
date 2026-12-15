@@ -61,6 +61,7 @@ export const config = {
       requireDescription: rawConfig.features?.modals?.requireDescription ?? true
     },
     transcripts: {
+      saveImages: rawConfig.features?.transcripts?.saveImages ?? false,
       enabled: rawConfig.features?.transcripts?.enabled ?? true,
       saveToLogChannel: rawConfig.features?.transcripts?.saveToLogChannel ?? true,
       dmToUser: rawConfig.features?.transcripts?.dmToUser ?? true

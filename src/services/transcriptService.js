@@ -11,7 +11,7 @@ export const transcriptService = {
         limit: -1,
         returnType: 'buffer',
         filename: `transcript-${channel.name}.html`,
-        saveImages: true,
+        saveImages: config.features.transcripts.saveImages,
         poweredBy: false,
         hydrate: true
       });
